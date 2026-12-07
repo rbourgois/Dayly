@@ -567,6 +567,7 @@ async function saveScheduledVolleyMatch(event) {
 }
 function closeVolleyForm() {
   elements.volleyDialog.close();
+  editingVolleyMatchId = null;
 }
 async function loadVolleyMatches() {
   const { data, error } = await supabaseClient.from("volley_matches")
@@ -653,7 +654,7 @@ function renderVolleyStatistics() {
   elements.volleyCadetStats.podiums.textContent = String(podiums);
   elements.volleyCadetStats.average.textContent = average === null ? "—" : average.toFixed(1).replace(".", ",") + "e";
   for (const [category, key] of [["Adulte M", "men"], ["Adulte F", "women"]]) {
-    const matches = volleyMatches.filter(item => item.category === category);
+    const matches = volleyMatches.filter(item => item.category === category && item.status !== "scheduled");
     const wins = matches.filter(item => item.my_result === "win").length;
     const losses = matches.filter(item => item.my_result === "loss").length;
     const stats = elements.volleyStats[key];
@@ -708,7 +709,7 @@ async function saveVolleyMatch(event) {
   const submit = elements.volleyForm.querySelector('[type="submit"]');
   submit.disabled = true;
   const request = editingVolleyMatchId
-    ? supabaseClient.from("volley_matches").update({ ...payload, scheduled_time: null, venue: null }).eq("id", editingVolleyMatchId).eq("user_id", currentUser.id)
+    ? supabaseClient.from("volley_matches").update(payload).eq("id", editingVolleyMatchId).eq("user_id", currentUser.id)
     : supabaseClient.from("volley_matches").insert(payload);
   const { data, error } = await request.select("id,category,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at").single();
   submit.disabled = false;
