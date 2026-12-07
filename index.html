@@ -144,5 +144,19 @@
         </div>
       </form>
     </dialog>
+
+    <dialog class="form-dialog delete-dialog" id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-message">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">Confirmation</p>
+          <h2 id="delete-title">Supprimer ce devoir ?</h2>
+        </div>
+      </div>
+      <p class="delete-message" id="delete-message"></p>
+      <div class="dialog-actions">
+        <button class="secondary-button" id="cancel-delete" type="button">Annuler</button>
+        <button class="delete-confirm-button" id="confirm-delete" type="button">Supprimer</button>
+      </div>
+    </dialog>
   </body>
 </html>
