@@ -63,6 +63,7 @@
           <div class="view-tabs" role="group" aria-label="Vue des devoirs">
             <button class="view-tab is-active" type="button" data-view-tab="assignments" aria-pressed="true" aria-controls="assignments-panel">Mes devoirs</button>
             <button class="view-tab" type="button" data-view-tab="planning" aria-pressed="false" aria-controls="planning-panel">Planning</button>
+            <button class="view-tab" type="button" data-view-tab="statistics" aria-pressed="false" aria-controls="statistics-panel">Statistiques</button>
           </div>
 
           <section class="view-panel" id="assignments-panel" aria-label="Liste des devoirs">
@@ -113,6 +114,57 @@
                 <div class="week-calendar" id="week-calendar" aria-label="Calendrier de la semaine"></div>
               </div>
             </div>
+          </section>
+
+          <section class="view-panel statistics-panel" id="statistics-panel" aria-label="Statistiques" hidden>
+            <div class="planning-heading">
+              <h2>Mes statistiques</h2>
+              <p>Un aperçu de ton travail et de ta progression.</p>
+            </div>
+
+            <div class="statistics-cards">
+              <article class="stat-card">
+                <span class="stat-label">Total des devoirs</span>
+                <strong class="stat-value" id="stats-total">0</strong>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">Devoirs terminés</span>
+                <strong class="stat-value" id="stats-completed">0</strong>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">À faire</span>
+                <strong class="stat-value" id="stats-remaining">0</strong>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">Évaluations</span>
+                <strong class="stat-value" id="stats-evaluations">0</strong>
+              </article>
+            </div>
+
+            <section class="stats-section" aria-labelledby="progress-title">
+              <div class="stats-section-heading">
+                <h3 id="progress-title">Progression générale</h3>
+                <strong id="stats-rate">0 %</strong>
+              </div>
+              <div class="progress-track" role="progressbar" id="stats-progress" aria-label="Progression des devoirs" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress-fill" id="stats-progress-fill"></div>
+              </div>
+              <p class="stats-caption" id="stats-progress-caption">Aucun devoir pour le moment.</p>
+            </section>
+
+            <section class="stats-section" aria-labelledby="subjects-title">
+              <h3 id="subjects-title">Répartition par matière</h3>
+              <div class="subject-stat-list" id="subject-stat-list"></div>
+              <p class="stats-caption" id="stats-subjects-empty" hidden>Ajoute des devoirs pour voir leur répartition par matière.</p>
+            </section>
+
+            <section class="stats-section stats-extra">
+              <div>
+                <span class="stat-label">Devoirs planifiés</span>
+                <strong class="stat-value" id="stats-planned">0</strong>
+              </div>
+              <p class="stats-caption">Nombre de devoirs ajoutés au moins une fois dans ton planning.</p>
+            </section>
           </section>
         </section>
       </main>
