@@ -3,6 +3,7 @@ const DEFAULT_SUBJECTS = [
   "Histoire Géographie",
   "EMC",
   "Anglais",
+  "Espagnol",
   "Sport",
   "Enseignement Scientifique",
   "Maths",
