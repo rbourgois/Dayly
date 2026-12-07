@@ -1292,3 +1292,78 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
  .grade-card { grid-template-columns:minmax(0,1fr) auto; gap:10px; }
  .grade-actions { grid-column:1 / -1; justify-content:flex-end; }
 }
+
+
+/* Graphiques des notes et des devoirs */
+.chart-bars {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+.chart-row {
+  display: grid;
+  grid-template-columns: minmax(105px, 1fr) minmax(90px, 2fr) minmax(65px, auto);
+  align-items: center;
+  gap: 12px;
+}
+.chart-label {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.chart-track {
+  display: flex;
+  width: 100%;
+  height: 13px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9ece5;
+}
+.chart-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 180ms ease;
+}
+.grade-chart-fill,
+.completed-fill {
+  background: var(--green);
+}
+.remaining-fill {
+  background: #d9b28a;
+}
+.chart-value {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 17px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.completed-dot { background: var(--green); }
+.remaining-dot { background: #d9b28a; }
+@media (max-width: 600px) {
+  .chart-row {
+    grid-template-columns: minmax(85px, 1fr) minmax(65px, 1.2fr) auto;
+    gap: 8px;
+  }
+  .chart-label { font-size: 11px; }
+  .chart-value { font-size: 10px; }
+}
