@@ -10,7 +10,11 @@ const DEFAULT_SUBJECTS = [
   "NSI",
 ];
 
-const ASSIGNMENTS_KEY = "mon-espace-scolaire:devoirs";
+const SUPABASE_URL = "https://wkqsfaedgereikpnmxwn.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wqUMltzHfUMFhmBEhe90Rg_HLYMdcaG";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null;
+let authMode = "login";
 
 const elements = {
   addButtons: [document.querySelector("#open-form"), document.querySelector("#empty-add")],
@@ -47,18 +51,37 @@ const elements = {
   viewTabs: [...document.querySelectorAll("[data-view-tab]")],
   weekCalendar: document.querySelector("#week-calendar"),
   weekLabel: document.querySelector("#week-label"),
+  authPanel: document.querySelector("#auth-panel"),
+  appMain: document.querySelector("#app-main"),
+  authForm: document.querySelector("#auth-form"),
+  authEmail: document.querySelector("#auth-email"),
+  authPassword: document.querySelector("#auth-password"),
+  authError: document.querySelector("#auth-error"),
+  authSubmit: document.querySelector("#auth-submit"),
+  authSwitch: document.querySelector("#auth-switch"),
+  authTitle: document.querySelector("#auth-title"),
+  authDescription: document.querySelector("#auth-description"),
+  accountEmail: document.querySelector("#account-email"),
+  signOut: document.querySelector("#sign-out"),
 };
 
-let assignments = readStoredArray(ASSIGNMENTS_KEY, isAssignment).map((assignment) => ({
-  ...assignment,
-  completed: assignment.completed ?? false,
-  plannedDates: assignment.plannedDates ?? [],
-}));
+let assignments = [];
 let weekOffset = 0;
 let selectedAssignmentId = null;
 const subjects = DEFAULT_SUBJECTS;
 renderSubjects();
 renderAssignments();
+initializeAuthentication();
+
+elements.authForm.addEventListener("submit", handleAuthentication);
+elements.authSwitch.addEventListener("click", () => {
+  authMode = authMode === "login" ? "signup" : "login";
+  renderAuthenticationMode();
+});
+elements.signOut.addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) showStorageError("La déconnexion n’a pas fonctionné. Réessaie.");
+});
 
 for (const button of elements.addButtons) {
   button.addEventListener("click", openForm);
@@ -121,39 +144,138 @@ function isDateString(value) {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
-function readStoredArray(key, isValidItem) {
-  try {
-    const storedValue = localStorage.getItem(key);
-    if (storedValue === null) {
-      return [];
-    }
+function showStorageError(message) {
+  elements.storageNotice.textContent = message;
+  elements.storageNotice.hidden = false;
+}
 
-    const parsedValue = JSON.parse(storedValue);
-    if (!Array.isArray(parsedValue) || !parsedValue.every(isValidItem)) {
-      throw new Error("Le format des données enregistrées n’est pas reconnu.");
-    }
-    return parsedValue;
-  } catch (error) {
-    elements.storageNotice.hidden = false;
-    elements.storageNotice.textContent =
-      "Certaines données enregistrées n’ont pas pu être lues. Elles seront conservées dans le navigateur, mais ne peuvent pas être affichées.";
-    console.error(`Impossible de lire les données « ${key} ».`, error);
-    return [];
+function renderAuthenticationMode() {
+  const isSignup = authMode === "signup";
+  elements.authTitle.textContent = isSignup ? "Créer mon compte" : "Connexion";
+  elements.authDescription.textContent = isSignup
+    ? "Crée un compte pour retrouver tes données sur tes appareils."
+    : "Connecte-toi pour retrouver ton espace Dayly.";
+  elements.authSubmit.textContent = isSignup ? "Créer mon compte" : "Se connecter";
+  elements.authSwitch.textContent = isSignup
+    ? "J’ai déjà un compte : me connecter"
+    : "Créer un compte";
+  elements.authError.hidden = true;
+}
+
+async function initializeAuthentication() {
+  renderAuthenticationMode();
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) {
+    elements.authError.textContent = "Impossible de vérifier la session. Actualise la page.";
+    elements.authError.hidden = false;
+    return;
+  }
+  await handleSession(data.session);
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    handleSession(session);
+  });
+}
+
+async function handleSession(session) {
+  currentUser = session?.user ?? null;
+  elements.authPanel.hidden = Boolean(currentUser);
+  elements.appMain.hidden = !currentUser;
+  elements.signOut.hidden = !currentUser;
+  elements.accountEmail.textContent = currentUser?.email ?? "";
+  if (!currentUser) {
+    assignments = [];
+    renderAssignments();
+    return;
+  }
+  await loadAssignments();
+}
+
+async function loadAssignments() {
+  const { data, error } = await supabaseClient
+    .from("assignments")
+    .select("id,title,subject,due_date,is_evaluation,completed,planned_dates")
+    .order("due_date", { ascending: true });
+  if (error) {
+    showStorageError("Impossible de charger tes devoirs depuis Supabase. Vérifie la configuration puis actualise.");
+    console.error(error);
+    return;
+  }
+  assignments = (data ?? []).map((row) => ({
+    id: row.id,
+    title: row.title,
+    subject: row.subject,
+    dueDate: row.due_date,
+    isEvaluation: row.is_evaluation,
+    completed: row.completed,
+    plannedDates: row.planned_dates ?? [],
+  }));
+  elements.storageNotice.hidden = true;
+  renderAssignments();
+}
+
+async function handleAuthentication(event) {
+  event.preventDefault();
+  elements.authError.hidden = true;
+  elements.authSubmit.disabled = true;
+  const email = elements.authEmail.value.trim();
+  const password = elements.authPassword.value;
+  const result = authMode === "signup"
+    ? await supabaseClient.auth.signUp({ email, password })
+    : await supabaseClient.auth.signInWithPassword({ email, password });
+  elements.authSubmit.disabled = false;
+  if (result.error) {
+    elements.authError.textContent = result.error.message.includes("Invalid login")
+      ? "Adresse e-mail ou mot de passe incorrect."
+      : result.error.message;
+    elements.authError.hidden = false;
+    return;
+  }
+  if (authMode === "signup" && !result.data.session) {
+    elements.authError.textContent = "Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.";
+    elements.authError.hidden = false;
+    authMode = "login";
+    renderAuthenticationMode();
+    elements.authError.textContent = "Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.";
+    elements.authError.hidden = false;
   }
 }
 
-function persist(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-    elements.storageNotice.hidden = true;
-    return true;
-  } catch (error) {
-    elements.storageNotice.hidden = false;
-    elements.storageNotice.textContent =
-      "L’enregistrement a échoué. Vérifie que le stockage du navigateur est activé.";
-    console.error(`Impossible d’enregistrer les données « ${key} ».`, error);
+async function persist(_key, value) {
+  if (!currentUser) {
+    showStorageError("Connecte-toi pour enregistrer tes modifications.");
     return false;
   }
+  const rows = value.map((assignment) => ({
+    id: assignment.id,
+    user_id: currentUser.id,
+    title: assignment.title,
+    subject: assignment.subject,
+    due_date: assignment.dueDate,
+    is_evaluation: assignment.isEvaluation,
+    completed: assignment.completed ?? false,
+    planned_dates: assignment.plannedDates ?? [],
+  }));
+  if (rows.length) {
+    const { error } = await supabaseClient.from("assignments").upsert(rows, { onConflict: "id" });
+    if (error) {
+      showStorageError("L’enregistrement en ligne a échoué. Vérifie ta connexion puis réessaie.");
+      console.error(error);
+      return false;
+    }
+  }
+  const keptIds = value.map((assignment) => assignment.id);
+  let deleteQuery = supabaseClient.from("assignments").delete();
+  if (keptIds.length) {
+    deleteQuery = deleteQuery.not("id", "in", `(${keptIds.join(",")})`);
+  }
+  const { error: deleteError } = await deleteQuery;
+  if (deleteError) {
+    showStorageError("La synchronisation des suppressions a échoué. Réessaie.");
+    console.error(deleteError);
+    return false;
+  }
+  elements.storageNotice.hidden = true;
+  return true;
 }
 
 function renderSubjects() {
@@ -498,7 +620,7 @@ function addSubject() {
   elements.formError.hidden = true;
 }
 
-function saveAssignment(event) {
+async function saveAssignment(event) {
   event.preventDefault();
 
   const assignment = {
@@ -517,7 +639,7 @@ function saveAssignment(event) {
   }
 
   const updatedAssignments = [...assignments, assignment];
-  if (!persist(ASSIGNMENTS_KEY, updatedAssignments)) {
+  if (!(await persist(null, updatedAssignments))) {
     elements.formError.textContent =
       "Le devoir n’a pas pu être enregistré. Vérifie le stockage de ton navigateur puis réessaie.";
     elements.formError.hidden = false;
@@ -529,7 +651,7 @@ function saveAssignment(event) {
   closeForm();
 }
 
-function setAssignmentCompleted(assignmentId, completed) {
+async function setAssignmentCompleted(assignmentId, completed) {
   const updatedAssignments = assignments.map((assignment) =>
     assignment.id === assignmentId ? { ...assignment, completed } : assignment,
   );
@@ -555,7 +677,7 @@ function deleteAssignment(assignmentId) {
   elements.deleteDialog.showModal();
 }
 
-function confirmDeleteAssignment() {
+async function confirmDeleteAssignment() {
   const assignmentId = elements.confirmDelete.dataset.assignmentId;
   const updatedAssignments = assignments.filter((item) => item.id !== assignmentId);
 
@@ -574,7 +696,7 @@ function confirmDeleteAssignment() {
   renderAssignments();
 }
 
-function scheduleAssignment(assignmentId, plannedDate) {
+async function scheduleAssignment(assignmentId, plannedDate) {
   elements.planningError.hidden = true;
   const assignment = assignments.find((item) => item.id === assignmentId);
 
@@ -609,7 +731,7 @@ function scheduleAssignment(assignmentId, plannedDate) {
   elements.planningHelp.textContent = `« ${assignment.title} » ajouté au ${formatLongDate(plannedDate)}.`;
 }
 
-function removeFromPlanning(assignmentId, plannedDate) {
+async function removeFromPlanning(assignmentId, plannedDate) {
   const updatedAssignments = assignments.map((assignment) =>
     assignment.id === assignmentId
       ? {
