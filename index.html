@@ -40,12 +40,17 @@
             <button class="primary-button auth-submit" id="auth-submit" type="submit">Se connecter</button>
           </form>
           <button class="text-button auth-switch" id="auth-switch" type="button">Créer un compte</button>
+          <div class="guest-entry"><span>Tu veux simplement consulter un Dayly ?</span><button class="secondary-button" id="open-guest-access" type="button">Accès invité</button></div>
         </div>
       </section>
+      <dialog class="form-dialog sharing-dialog" id="guest-dialog" aria-labelledby="guest-title">
+        <div class="dialog-heading"><div><p class="eyebrow">Dayly invité</p><h2 id="guest-title">Accéder à un espace</h2></div><button class="icon-button" id="close-guest" type="button" aria-label="Fermer">×</button></div>
+        <p>Entre le code reçu pour consulter les rubriques en lecture seule.</p><form id="guest-access-form"><label class="field-label" for="guest-access-code">Code d'invitation</label><input id="guest-access-code" type="text" maxlength="32" autocomplete="off" placeholder="Ton code" required><p class="form-error" id="guest-access-error" role="alert" hidden></p><div class="dialog-actions"><button class="primary-button" type="submit">Accéder à Dayly</button></div></form>
+      </dialog>
       <dialog class="form-dialog sharing-dialog" id="sharing-dialog" aria-labelledby="sharing-title">
         <div class="dialog-heading"><div><p class="eyebrow">Partage Dayly</p><h2 id="sharing-title">Accès en lecture seule</h2></div><button class="icon-button" id="close-sharing" type="button" aria-label="Fermer">×</button></div>
-        <section id="sharing-owner-tools"><p>Crée un code à transmettre à la personne qui pourra consulter toutes tes rubriques, sans rien modifier.</p><button class="primary-button" id="create-view-code" type="button">Générer un code d'accès</button><div class="sharing-code" id="sharing-code" hidden></div></section>
-        <section class="sharing-claim-tools"><p>Tu as reçu un code ? Connecte-toi avec ton propre compte Dayly puis saisis-le ici pour consulter l'espace partagé.</p><form id="claim-view-form"><label class="field-label" for="view-access-code">Code d'accès</label><input id="view-access-code" type="text" maxlength="24" autocomplete="off" placeholder="Ex. A7K9..." required><p class="form-error" id="sharing-error" role="alert" hidden></p><div class="dialog-actions"><button class="primary-button" type="submit">Activer l'accès consultation</button></div></form></section>
+        <section id="sharing-owner-tools"><p>Crée un code à transmettre à la personne qui pourra consulter toutes tes rubriques, sans rien modifier et sans créer de compte.</p><button class="primary-button" id="create-view-code" type="button">Générer un code d'accès</button><div class="sharing-code" id="sharing-code" hidden></div></section>
+        <section id="sharing-revoke-tools"><p>Tu peux révoquer tous les codes déjà générés. Les accès invités associés ne fonctionneront alors plus.</p><button class="secondary-button" id="revoke-view-codes" type="button">Révoquer les codes d'accès</button></section>
       </dialog>
       <main id="app-main" hidden>
         <nav class="tabs" aria-label="Navigation principale">
