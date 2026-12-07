@@ -208,13 +208,21 @@ async function loadGrades() {
   grades = data ?? [];
   renderGrades();
 }
+function getAvailableSubjects() {
+  return [...new Set([...DEFAULT_SUBJECTS, ...assignments.map(item => item.subject).filter(Boolean)])];
+}
+
 function renderGradeSubjects() {
+  const selectedSubject = elements.gradeSubject.value;
   elements.gradeSubject.replaceChildren();
-  for (const subject of DEFAULT_SUBJECTS) {
+  for (const subject of getAvailableSubjects()) {
     const option = document.createElement("option");
     option.value = subject;
     option.textContent = subject;
     elements.gradeSubject.append(option);
+  }
+  if (getAvailableSubjects().includes(selectedSubject)) {
+    elements.gradeSubject.value = selectedSubject;
   }
 }
 function setMainSection(section) {
@@ -244,7 +252,7 @@ function renderGrades() {
   elements.gradeList.replaceChildren();
   elements.gradesEmpty.hidden = grades.length > 0;
   elements.subjectAverages.replaceChildren();
-  for (const subject of DEFAULT_SUBJECTS) {
+  for (const subject of getAvailableSubjects()) {
     const subjectGrades = grades.filter(item => item.subject === subject);
     const average = weightedAverage(subjectGrades);
     const card = document.createElement("article");
@@ -398,6 +406,8 @@ async function handleSession(session) {
     return;
   }
   await Promise.all([loadAssignments(), loadGrades()]);
+  renderGradeSubjects();
+  renderGrades();
 }
 
 async function loadAssignments() {
@@ -421,6 +431,8 @@ async function loadAssignments() {
   }));
   elements.storageNotice.hidden = true;
   renderAssignments();
+  renderGradeSubjects();
+  renderGrades();
 }
 
 async function handleAuthentication(event) {
