@@ -565,7 +565,7 @@ function renderVolleyMatches() {
     const result = document.createElement("p");
     result.className = "volley-match-result";
     if (item.category === "Cadet") {
-      result.textContent = item.placement + "e sur " + item.teams_count + " équipes";
+      result.textContent = (item.placement === 1 ? "1er" : item.placement + "e") + " sur " + item.teams_count + " équipes";
     } else {
       const winnerSets = item.my_result === "win" ? item.sets_for : item.sets_against;
       const loserSets = item.my_result === "win" ? item.sets_against : item.sets_for;
