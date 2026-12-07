@@ -41,6 +41,25 @@ const elements = {
   planningError: document.querySelector("#planning-error"),
   planningPanel: document.querySelector("#planning-panel"),
   statisticsPanel: document.querySelector("#statistics-panel"),
+  notesSection: document.querySelector("#notes-section"),
+  mainTabs: [...document.querySelectorAll("[data-main-tab]")],
+  openGradeForm: document.querySelector("#open-grade-form"),
+  gradeDialog: document.querySelector("#grade-dialog"),
+  gradeForm: document.querySelector("#grade-form"),
+  gradeFormTitle: document.querySelector("#grade-form-title"),
+  gradeTitle: document.querySelector("#grade-title"),
+  gradeSubject: document.querySelector("#grade-subject"),
+  gradeValue: document.querySelector("#grade-value"),
+  gradeCoefficient: document.querySelector("#grade-coefficient"),
+  gradeError: document.querySelector("#grade-error"),
+  closeGradeForm: document.querySelector("#close-grade-form"),
+  cancelGradeForm: document.querySelector("#cancel-grade-form"),
+  gradeList: document.querySelector("#grade-list"),
+  gradesEmpty: document.querySelector("#grades-empty"),
+  gradeCount: document.querySelector("#grade-count"),
+  gradeListCount: document.querySelector("#grade-list-count"),
+  generalAverage: document.querySelector("#general-average"),
+  subjectAverages: document.querySelector("#subject-averages"),
   statsTotal: document.querySelector("#stats-total"),
   statsCompleted: document.querySelector("#stats-completed"),
   statsRemaining: document.querySelector("#stats-remaining"),
@@ -79,14 +98,22 @@ const elements = {
 };
 
 let assignments = [];
+let grades = [];
+let editingGradeId = null;
 let weekOffset = 0;
 let selectedAssignmentId = null;
 const subjects = DEFAULT_SUBJECTS;
 renderSubjects();
+renderGradeSubjects();
 renderAssignments();
 initializeAuthentication();
 
 elements.authForm.addEventListener("submit", handleAuthentication);
+elements.openGradeForm.addEventListener("click", () => openGradeForm());
+elements.closeGradeForm.addEventListener("click", closeGradeForm);
+elements.cancelGradeForm.addEventListener("click", closeGradeForm);
+elements.gradeForm.addEventListener("submit", saveGrade);
+for (const tab of elements.mainTabs) tab.addEventListener("click", () => setMainSection(tab.dataset.mainTab));
 elements.passwordToggle.addEventListener("click", () => {
   const isVisible = elements.authPassword.type === "text";
   elements.authPassword.type = isVisible ? "password" : "text";
@@ -168,6 +195,168 @@ function showStorageError(message) {
   elements.storageNotice.hidden = false;
 }
 
+
+async function loadGrades() {
+  const { data, error } = await supabaseClient.from("grades")
+    .select("id,title,subject,grade,coefficient,created_at")
+    .order("created_at", { ascending: false });
+  if (error) {
+    showStorageError("Impossible de charger tes notes. Vérifie que tu as exécuté le SQL de configuration des notes.");
+    console.error(error);
+    return;
+  }
+  grades = data ?? [];
+  renderGrades();
+}
+function renderGradeSubjects() {
+  elements.gradeSubject.replaceChildren();
+  for (const subject of DEFAULT_SUBJECTS) {
+    const option = document.createElement("option");
+    option.value = subject;
+    option.textContent = subject;
+    elements.gradeSubject.append(option);
+  }
+}
+function setMainSection(section) {
+  const notes = section === "notes";
+  document.querySelector("#devoirs").hidden = notes;
+  elements.notesSection.hidden = !notes;
+  for (const tab of elements.mainTabs) {
+    const active = tab.dataset.mainTab === section;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-current", String(active));
+  }
+  if (notes) renderGrades();
+}
+function weightedAverage(items) {
+  const coefficientTotal = items.reduce((sum, item) => sum + Number(item.coefficient), 0);
+  if (!coefficientTotal) return null;
+  return items.reduce((sum, item) => sum + Number(item.grade) * Number(item.coefficient), 0) / coefficientTotal;
+}
+function formatAverage(value) {
+  return value === null ? "—" : value.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " / 20";
+}
+function renderGrades() {
+  const general = weightedAverage(grades);
+  elements.generalAverage.textContent = formatAverage(general);
+  elements.gradeCount.textContent = String(grades.length);
+  elements.gradeListCount.textContent = grades.length + (grades.length === 1 ? " note" : " notes");
+  elements.gradeList.replaceChildren();
+  elements.gradesEmpty.hidden = grades.length > 0;
+  elements.subjectAverages.replaceChildren();
+  for (const subject of DEFAULT_SUBJECTS) {
+    const subjectGrades = grades.filter(item => item.subject === subject);
+    const average = weightedAverage(subjectGrades);
+    const card = document.createElement("article");
+    card.className = "subject-average";
+    const name = document.createElement("div");
+    name.className = "subject-average-name";
+    const label = document.createElement("span");
+    label.textContent = subject;
+    name.append(label);
+    if (["Maths", "Physique Chimie", "NSI"].includes(subject)) {
+      const specialty = document.createElement("small");
+      specialty.textContent = "SPÉCIALITÉ";
+      name.append(specialty);
+    }
+    const value = document.createElement("strong");
+    value.className = "subject-average-value";
+    value.textContent = formatAverage(average);
+    card.append(name, value);
+    elements.subjectAverages.append(card);
+  }
+  for (const item of grades) {
+    const card = document.createElement("article");
+    card.className = "grade-card";
+    const details = document.createElement("div");
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+    const meta = document.createElement("div");
+    meta.className = "grade-card-meta";
+    const subject = document.createElement("span");
+    subject.textContent = item.subject;
+    const coefficient = document.createElement("span");
+    coefficient.textContent = "Coef. " + Number(item.coefficient).toLocaleString("fr-FR");
+    meta.append(subject, coefficient);
+    if (["Maths", "Physique Chimie", "NSI"].includes(item.subject)) {
+      const specialty = document.createElement("span");
+      specialty.textContent = "Spécialité";
+      meta.append(specialty);
+    }
+    details.append(title, meta);
+    const value = document.createElement("strong");
+    value.className = "grade-value";
+    value.textContent = Number(item.grade).toLocaleString("fr-FR") + " / 20";
+    const actions = document.createElement("div");
+    actions.className = "grade-actions";
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "Modifier";
+    edit.addEventListener("click", () => openGradeForm(item));
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Supprimer";
+    remove.addEventListener("click", () => deleteGrade(item.id));
+    actions.append(edit, remove);
+    card.append(details, value, actions);
+    elements.gradeList.append(card);
+  }
+}
+function openGradeForm(item = null) {
+  editingGradeId = item?.id ?? null;
+  elements.gradeForm.reset();
+  elements.gradeFormTitle.textContent = item ? "Modifier une note" : "Ajouter une note";
+  elements.gradeTitle.value = item?.title ?? "";
+  elements.gradeSubject.value = item?.subject ?? DEFAULT_SUBJECTS[0];
+  elements.gradeValue.value = item ? item.grade : "";
+  elements.gradeCoefficient.value = item?.coefficient ?? 1;
+  elements.gradeError.hidden = true;
+  elements.gradeDialog.showModal();
+  elements.gradeTitle.focus();
+}
+function closeGradeForm() {
+  elements.gradeDialog.close();
+  editingGradeId = null;
+}
+async function saveGrade(event) {
+  event.preventDefault();
+  const title = elements.gradeTitle.value.trim();
+  const subject = elements.gradeSubject.value;
+  const grade = Number(elements.gradeValue.value);
+  const coefficient = Number(elements.gradeCoefficient.value);
+  if (!title || !subject || !Number.isFinite(grade) || grade < 0 || grade > 20 || !Number.isFinite(coefficient) || coefficient <= 0 || coefficient > 20) {
+    elements.gradeError.textContent = "Vérifie le titre, la matière, la note (0 à 20) et le coefficient (supérieur à 0, maximum 20).";
+    elements.gradeError.hidden = false;
+    return;
+  }
+  const payload = { title, subject, grade, coefficient, user_id: currentUser.id };
+  elements.gradeForm.querySelector('[type="submit"]').disabled = true;
+  const result = editingGradeId
+    ? await supabaseClient.from("grades").update({ title, subject, grade, coefficient }).eq("id", editingGradeId).eq("user_id", currentUser.id).select("id,title,subject,grade,coefficient,created_at").single()
+    : await supabaseClient.from("grades").insert(payload).select("id,title,subject,grade,coefficient,created_at").single();
+  elements.gradeForm.querySelector('[type="submit"]').disabled = false;
+  if (result.error) {
+    elements.gradeError.textContent = "Impossible d'enregistrer cette note : " + result.error.message;
+    elements.gradeError.hidden = false;
+    return;
+  }
+  if (editingGradeId) grades = grades.map(item => item.id === editingGradeId ? result.data : item);
+  else grades = [result.data, ...grades];
+  closeGradeForm();
+  renderGrades();
+}
+async function deleteGrade(id) {
+  const item = grades.find(note => note.id === id);
+  if (!item || !window.confirm('Supprimer la note « ' + item.title + ' » ?')) return;
+  const { data, error } = await supabaseClient.from("grades").delete().eq("id", id).eq("user_id", currentUser.id).select("id");
+  if (error || !data?.length) {
+    showStorageError("La suppression de la note a échoué. " + (error?.message ?? ""));
+    return;
+  }
+  grades = grades.filter(note => note.id !== id);
+  renderGrades();
+}
+
 function renderAuthenticationMode() {
   const isSignup = authMode === "signup";
   elements.authTitle.textContent = isSignup ? "Créer mon compte" : "Connexion";
@@ -208,7 +397,7 @@ async function handleSession(session) {
     renderAssignments();
     return;
   }
-  await loadAssignments();
+  await Promise.all([loadAssignments(), loadGrades()]);
 }
 
 async function loadAssignments() {
