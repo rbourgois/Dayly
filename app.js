@@ -171,6 +171,7 @@ const elements = {
   sharingDialog: document.querySelector("#sharing-dialog"),
   closeSharing: document.querySelector("#close-sharing"),
   sharingOwnerTools: document.querySelector("#sharing-owner-tools"),
+  sharingRevokeTools: document.querySelector("#sharing-revoke-tools"),
   createViewCode: document.querySelector("#create-view-code"),
   sharingCode: document.querySelector("#sharing-code"),
   claimViewForm: document.querySelector("#claim-view-form"),
@@ -238,7 +239,14 @@ elements.openSharing.addEventListener("click", () => {
   elements.sharingError.hidden = true;
   elements.sharingCode.hidden = true;
   elements.sharingOwnerTools.hidden = Boolean(viewOnlyOwnerId);
-  elements.sharingDialog.showModal();
+  elements.sharingRevokeTools.hidden = Boolean(viewOnlyOwnerId);
+  if (!elements.sharingDialog.open) {
+    if (typeof elements.sharingDialog.showModal === "function") {
+      elements.sharingDialog.showModal();
+    } else {
+      elements.sharingDialog.setAttribute("open", "");
+    }
+  }
 });
 elements.closeSharing.addEventListener("click", () => elements.sharingDialog.close());
 elements.createViewCode.addEventListener("click", createViewAccessCode);
