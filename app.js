@@ -44,6 +44,34 @@ const elements = {
   statisticsPanel: document.querySelector("#statistics-panel"),
   notesSection: document.querySelector("#notes-section"),
   agendaSection: document.querySelector("#agenda-section"),
+  volleySection: document.querySelector("#volley-section"),
+  openVolleyForm: document.querySelector("#open-volley-form"),
+  emptyVolleyAdd: document.querySelector("#empty-volley-add"),
+  volleyDialog: document.querySelector("#volley-dialog"),
+  volleyForm: document.querySelector("#volley-form"),
+  volleyFormTitle: document.querySelector("#volley-form-title"),
+  volleyCategory: document.querySelector("#volley-category"),
+  volleyDate: document.querySelector("#volley-date"),
+  volleyAdultFields: document.querySelector("#volley-adult-fields"),
+  volleyCadetFields: document.querySelector("#volley-cadet-fields"),
+  volleyTeam: document.querySelector("#volley-team"),
+  volleyOpponent: document.querySelector("#volley-opponent"),
+  volleyResult: document.querySelector("#volley-result"),
+  volleySetsFor: document.querySelector("#volley-sets-for"),
+  volleySetsAgainst: document.querySelector("#volley-sets-against"),
+  volleyTournament: document.querySelector("#volley-tournament"),
+  volleyPlacement: document.querySelector("#volley-placement"),
+  volleyTeamsCount: document.querySelector("#volley-teams-count"),
+  volleyError: document.querySelector("#volley-error"),
+  volleyMatchList: document.querySelector("#volley-match-list"),
+  volleyMatchCount: document.querySelector("#volley-match-count"),
+  volleyEmpty: document.querySelector("#volley-empty"),
+  volleyViewTabs: [...document.querySelectorAll("[data-volley-view]")],
+  volleyCategoryTabs: [...document.querySelectorAll("[data-volley-category]")],
+  volleyStats: {
+    men: { played: document.querySelector("#volley-men-played"), wins: document.querySelector("#volley-men-wins"), losses: document.querySelector("#volley-men-losses"), rate: document.querySelector("#volley-men-rate") },
+    women: { played: document.querySelector("#volley-women-played"), wins: document.querySelector("#volley-women-wins"), losses: document.querySelector("#volley-women-losses"), rate: document.querySelector("#volley-women-rate") },
+  },
   openEventForm: document.querySelector("#open-event-form"),
   emptyEventAdd: document.querySelector("#empty-event-add"),
   eventDialog: document.querySelector("#event-dialog"),
@@ -125,6 +153,9 @@ const elements = {
 let assignments = [];
 let grades = [];
 let agendaEvents = [];
+let volleyMatches = [];
+let activeVolleyView = "matches";
+let activeVolleyCategory = "all";
 let editingGradeId = null;
 let weekOffset = 0;
 let selectedAssignmentId = null;
@@ -144,6 +175,14 @@ elements.emptyEventAdd.addEventListener("click", () => openEventForm());
 elements.closeEventForm.addEventListener("click", closeEventForm);
 elements.cancelEventForm.addEventListener("click", closeEventForm);
 elements.eventForm.addEventListener("submit", saveAgendaEvent);
+elements.openVolleyForm.addEventListener("click", openVolleyForm);
+elements.emptyVolleyAdd.addEventListener("click", openVolleyForm);
+elements.closeVolleyForm.addEventListener("click", closeVolleyForm);
+elements.cancelVolleyForm.addEventListener("click", closeVolleyForm);
+elements.volleyForm.addEventListener("submit", saveVolleyMatch);
+elements.volleyCategory.addEventListener("change", updateVolleyFormFields);
+for (const tab of elements.volleyViewTabs) tab.addEventListener("click", () => setVolleyView(tab.dataset.volleyView));
+for (const tab of elements.volleyCategoryTabs) tab.addEventListener("click", () => setVolleyCategory(tab.dataset.volleyCategory));
 for (const tab of elements.mainTabs) tab.addEventListener("click", () => setMainSection(tab.dataset.mainTab));
 elements.passwordToggle.addEventListener("click", () => {
   const isVisible = elements.authPassword.type === "text";
@@ -259,9 +298,11 @@ function renderGradeSubjects() {
 function setMainSection(section) {
   const notes = section === "notes";
   const agenda = section === "agenda";
-  document.querySelector("#devoirs").hidden = notes || agenda;
+  const volley = section === "volley";
+  document.querySelector("#devoirs").hidden = notes || agenda || volley;
   elements.notesSection.hidden = !notes;
   elements.agendaSection.hidden = !agenda;
+  elements.volleySection.hidden = !volley;
   for (const tab of elements.mainTabs) {
     const active = tab.dataset.mainTab === section;
     tab.classList.toggle("is-active", active);
@@ -269,6 +310,7 @@ function setMainSection(section) {
   }
   if (notes) renderGrades();
   if (agenda) renderAgenda();
+  if (volley) renderVolley();
 }
 
 async function loadAgendaEvents() {
@@ -435,6 +477,197 @@ async function deleteAgendaEvent(id) {
   }
   agendaEvents = agendaEvents.filter(event => event.id !== id);
   renderAgenda();
+}
+
+function setVolleyView(view) {
+  activeVolleyView = view;
+  for (const tab of elements.volleyViewTabs) {
+    const active = tab.dataset.volleyView === view;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-pressed", String(active));
+  }
+  document.querySelector("#volley-matches-panel").hidden = view !== "matches";
+  document.querySelector("#volley-statistics-panel").hidden = view !== "statistics";
+  renderVolley();
+}
+function setVolleyCategory(category) {
+  activeVolleyCategory = category;
+  for (const tab of elements.volleyCategoryTabs) {
+    const active = tab.dataset.volleyCategory === category;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-pressed", String(active));
+  }
+  renderVolleyMatches();
+}
+function updateVolleyFormFields() {
+  const isCadet = elements.volleyCategory.value === "Cadet";
+  elements.volleyAdultFields.hidden = isCadet;
+  elements.volleyCadetFields.hidden = !isCadet;
+  elements.volleyTeam.required = !isCadet;
+  elements.volleyOpponent.required = !isCadet;
+  elements.volleyTournament.required = isCadet;
+  elements.volleyPlacement.required = isCadet;
+  elements.volleyTeamsCount.required = isCadet;
+}
+function openVolleyForm() {
+  elements.volleyForm.reset();
+  elements.volleyFormTitle.textContent = "Ajouter un résultat";
+  elements.volleyCategory.value = activeVolleyCategory === "all" ? "Adulte M" : activeVolleyCategory;
+  elements.volleyDate.value = new Date().toLocaleDateString("en-CA");
+  elements.volleyError.hidden = true;
+  updateVolleyFormFields();
+  elements.volleyDialog.showModal();
+  elements.volleyCategory.focus();
+}
+function closeVolleyForm() {
+  elements.volleyDialog.close();
+}
+async function loadVolleyMatches() {
+  const { data, error } = await supabaseClient.from("volley_matches")
+    .select("id,category,match_date,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at")
+    .order("match_date", { ascending: false });
+  if (error) {
+    showStorageError("Impossible de charger les matchs de volley. Vérifie que tu as exécuté le SQL Volley.");
+    console.error(error);
+    return;
+  }
+  volleyMatches = data ?? [];
+  renderVolley();
+}
+function renderVolley() {
+  renderVolleyMatches();
+  renderVolleyStatistics();
+}
+function renderVolleyMatches() {
+  elements.volleyMatchList.replaceChildren();
+  const matches = [...volleyMatches]
+    .filter(item => activeVolleyCategory === "all" || item.category === activeVolleyCategory)
+    .sort((a,b) => b.match_date.localeCompare(a.match_date));
+  elements.volleyMatchCount.textContent = matches.length + (matches.length === 1 ? " match" : " matchs");
+  elements.volleyEmpty.hidden = matches.length > 0;
+  for (const item of matches) {
+    const card = document.createElement("article");
+    card.className = "volley-match-card";
+    const details = document.createElement("div");
+    details.className = "volley-match-details";
+    const heading = document.createElement("div");
+    heading.className = "volley-match-heading";
+    const title = document.createElement("h3");
+    title.textContent = item.category === "Cadet" ? (item.tournament_name || "Tournoi cadet") : item.category;
+    const category = document.createElement("span");
+    category.className = "volley-category-label";
+    category.textContent = item.category;
+    heading.append(title, category);
+    const meta = document.createElement("p");
+    meta.className = "volley-match-meta";
+    meta.textContent = formatLongDate(item.match_date);
+    details.append(heading, meta);
+    const result = document.createElement("p");
+    result.className = "volley-match-result";
+    if (item.category === "Cadet") {
+      result.textContent = item.placement + "e sur " + item.teams_count + " équipes";
+    } else {
+      result.textContent = item.winner + " " + item.sets_for + "–" + item.sets_against + " " + item.loser;
+      if (item.my_result) {
+        const outcome = document.createElement("span");
+        outcome.className = "volley-outcome " + (item.my_result === "win" ? "is-win" : "is-loss");
+        outcome.textContent = item.my_result === "win" ? "Victoire" : "Défaite";
+        details.append(outcome);
+      }
+    }
+    details.append(result);
+    const remove = document.createElement("button");
+    remove.className = "delete-task";
+    remove.type = "button";
+    remove.textContent = "Supprimer";
+    remove.setAttribute("aria-label", "Supprimer ce résultat");
+    remove.addEventListener("click", () => deleteVolleyMatch(item.id));
+    card.append(details, remove);
+    elements.volleyMatchList.append(card);
+  }
+}
+function renderVolleyStatistics() {
+  for (const [category, key] of [["Adulte M", "men"], ["Adulte F", "women"]]) {
+    const matches = volleyMatches.filter(item => item.category === category);
+    const wins = matches.filter(item => item.my_result === "win").length;
+    const losses = matches.filter(item => item.my_result === "loss").length;
+    const stats = elements.volleyStats[key];
+    stats.played.textContent = String(matches.length);
+    stats.wins.textContent = String(wins);
+    stats.losses.textContent = String(losses);
+    stats.rate.textContent = matches.length ? Math.round(wins / matches.length * 100) + " %" : "—";
+  }
+}
+async function saveVolleyMatch(event) {
+  event.preventDefault();
+  elements.volleyError.hidden = true;
+  const category = elements.volleyCategory.value;
+  const matchDate = elements.volleyDate.value;
+  const payload = { category, match_date: matchDate, user_id: currentUser.id };
+  if (!matchDate) {
+    elements.volleyError.textContent = "Renseigne la date du match ou du tournoi.";
+    elements.volleyError.hidden = false;
+    return;
+  }
+  if (category === "Cadet") {
+    const tournamentName = elements.volleyTournament.value.trim();
+    const placement = Number(elements.volleyPlacement.value);
+    const teamsCount = Number(elements.volleyTeamsCount.value);
+    if (!tournamentName || !Number.isInteger(placement) || !Number.isInteger(teamsCount) || placement < 1 || teamsCount < 1 || placement > teamsCount) {
+      elements.volleyError.textContent = "Vérifie le nom du tournoi et le classement (ex. 1 sur 6 équipes).";
+      elements.volleyError.hidden = false;
+      return;
+    }
+    Object.assign(payload, { tournament_name: tournamentName, placement, teams_count: teamsCount });
+  } else {
+    const team = elements.volleyTeam.value.trim();
+    const opponent = elements.volleyOpponent.value.trim();
+    const result = elements.volleyResult.value;
+    const setsFor = Number(elements.volleySetsFor.value);
+    const setsAgainst = Number(elements.volleySetsAgainst.value);
+    if (!team || !opponent || !Number.isInteger(setsFor) || !Number.isInteger(setsAgainst) || setsFor < 0 || setsAgainst < 0 || setsFor > 5 || setsAgainst > 5 || setsFor === setsAgainst || (result === "win" && setsFor < setsAgainst) || (result === "loss" && setsFor > setsAgainst)) {
+      elements.volleyError.textContent = "Vérifie les équipes, le résultat et le score en sets.";
+      elements.volleyError.hidden = false;
+      return;
+    }
+    Object.assign(payload, {
+      team_name: team,
+      opponent,
+      winner: result === "win" ? team : opponent,
+      loser: result === "win" ? opponent : team,
+      my_result: result,
+      sets_for: setsFor,
+      sets_against: setsAgainst,
+    });
+  }
+  const submit = elements.volleyForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  const { data, error } = await supabaseClient.from("volley_matches")
+    .insert(payload)
+    .select("id,category,match_date,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at")
+    .single();
+  submit.disabled = false;
+  if (error) {
+    elements.volleyError.textContent = "Impossible d'enregistrer le résultat : " + error.message;
+    elements.volleyError.hidden = false;
+    console.error(error);
+    return;
+  }
+  volleyMatches.push(data);
+  closeVolleyForm();
+  renderVolley();
+}
+async function deleteVolleyMatch(id) {
+  const item = volleyMatches.find(match => match.id === id);
+  if (!item || !window.confirm("Supprimer définitivement ce résultat ?")) return;
+  const { data, error } = await supabaseClient.from("volley_matches")
+    .delete().eq("id", id).eq("user_id", currentUser.id).select("id");
+  if (error || !data?.length) {
+    showStorageError("La suppression du résultat a échoué. " + (error?.message ?? ""));
+    return;
+  }
+  volleyMatches = volleyMatches.filter(match => match.id !== id);
+  renderVolley();
 }
 
 function weightedAverage(items) {
@@ -635,11 +868,13 @@ async function handleSession(session) {
     assignments = [];
     grades = [];
     agendaEvents = [];
+    volleyMatches = [];
+    renderVolley();
     renderAssignments();
     renderAgenda();
     return;
   }
-  await Promise.all([loadAssignments(), loadGrades(), loadAgendaEvents()]);
+  await Promise.all([loadAssignments(), loadGrades(), loadAgendaEvents(), loadVolleyMatches()]);
   renderGradeSubjects();
   renderGrades();
 }
