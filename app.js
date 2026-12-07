@@ -662,16 +662,22 @@ async function saveAssignment(event) {
 }
 
 async function setAssignmentCompleted(assignmentId, completed) {
-  const updatedAssignments = assignments.map((assignment) =>
-    assignment.id === assignmentId ? { ...assignment, completed } : assignment,
-  );
+  const { error } = await supabaseClient
+    .from("assignments")
+    .update({ completed })
+    .eq("id", assignmentId)
+    .eq("user_id", currentUser.id);
 
-  if (!(await persist(null, updatedAssignments))) {
+  if (error) {
+    showStorageError("Impossible de modifier ce devoir. Vérifie ta connexion puis réessaie.");
+    console.error(error);
     renderAssignments();
     return;
   }
 
-  assignments = updatedAssignments;
+  assignments = assignments.map((assignment) =>
+    assignment.id === assignmentId ? { ...assignment, completed } : assignment,
+  );
   if (completed && selectedAssignmentId === assignmentId) {
     selectedAssignmentId = null;
   }
@@ -710,8 +716,8 @@ async function scheduleAssignment(assignmentId, plannedDate) {
   elements.planningError.hidden = true;
   const assignment = assignments.find((item) => item.id === assignmentId);
 
-  if (!assignment) {
-    elements.planningError.textContent = "Ce devoir n’existe plus dans ta liste.";
+  if (!assignment || assignment.completed) {
+    elements.planningError.textContent = "Ce devoir n’est pas disponible pour la planification.";
     elements.planningError.hidden = false;
     return;
   }
@@ -722,39 +728,47 @@ async function scheduleAssignment(assignmentId, plannedDate) {
     return;
   }
 
-  const updatedAssignments = assignments.map((item) =>
-    item.id === assignmentId
-      ? { ...item, plannedDates: [...item.plannedDates, plannedDate].sort() }
-      : item,
-  );
+  const plannedDates = [...assignment.plannedDates, plannedDate].sort();
+  const { error } = await supabaseClient
+    .from("assignments")
+    .update({ planned_dates: plannedDates })
+    .eq("id", assignmentId)
+    .eq("user_id", currentUser.id);
 
-  if (!(await persist(null, updatedAssignments))) {
-    elements.planningError.textContent =
-      "Le planning n’a pas pu être enregistré. Vérifie le stockage de ton navigateur puis réessaie.";
+  if (error) {
+    elements.planningError.textContent = "Le planning n’a pas pu être enregistré. Réessaie.";
     elements.planningError.hidden = false;
+    console.error(error);
     return;
   }
 
-  assignments = updatedAssignments;
+  assignments = assignments.map((item) =>
+    item.id === assignmentId ? { ...item, plannedDates } : item,
+  );
   selectedAssignmentId = null;
   renderAssignments();
   elements.planningHelp.textContent = `« ${assignment.title} » ajouté au ${formatLongDate(plannedDate)}.`;
 }
 
 async function removeFromPlanning(assignmentId, plannedDate) {
-  const updatedAssignments = assignments.map((assignment) =>
-    assignment.id === assignmentId
-      ? {
-          ...assignment,
-          plannedDates: assignment.plannedDates.filter((date) => date !== plannedDate),
-        }
-      : assignment,
-  );
+  const assignment = assignments.find((item) => item.id === assignmentId);
+  if (!assignment) return;
 
-  if (!(await persist(null, updatedAssignments))) {
+  const plannedDates = assignment.plannedDates.filter((date) => date !== plannedDate);
+  const { error } = await supabaseClient
+    .from("assignments")
+    .update({ planned_dates: plannedDates })
+    .eq("id", assignmentId)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    showStorageError("Impossible de modifier le planning. Réessaie.");
+    console.error(error);
     return;
   }
 
-  assignments = updatedAssignments;
+  assignments = assignments.map((item) =>
+    item.id === assignmentId ? { ...item, plannedDates } : item,
+  );
   renderAssignments();
 }
