@@ -297,3 +297,42 @@ CREATE POLICY "Viewers can read shared volley matches" ON public.volley_matches
   FOR SELECT TO authenticated USING (
     EXISTS (SELECT 1 FROM public.dayly_view_access a WHERE a.owner_id = volley_matches.user_id AND a.viewer_id = auth.uid())
   );
+
+
+-- Accès invité sans compte : le code est un secret de consultation révocable.
+GRANT DELETE ON public.dayly_view_invites TO authenticated;
+DROP POLICY IF EXISTS "Owners can revoke their view invites" ON public.dayly_view_invites;
+CREATE POLICY "Owners can revoke their view invites" ON public.dayly_view_invites
+  FOR DELETE TO authenticated USING (auth.uid() = owner_id);
+
+CREATE OR REPLACE FUNCTION public.get_dayly_guest_data(invite_code TEXT)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  target_owner UUID;
+  result JSONB;
+BEGIN
+  SELECT owner_id INTO target_owner
+  FROM public.dayly_view_invites
+  WHERE code = UPPER(TRIM(invite_code));
+
+  IF target_owner IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  SELECT jsonb_build_object(
+    'assignments', COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM public.assignments x WHERE x.user_id = target_owner), '[]'::jsonb),
+    'grades', COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM public.grades x WHERE x.user_id = target_owner), '[]'::jsonb),
+    'agenda_events', COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM public.agenda_events x WHERE x.user_id = target_owner), '[]'::jsonb),
+    'volley_matches', COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM public.volley_matches x WHERE x.user_id = target_owner), '[]'::jsonb)
+  ) INTO result;
+
+  RETURN result;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.get_dayly_guest_data(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_dayly_guest_data(TEXT) TO anon, authenticated;
