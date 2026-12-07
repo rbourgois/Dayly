@@ -240,7 +240,7 @@ function setMainSection(section) {
 function weightedAverage(items) {
   const coefficientTotal = items.reduce((sum, item) => sum + Number(item.coefficient), 0);
   if (!coefficientTotal) return null;
-  return items.reduce((sum, item) => sum + (Number(item.grade) / Number(item.gradeMax || 20)) * 20 * Number(item.coefficient), 0) / coefficientTotal;
+  return items.reduce((sum, item) => sum + (Number(item.grade) / Number(item.grade_max ?? item.gradeMax ?? 20)) * 20 * Number(item.coefficient), 0) / coefficientTotal;
 }
 function formatAverage(value) {
   return value === null ? "—" : value.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " / 20";
@@ -344,7 +344,7 @@ async function saveGrade(event) {
   elements.gradeForm.querySelector('[type="submit"]').disabled = true;
   const result = editingGradeId
     ? await supabaseClient.from("grades").update({ title, subject, grade, grade_max: gradeMax, coefficient }).eq("id", editingGradeId).eq("user_id", currentUser.id).select("id,title,subject,grade,grade_max,coefficient,created_at").single()
-    : await supabaseClient.from("grades").insert(payload).select("id,title,subject,grade,coefficient,created_at").single();
+    : await supabaseClient.from("grades").insert(payload).select("id,title,subject,grade,grade_max,coefficient,created_at").single();
   elements.gradeForm.querySelector('[type="submit"]').disabled = false;
   if (result.error) {
     elements.gradeError.textContent = "Impossible d'enregistrer cette note : " + result.error.message;
