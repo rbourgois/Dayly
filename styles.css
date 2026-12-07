@@ -1030,3 +1030,38 @@ select:focus {
     text-align: left;
   }
 }
+
+
+/* Fenêtre de confirmation de suppression centrée */
+.delete-dialog {
+  max-width: 440px;
+}
+
+.delete-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.delete-confirm-button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #eadbd5;
+  border-radius: 8px;
+  background: #98533f;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.delete-confirm-button:hover {
+  background: #7f4232;
+}
+
+.delete-dialog::backdrop {
+  background: rgb(25 36 30 / 55%);
+  backdrop-filter: blur(3px);
+}
