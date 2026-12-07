@@ -48,7 +48,8 @@ create table if not exists public.grades (
   user_id uuid not null references auth.users(id) on delete cascade,
   title text not null,
   subject text not null,
-  grade numeric(5,2) not null check (grade >= 0 and grade <= 20),
+  grade numeric(7,2) not null check (grade >= 0),
+  grade_max numeric(7,2) not null default 20 check (grade_max > 0 and grade <= grade_max),
   coefficient numeric(5,2) not null default 1 check (coefficient > 0 and coefficient <= 20),
   created_at timestamptz not null default now()
 );
@@ -63,3 +64,14 @@ create policy "Users can update their own grades" on public.grades for update us
 drop policy if exists "Users can delete their own grades" on public.grades;
 create policy "Users can delete their own grades" on public.grades for delete using (auth.uid() = user_id);
 grant select, insert, update, delete on public.grades to authenticated;
+
+
+-- Mise à jour pour les notes avec barème personnalisable (à exécuter sur un projet déjà configuré)
+alter table public.grades
+  add column if not exists grade_max numeric(7,2) not null default 20;
+alter table public.grades
+  alter column grade type numeric(7,2),
+  drop constraint if exists grades_grade_check;
+alter table public.grades
+  add constraint grades_grade_nonnegative_check check (grade >= 0),
+  add constraint grades_grade_max_check check (grade_max > 0 and grade <= grade_max);
