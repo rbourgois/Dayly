@@ -40,6 +40,18 @@ const elements = {
   planningHelp: document.querySelector("#planning-help"),
   planningError: document.querySelector("#planning-error"),
   planningPanel: document.querySelector("#planning-panel"),
+  statisticsPanel: document.querySelector("#statistics-panel"),
+  statsTotal: document.querySelector("#stats-total"),
+  statsCompleted: document.querySelector("#stats-completed"),
+  statsRemaining: document.querySelector("#stats-remaining"),
+  statsEvaluations: document.querySelector("#stats-evaluations"),
+  statsRate: document.querySelector("#stats-rate"),
+  statsProgress: document.querySelector("#stats-progress"),
+  statsProgressFill: document.querySelector("#stats-progress-fill"),
+  statsProgressCaption: document.querySelector("#stats-progress-caption"),
+  subjectStatList: document.querySelector("#subject-stat-list"),
+  statsSubjectsEmpty: document.querySelector("#stats-subjects-empty"),
+  statsPlanned: document.querySelector("#stats-planned"),
   poolCount: document.querySelector("#pool-count"),
   poolEmpty: document.querySelector("#pool-empty"),
   previousWeek: document.querySelector("#previous-week"),
@@ -371,6 +383,56 @@ function renderAssignments() {
   }
 
   renderPlanning();
+  renderStatistics();
+}
+
+function renderStatistics() {
+  const total = assignments.length;
+  const completed = assignments.filter((assignment) => assignment.completed).length;
+  const remaining = total - completed;
+  const evaluations = assignments.filter((assignment) => assignment.isEvaluation).length;
+  const planned = assignments.filter((assignment) => assignment.plannedDates?.length > 0).length;
+  const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+  elements.statsTotal.textContent = String(total);
+  elements.statsCompleted.textContent = String(completed);
+  elements.statsRemaining.textContent = String(remaining);
+  elements.statsEvaluations.textContent = String(evaluations);
+  elements.statsPlanned.textContent = String(planned);
+  elements.statsRate.textContent = `${rate} %`;
+  elements.statsProgress.setAttribute("aria-valuenow", String(rate));
+  elements.statsProgressFill.style.width = `${rate}%`;
+  elements.statsProgressCaption.textContent = total === 0
+    ? "Ajoute ton premier devoir pour commencer à suivre ta progression."
+    : `${completed} devoir${completed > 1 ? "s" : ""} terminé${completed > 1 ? "s" : ""} sur ${total}.`;
+
+  const countsBySubject = new Map();
+  for (const assignment of assignments) {
+    countsBySubject.set(assignment.subject, (countsBySubject.get(assignment.subject) ?? 0) + 1);
+  }
+  const subjectEntries = [...countsBySubject.entries()].sort((first, second) => second[1] - first[1]);
+  elements.subjectStatList.replaceChildren();
+  elements.statsSubjectsEmpty.hidden = subjectEntries.length > 0;
+
+  for (const [subject, count] of subjectEntries) {
+    const row = document.createElement("div");
+    row.className = "subject-stat-row";
+    const header = document.createElement("div");
+    header.className = "subject-stat-header";
+    const name = document.createElement("span");
+    name.textContent = subject;
+    const value = document.createElement("strong");
+    value.textContent = `${count} / ${total}`;
+    header.append(name, value);
+    const track = document.createElement("div");
+    track.className = "subject-stat-track";
+    const fill = document.createElement("div");
+    fill.className = "subject-stat-fill";
+    fill.style.width = `${Math.round((count / total) * 100)}%`;
+    track.append(fill);
+    row.append(header, track);
+    elements.subjectStatList.append(row);
+  }
 }
 
 function renderPlanning() {
@@ -539,6 +601,8 @@ function setActiveView(view) {
 
   elements.assignmentPanel.hidden = view !== "assignments";
   elements.planningPanel.hidden = view !== "planning";
+  elements.statisticsPanel.hidden = view !== "statistics";
+  if (view === "statistics") renderStatistics();
 }
 
 function formatDate(dateString) {
