@@ -245,7 +245,6 @@ function renderPlanning() {
   elements.assignmentPool.replaceChildren();
   elements.weekCalendar.replaceChildren();
 
-  const activeAssignments = assignments.filter((assignment) => !assignment.completed);
   const sortedAssignments = [...activeAssignments].sort((first, second) =>
     first.dueDate.localeCompare(second.dueDate),
   );
