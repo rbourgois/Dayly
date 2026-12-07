@@ -75,3 +75,43 @@ alter table public.grades
 alter table public.grades
   add constraint grades_grade_nonnegative_check check (grade >= 0),
   add constraint grades_grade_max_check check (grade_max > 0 and grade <= grade_max);
+
+
+-- Agenda : événements personnels
+CREATE TABLE IF NOT EXISTS public.agenda_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  location TEXT,
+  event_date DATE NOT NULL,
+  start_time TIME,
+  end_time TIME,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT agenda_events_valid_time CHECK (
+    end_time IS NULL OR (start_time IS NOT NULL AND end_time > start_time)
+  )
+);
+
+ALTER TABLE public.agenda_events ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users can view their own agenda events" ON public.agenda_events;
+CREATE POLICY "Users can view their own agenda events"
+  ON public.agenda_events FOR SELECT
+  USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can insert their own agenda events" ON public.agenda_events;
+CREATE POLICY "Users can insert their own agenda events"
+  ON public.agenda_events FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can update their own agenda events" ON public.agenda_events;
+CREATE POLICY "Users can update their own agenda events"
+  ON public.agenda_events FOR UPDATE
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can delete their own agenda events" ON public.agenda_events;
+CREATE POLICY "Users can delete their own agenda events"
+  ON public.agenda_events FOR DELETE
+  USING (auth.uid() = user_id);
