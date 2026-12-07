@@ -16,6 +16,10 @@ const elements = {
   addButtons: [document.querySelector("#open-form"), document.querySelector("#empty-add")],
   assignmentDate: document.querySelector("#assignment-date"),
   assignmentDialog: document.querySelector("#assignment-dialog"),
+  deleteDialog: document.querySelector("#delete-dialog"),
+  deleteMessage: document.querySelector("#delete-message"),
+  cancelDelete: document.querySelector("#cancel-delete"),
+  confirmDelete: document.querySelector("#confirm-delete"),
   assignmentForm: document.querySelector("#assignment-form"),
   assignmentSubject: document.querySelector("#assignment-subject"),
   assignmentTitle: document.querySelector("#assignment-title"),
@@ -62,6 +66,8 @@ for (const button of elements.addButtons) {
 
 elements.closeForm.addEventListener("click", closeForm);
 elements.cancelForm.addEventListener("click", closeForm);
+elements.cancelDelete.addEventListener("click", () => elements.deleteDialog.close());
+elements.confirmDelete.addEventListener("click", confirmDeleteAssignment);
 elements.showSubjectForm.addEventListener("click", () => {
   elements.newSubjectRow.hidden = false;
   elements.newSubject.focus();
@@ -544,16 +550,27 @@ function deleteAssignment(assignmentId) {
   const assignment = assignments.find((item) => item.id === assignmentId);
   if (!assignment) return;
 
-  const confirmed = window.confirm(`Supprimer définitivement le devoir « ${assignment.title} » ?`);
-  if (!confirmed) return;
+  elements.deleteMessage.textContent = `Veux-tu vraiment supprimer définitivement « ${assignment.title} » ?`;
+  elements.confirmDelete.dataset.assignmentId = assignmentId;
+  elements.deleteDialog.showModal();
+}
 
+function confirmDeleteAssignment() {
+  const assignmentId = elements.confirmDelete.dataset.assignmentId;
   const updatedAssignments = assignments.filter((item) => item.id !== assignmentId);
+
+  if (updatedAssignments.length === assignments.length) {
+    elements.deleteDialog.close();
+    return;
+  }
+
   if (!persist(ASSIGNMENTS_KEY, updatedAssignments)) return;
 
   assignments = updatedAssignments;
   if (selectedAssignmentId === assignmentId) {
     selectedAssignmentId = null;
   }
+  elements.deleteDialog.close();
   renderAssignments();
 }
 
