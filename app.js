@@ -17,6 +17,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLI
 let currentUser = null;
 let viewOnlyOwnerId = null;
 let activeDataOwnerId = null;
+let guestAccessCode = null;
 let authMode = "login";
 
 const elements = {
@@ -174,6 +175,13 @@ const elements = {
   claimViewForm: document.querySelector("#claim-view-form"),
   viewAccessCode: document.querySelector("#view-access-code"),
   sharingError: document.querySelector("#sharing-error"),
+  guestDialog: document.querySelector("#guest-dialog"),
+  openGuestAccess: document.querySelector("#open-guest-access"),
+  closeGuest: document.querySelector("#close-guest"),
+  guestAccessForm: document.querySelector("#guest-access-form"),
+  guestAccessCode: document.querySelector("#guest-access-code"),
+  guestAccessError: document.querySelector("#guest-access-error"),
+  revokeViewCodes: document.querySelector("#revoke-view-codes"),
 };
 
 let assignments = [];
@@ -233,8 +241,22 @@ elements.openSharing.addEventListener("click", () => {
 });
 elements.closeSharing.addEventListener("click", () => elements.sharingDialog.close());
 elements.createViewCode.addEventListener("click", createViewAccessCode);
-elements.claimViewForm.addEventListener("submit", claimViewAccess);
+elements.revokeViewCodes.addEventListener("click", revokeViewAccessCodes);
+elements.openGuestAccess.addEventListener("click", () => { elements.guestAccessError.hidden = true; elements.guestDialog.showModal(); });
+elements.closeGuest.addEventListener("click", () => elements.guestDialog.close());
+elements.guestAccessForm.addEventListener("submit", activateGuestAccess);
 elements.signOut.addEventListener("click", async () => {
+  if (guestAccessCode) {
+    localStorage.removeItem("dayly_guest_code");
+    guestAccessCode = null;
+    elements.appMain.classList.remove("is-view-only");
+    elements.appMain.hidden = true;
+    elements.signOut.hidden = true;
+    elements.authPanel.hidden = false;
+    elements.accountEmail.textContent = "";
+    elements.signOut.textContent = "Déconnexion";
+    return;
+  }
   const { error } = await supabaseClient.auth.signOut();
   if (error) showStorageError("La déconnexion n’a pas fonctionné. Réessaie.");
 });
@@ -302,9 +324,10 @@ function isDateString(value) {
 
 async function createViewAccessCode() {
   elements.sharingError.hidden = true;
-  const bytes = new Uint8Array(8);
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(20);
   crypto.getRandomValues(bytes);
-  const code = Array.from(bytes, value => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[value % 32]).join("");
+  const code = Array.from(bytes, value => alphabet[value % alphabet.length]).join("");
   const { error } = await supabaseClient.from("dayly_view_invites").insert({ owner_id: currentUser.id, code });
   if (error) {
     elements.sharingError.textContent = "Impossible de créer le code : " + error.message;
@@ -314,21 +337,72 @@ async function createViewAccessCode() {
   elements.sharingCode.textContent = code;
   elements.sharingCode.hidden = false;
 }
-async function claimViewAccess(event) {
-  event.preventDefault();
-  elements.sharingError.hidden = true;
-  const code = elements.viewAccessCode.value.trim().toUpperCase().replace(/\s+/g, "");
-  if (!code) return;
-  const { data, error } = await supabaseClient.rpc("claim_dayly_view_access", { invite_code: code });
+async function revokeViewAccessCodes() {
+  if (!window.confirm("Révoquer tous les codes d'accès invités ?")) return;
+  const { error } = await supabaseClient.from("dayly_view_invites").delete().eq("owner_id", currentUser.id);
   if (error) {
-    elements.sharingError.textContent = "Code invalide, déjà utilisé ou impossible à activer : " + error.message;
+    elements.sharingError.textContent = "Impossible de révoquer les codes : " + error.message;
     elements.sharingError.hidden = false;
     return;
   }
-  viewOnlyOwnerId = data;
-  activeDataOwnerId = data;
-  elements.sharingDialog.close();
-  await handleSession({ user: currentUser });
+  elements.sharingCode.hidden = true;
+  elements.sharingCode.textContent = "";
+  elements.sharingError.textContent = "Tous les codes ont été révoqués.";
+  elements.sharingError.hidden = false;
+}
+async function activateGuestAccess(event) {
+  event.preventDefault();
+  elements.guestAccessError.hidden = true;
+  const code = elements.guestAccessCode.value.trim().toUpperCase().replace(/\s+/g, "");
+  const { data, error } = await supabaseClient.rpc("get_dayly_guest_data", { invite_code: code });
+  if (error || !data) {
+    elements.guestAccessError.textContent = "Code invalide ou révoqué. Vérifie-le puis réessaie.";
+    elements.guestAccessError.hidden = false;
+    return;
+  }
+  guestAccessCode = code;
+  localStorage.setItem("dayly_guest_code", code);
+  elements.guestDialog.close();
+  await showGuestWorkspace(data);
+}
+async function showGuestWorkspace(data) {
+  currentUser = null;
+  viewOnlyOwnerId = "guest";
+  activeDataOwnerId = null;
+  assignments = (data.assignments ?? []).map(row => ({
+    id: row.id, title: row.title, subject: row.subject, dueDate: row.due_date,
+    isEvaluation: row.is_evaluation, completed: row.completed === true,
+    plannedDates: row.planned_dates ?? []
+  }));
+  grades = data.grades ?? [];
+  agendaEvents = data.agenda_events ?? [];
+  volleyMatches = data.volley_matches ?? [];
+  elements.authPanel.hidden = true;
+  elements.appMain.hidden = false;
+  elements.signOut.hidden = false;
+  elements.signOut.textContent = "Quitter l'accès invité";
+  elements.accountEmail.textContent = "Consultation invitée";
+  elements.openSharing.hidden = true;
+  elements.appMain.classList.add("is-view-only");
+  renderAssignments();
+  renderGradeSubjects();
+  renderGrades();
+  renderAgenda();
+  renderVolley();
+}
+async function refreshGuestWorkspace() {
+  const { data, error } = await supabaseClient.rpc("get_dayly_guest_data", { invite_code: guestAccessCode });
+  if (error || !data) {
+    localStorage.removeItem("dayly_guest_code");
+    guestAccessCode = null;
+    elements.appMain.hidden = true;
+    elements.signOut.hidden = true;
+    elements.authPanel.hidden = false;
+    elements.authError.textContent = "Cet accès invité a été révoqué ou le code n'est plus valide.";
+    elements.authError.hidden = false;
+    return;
+  }
+  await showGuestWorkspace(data);
 }
 
 function showStorageError(message) {
@@ -967,6 +1041,11 @@ async function initializeAuthentication() {
   if (error) {
     elements.authError.textContent = "Impossible de vérifier la session. Actualise la page.";
     elements.authError.hidden = false;
+    return;
+  }
+  guestAccessCode = !data.session ? localStorage.getItem("dayly_guest_code") : null;
+  if (guestAccessCode) {
+    await refreshGuestWorkspace();
     return;
   }
   await handleSession(data.session);
