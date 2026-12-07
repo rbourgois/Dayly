@@ -947,6 +947,8 @@ async function saveAssignment(event) {
     plannedDates: data.planned_dates ?? [],
   }];
   renderAssignments();
+  renderGradeSubjects();
+  renderGrades();
   closeForm();
 }
 
