@@ -18,6 +18,7 @@ let currentUser = null;
 let viewOnlyOwnerId = null;
 let activeDataOwnerId = null;
 let guestAccessCode = null;
+let guestRefreshTimer = null;
 let authMode = "login";
 
 const elements = {
@@ -249,6 +250,8 @@ elements.signOut.addEventListener("click", async () => {
   if (guestAccessCode) {
     localStorage.removeItem("dayly_guest_code");
     guestAccessCode = null;
+    if (guestRefreshTimer) window.clearInterval(guestRefreshTimer);
+    guestRefreshTimer = null;
     elements.appMain.classList.remove("is-view-only");
     elements.appMain.hidden = true;
     elements.signOut.hidden = true;
@@ -366,6 +369,7 @@ async function activateGuestAccess(event) {
   await showGuestWorkspace(data);
 }
 async function showGuestWorkspace(data) {
+  if (!guestRefreshTimer) guestRefreshTimer = window.setInterval(() => { if (guestAccessCode) void refreshGuestWorkspace(); }, 30000);
   currentUser = null;
   viewOnlyOwnerId = "guest";
   activeDataOwnerId = null;
