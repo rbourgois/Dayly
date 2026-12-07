@@ -1122,3 +1122,141 @@ select:focus {
   .account-area { gap: 8px; }
   .account-area .header-note { max-width: 130px; overflow-wrap: anywhere; }
 }
+
+
+/* Tableau de statistiques */
+.statistics-panel {
+  display: grid;
+  gap: 26px;
+}
+.statistics-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.stat-card,
+.stats-section {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+.stat-card {
+  display: grid;
+  gap: 12px;
+}
+.stat-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.stat-value {
+  color: var(--ink);
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.stats-section h3 {
+  margin: 0 0 18px;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  font-size: 15px;
+}
+.stats-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+.stats-section-heading h3 {
+  margin: 0;
+}
+.stats-section-heading strong {
+  color: var(--green);
+  font-size: 18px;
+}
+.progress-track,
+.subject-stat-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9ece5;
+}
+.progress-fill,
+.subject-stat-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green);
+  transition: width 180ms ease;
+}
+.stats-caption {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.subject-stat-list {
+  display: grid;
+  gap: 16px;
+}
+.subject-stat-row {
+  display: grid;
+  gap: 7px;
+}
+.subject-stat-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+.subject-stat-header strong {
+  color: var(--muted);
+  font-size: 11px;
+}
+.subject-stat-track {
+  height: 7px;
+}
+.subject-stat-fill {
+  background: #8ca48f;
+}
+.stats-extra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.stats-extra .stat-value {
+  display: block;
+  margin-top: 6px;
+}
+.stats-extra .stats-caption {
+  max-width: 330px;
+  margin: 0;
+  text-align: right;
+}
+@media (max-width: 700px) {
+  .statistics-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .statistics-cards {
+    gap: 8px;
+  }
+  .stat-card,
+  .stats-section {
+    padding: 15px;
+  }
+  .stat-value {
+    font-size: 26px;
+  }
+  .stats-extra {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stats-extra .stats-caption {
+    text-align: left;
+  }
+}
