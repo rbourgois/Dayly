@@ -50,6 +50,7 @@ const elements = {
   gradeTitle: document.querySelector("#grade-title"),
   gradeSubject: document.querySelector("#grade-subject"),
   gradeValue: document.querySelector("#grade-value"),
+  gradeMax: document.querySelector("#grade-max"),
   gradeCoefficient: document.querySelector("#grade-coefficient"),
   gradeError: document.querySelector("#grade-error"),
   closeGradeForm: document.querySelector("#close-grade-form"),
@@ -198,7 +199,7 @@ function showStorageError(message) {
 
 async function loadGrades() {
   const { data, error } = await supabaseClient.from("grades")
-    .select("id,title,subject,grade,coefficient,created_at")
+    .select("id,title,subject,grade,grade_max,coefficient,created_at")
     .order("created_at", { ascending: false });
   if (error) {
     showStorageError("Impossible de charger tes notes. Vérifie que tu as exécuté le SQL de configuration des notes.");
@@ -239,7 +240,7 @@ function setMainSection(section) {
 function weightedAverage(items) {
   const coefficientTotal = items.reduce((sum, item) => sum + Number(item.coefficient), 0);
   if (!coefficientTotal) return null;
-  return items.reduce((sum, item) => sum + Number(item.grade) * Number(item.coefficient), 0) / coefficientTotal;
+  return items.reduce((sum, item) => sum + (Number(item.grade) / Number(item.gradeMax || 20)) * 20 * Number(item.coefficient), 0) / coefficientTotal;
 }
 function formatAverage(value) {
   return value === null ? "—" : value.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " / 20";
@@ -294,7 +295,7 @@ function renderGrades() {
     details.append(title, meta);
     const value = document.createElement("strong");
     value.className = "grade-value";
-    value.textContent = Number(item.grade).toLocaleString("fr-FR") + " / 20";
+    value.textContent = Number(item.grade).toLocaleString("fr-FR") + " / " + Number(item.gradeMax || 20).toLocaleString("fr-FR");
     const actions = document.createElement("div");
     actions.className = "grade-actions";
     const edit = document.createElement("button");
@@ -317,6 +318,7 @@ function openGradeForm(item = null) {
   elements.gradeTitle.value = item?.title ?? "";
   elements.gradeSubject.value = item?.subject ?? DEFAULT_SUBJECTS[0];
   elements.gradeValue.value = item ? item.grade : "";
+  elements.gradeMax.value = item?.grade_max ?? item?.gradeMax ?? 20;
   elements.gradeCoefficient.value = item?.coefficient ?? 1;
   elements.gradeError.hidden = true;
   elements.gradeDialog.showModal();
@@ -331,16 +333,17 @@ async function saveGrade(event) {
   const title = elements.gradeTitle.value.trim();
   const subject = elements.gradeSubject.value;
   const grade = Number(elements.gradeValue.value);
+  const gradeMax = Number(elements.gradeMax.value);
   const coefficient = Number(elements.gradeCoefficient.value);
-  if (!title || !subject || !Number.isFinite(grade) || grade < 0 || grade > 20 || !Number.isFinite(coefficient) || coefficient <= 0 || coefficient > 20) {
-    elements.gradeError.textContent = "Vérifie le titre, la matière, la note (0 à 20) et le coefficient (supérieur à 0, maximum 20).";
+  if (!title || !subject || !Number.isFinite(grade) || !Number.isFinite(gradeMax) || gradeMax <= 0 || grade < 0 || grade > gradeMax || !Number.isFinite(coefficient) || coefficient <= 0 || coefficient > 20) {
+    elements.gradeError.textContent = "Vérifie le titre, la matière, la note (entre 0 et le barème choisi) et le coefficient (supérieur à 0, maximum 20).";
     elements.gradeError.hidden = false;
     return;
   }
-  const payload = { title, subject, grade, coefficient, user_id: currentUser.id };
+  const payload = { title, subject, grade, grade_max: gradeMax, coefficient, user_id: currentUser.id };
   elements.gradeForm.querySelector('[type="submit"]').disabled = true;
   const result = editingGradeId
-    ? await supabaseClient.from("grades").update({ title, subject, grade, coefficient }).eq("id", editingGradeId).eq("user_id", currentUser.id).select("id,title,subject,grade,coefficient,created_at").single()
+    ? await supabaseClient.from("grades").update({ title, subject, grade, grade_max: gradeMax, coefficient }).eq("id", editingGradeId).eq("user_id", currentUser.id).select("id,title,subject,grade,grade_max,coefficient,created_at").single()
     : await supabaseClient.from("grades").insert(payload).select("id,title,subject,grade,coefficient,created_at").single();
   elements.gradeForm.querySelector('[type="submit"]').disabled = false;
   if (result.error) {
