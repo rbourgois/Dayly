@@ -46,6 +46,7 @@
           <button class="tab is-active" type="button" data-main-tab="devoirs" aria-current="page">Devoirs</button>
           <button class="tab" type="button" data-main-tab="notes" aria-current="false">Notes</button>
           <button class="tab" type="button" data-main-tab="agenda" aria-current="false">Agenda</button>
+          <button class="tab" type="button" data-main-tab="volley" aria-current="false">Volley</button>
         </nav>
 
         <section class="content" id="devoirs" aria-labelledby="page-title">
@@ -198,6 +199,57 @@
           </section>
         </section>
 
+        <section class="content volley-content" id="volley-section" aria-labelledby="volley-title" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Mon suivi sportif</p>
+              <h1 id="volley-title">Volley<span class="heading-dot">.</span></h1>
+              <p class="intro">Retrouve tes matchs et suis les résultats des équipes.</p>
+            </div>
+            <button class="primary-button" id="open-volley-form" type="button"><span aria-hidden="true">＋</span> Ajouter un match</button>
+          </div>
+          <div class="view-tabs" role="group" aria-label="Vues du volley">
+            <button class="view-tab is-active" type="button" data-volley-view="matches" aria-pressed="true">Matchs</button>
+            <button class="view-tab" type="button" data-volley-view="statistics" aria-pressed="false">Statistiques</button>
+          </div>
+          <section class="view-panel volley-panel" id="volley-matches-panel" aria-label="Liste des matchs">
+            <div class="volley-category-tabs" role="group" aria-label="Catégorie de matchs">
+              <button class="view-tab is-active" type="button" data-volley-category="all" aria-pressed="true">Tous</button>
+              <button class="view-tab" type="button" data-volley-category="Cadet" aria-pressed="false">Cadet</button>
+              <button class="view-tab" type="button" data-volley-category="Adulte M" aria-pressed="false">Adulte M</button>
+              <button class="view-tab" type="button" data-volley-category="Adulte F" aria-pressed="false">Adulte F</button>
+            </div>
+            <div class="list-heading"><h2>Mes matchs</h2><span class="task-count" id="volley-match-count">0 match</span></div>
+            <div class="volley-match-list" id="volley-match-list" aria-live="polite"></div>
+            <div class="empty-state" id="volley-empty">
+              <span class="empty-icon" aria-hidden="true">🏐</span>
+              <h3>Aucun match enregistré</h3>
+              <p>Ajoute ton premier match ou résultat de tournoi.</p>
+              <button class="text-button" id="empty-volley-add" type="button">＋ Ajouter un match</button>
+            </div>
+          </section>
+          <section class="view-panel volley-panel" id="volley-statistics-panel" aria-label="Statistiques des équipes" hidden>
+            <div class="volley-stat-group">
+              <h2>Adulte M</h2>
+              <div class="statistics-cards">
+                <article class="stat-card"><span class="stat-label">Matchs joués</span><strong class="stat-value" id="volley-men-played">0</strong></article>
+                <article class="stat-card"><span class="stat-label">Victoires</span><strong class="stat-value" id="volley-men-wins">0</strong></article>
+                <article class="stat-card"><span class="stat-label">Défaites</span><strong class="stat-value" id="volley-men-losses">0</strong></article>
+                <article class="stat-card"><span class="stat-label">Taux de victoire</span><strong class="stat-value" id="volley-men-rate">—</strong></article>
+              </div>
+            </div>
+            <div class="volley-stat-group">
+              <h2>Adulte F</h2>
+              <div class="statistics-cards">
+                <article class="stat-card"><span class="stat-label">Matchs joués</span><strong class="stat-value" id="volley-women-played">0</strong></article>
+                <article class="stat-card"><span class="stat-label">Victoires</span><strong class="stat-value" id="volley-women-wins">0</strong></article>
+                <article class="stat-card"><span class="stat-label">Défaites</span><strong class="stat-value" id="volley-women-losses">0</strong></article>
+                <article class="stat-card"><span class="stat-label">Taux de victoire</span><strong class="stat-value" id="volley-women-rate">—</strong></article>
+              </div>
+            </div>
+          </section>
+        </section>
+
         <section class="content notes-content" id="notes-section" aria-labelledby="notes-title" hidden>
           <div class="page-heading">
             <div>
@@ -335,6 +387,42 @@
         <div class="dialog-actions">
           <button class="secondary-button" id="cancel-event-form" type="button">Annuler</button>
           <button class="primary-button" id="save-event" type="submit">Enregistrer l'événement</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="form-dialog" id="volley-dialog" aria-labelledby="volley-form-title">
+      <form id="volley-form">
+        <div class="dialog-heading">
+          <div><p class="eyebrow">Résultats sportifs</p><h2 id="volley-form-title">Ajouter un match</h2></div>
+          <button class="icon-button" id="close-volley-form" type="button" aria-label="Fermer">×</button>
+        </div>
+        <div class="field"><label class="field-label" for="volley-category">Catégorie</label>
+          <select id="volley-category" required>
+            <option value="Cadet">Cadet</option><option value="Adulte M">Adulte M</option><option value="Adulte F">Adulte F</option>
+          </select>
+        </div>
+        <div class="field"><label class="field-label" for="volley-date">Date</label><input id="volley-date" type="date" required></div>
+        <div id="volley-adult-fields">
+          <div class="field"><label class="field-label" for="volley-team">Nom de mon équipe</label><input id="volley-team" type="text" maxlength="100" placeholder="Ex. Mon club" required></div>
+          <div class="field"><label class="field-label" for="volley-opponent">Adversaire</label><input id="volley-opponent" type="text" maxlength="100" placeholder="Nom de l'équipe adverse" required></div>
+          <div class="field-row">
+            <div class="field"><label class="field-label" for="volley-result">Résultat pour mon équipe</label><select id="volley-result"><option value="win">Victoire</option><option value="loss">Défaite</option></select></div>
+            <div class="field"><label class="field-label" for="volley-sets-for">Sets de mon équipe</label><input id="volley-sets-for" type="number" min="0" max="5" step="1" value="3"></div>
+          </div>
+          <div class="field"><label class="field-label" for="volley-sets-against">Sets de l'adversaire</label><input id="volley-sets-against" type="number" min="0" max="5" step="1" value="0"></div>
+        </div>
+        <div id="volley-cadet-fields" hidden>
+          <div class="field"><label class="field-label" for="volley-tournament">Nom du tournoi</label><input id="volley-tournament" type="text" maxlength="120" placeholder="Ex. Coupe du Nord"></div>
+          <div class="field-row">
+            <div class="field"><label class="field-label" for="volley-placement">Classement obtenu</label><input id="volley-placement" type="number" min="1" step="1" placeholder="1"></div>
+            <div class="field"><label class="field-label" for="volley-teams-count">Nombre d'équipes</label><input id="volley-teams-count" type="number" min="1" step="1" placeholder="6"></div>
+          </div>
+        </div>
+        <p class="form-error" id="volley-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancel-volley-form" type="button">Annuler</button>
+          <button class="primary-button" type="submit">Enregistrer le résultat</button>
         </div>
       </form>
     </dialog>
