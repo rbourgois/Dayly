@@ -45,6 +45,7 @@
         <nav class="tabs" aria-label="Navigation principale">
           <button class="tab is-active" type="button" data-main-tab="devoirs" aria-current="page">Devoirs</button>
           <button class="tab" type="button" data-main-tab="notes" aria-current="false">Notes</button>
+          <button class="tab" type="button" data-main-tab="agenda" aria-current="false">Agenda</button>
         </nav>
 
         <section class="content" id="devoirs" aria-labelledby="page-title">
@@ -176,6 +177,27 @@
           </section>
         </section>
 
+        <section class="content agenda-content" id="agenda-section" aria-labelledby="agenda-title" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Mon organisation</p>
+              <h1 id="agenda-title">Mon agenda<span class="heading-dot">.</span></h1>
+              <p class="intro">Rassemble tes rendez-vous, sorties et événements au même endroit.</p>
+            </div>
+            <button class="primary-button" id="open-event-form" type="button"><span aria-hidden="true">＋</span> Ajouter un événement</button>
+          </div>
+          <section class="stats-section agenda-list-section">
+            <div class="list-heading"><h2>Mes événements</h2><span class="task-count" id="event-count">0 événement</span></div>
+            <div class="event-list" id="event-list" aria-live="polite"></div>
+            <div class="empty-state" id="events-empty">
+              <span class="empty-icon" aria-hidden="true">▦</span>
+              <h3>Aucun événement pour le moment</h3>
+              <p>Ajoute un rendez-vous ou un événement pour commencer à remplir ton agenda.</p>
+              <button class="text-button" id="empty-event-add" type="button">＋ Ajouter un événement</button>
+            </div>
+          </section>
+        </section>
+
         <section class="content notes-content" id="notes-section" aria-labelledby="notes-title" hidden>
           <div class="page-heading">
             <div>
@@ -284,6 +306,36 @@
         <div class="field"><label class="field-label" for="grade-coefficient">Coefficient</label><input id="grade-coefficient" type="number" min="0.01" max="20" step="0.01" value="1" required></div>
         <p class="form-error" id="grade-error" role="alert" hidden></p>
         <div class="dialog-actions"><button class="secondary-button" id="cancel-grade-form" type="button">Annuler</button><button class="primary-button" id="save-grade" type="submit">Enregistrer</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="form-dialog" id="event-dialog" aria-labelledby="event-form-title">
+      <form id="event-form">
+        <div class="dialog-heading">
+          <div><p class="eyebrow">Mon agenda</p><h2 id="event-form-title">Ajouter un événement</h2></div>
+          <button class="icon-button" id="close-event-form" type="button" aria-label="Fermer">×</button>
+        </div>
+        <label class="field-label" for="event-title">Nom de l'événement</label>
+        <input id="event-title" type="text" maxlength="120" placeholder="Ex. Entraînement de volley" required>
+        <label class="field-label" for="event-description">Description (facultatif)</label>
+        <textarea id="event-description" rows="2" placeholder="Quelques détails..."></textarea>
+        <label class="field-label" for="event-location">Lieu (facultatif)</label>
+        <input id="event-location" type="text" maxlength="160" placeholder="Adresse ou lieu">
+        <div class="field-row">
+          <div class="field"><label class="field-label" for="event-date">Date</label><input id="event-date" type="date" required></div>
+          <div class="field"><label class="field-label" for="event-start-time">Heure de début (facultatif)</label><input id="event-start-time" type="time"></div>
+        </div>
+        <div class="field"><label class="field-label" for="event-end-time">Heure de fin (facultatif)</label><input id="event-end-time" type="time"></div>
+        <label class="evaluation-option google-calendar-option" for="event-google-calendar">
+          <input id="event-google-calendar" type="checkbox">
+          <span class="checkmark" aria-hidden="true"></span>
+          <span><strong>Ajouter aussi à Google Agenda</strong><small>Google Agenda s'ouvrira avec l'événement prérempli. Tu devras confirmer son ajout.</small></span>
+        </label>
+        <p class="form-error" id="event-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancel-event-form" type="button">Annuler</button>
+          <button class="primary-button" id="save-event" type="submit">Enregistrer l'événement</button>
+        </div>
       </form>
     </dialog>
 
