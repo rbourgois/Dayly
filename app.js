@@ -317,7 +317,7 @@ async function createViewAccessCode() {
 async function claimViewAccess(event) {
   event.preventDefault();
   elements.sharingError.hidden = true;
-  const code = elements.viewAccessCode.value.trim().toUpperCase().replace(/\\s+/g, "");
+  const code = elements.viewAccessCode.value.trim().toUpperCase().replace(/\s+/g, "");
   if (!code) return;
   const { data, error } = await supabaseClient.rpc("claim_dayly_view_access", { invite_code: code });
   if (error) {
