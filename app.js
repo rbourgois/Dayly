@@ -48,6 +48,19 @@ const elements = {
   openVolleyForm: document.querySelector("#open-volley-form"),
   emptyVolleyAdd: document.querySelector("#empty-volley-add"),
   volleyDialog: document.querySelector("#volley-dialog"),
+  openVolleyResult: document.querySelector("#open-volley-result"),
+  volleyScheduleDialog: document.querySelector("#volley-schedule-dialog"),
+  volleyScheduleForm: document.querySelector("#volley-schedule-form"),
+  closeVolleySchedule: document.querySelector("#close-volley-schedule"),
+  cancelVolleySchedule: document.querySelector("#cancel-volley-schedule"),
+  volleyScheduleCategory: document.querySelector("#volley-schedule-category"),
+  volleyScheduleDate: document.querySelector("#volley-schedule-date"),
+  volleyScheduleTime: document.querySelector("#volley-schedule-time"),
+  volleyScheduleVenue: document.querySelector("#volley-schedule-venue"),
+  volleyScheduleTeam: document.querySelector("#volley-schedule-team"),
+  volleyScheduleOpponent: document.querySelector("#volley-schedule-opponent"),
+  volleyScheduleError: document.querySelector("#volley-schedule-error"),
+  volleyCadetStats: { tournaments: document.querySelector("#volley-cadet-tournaments"), first: document.querySelector("#volley-cadet-first"), podiums: document.querySelector("#volley-cadet-podiums"), average: document.querySelector("#volley-cadet-average") },
   closeVolleyForm: document.querySelector("#close-volley-form"),
   cancelVolleyForm: document.querySelector("#cancel-volley-form"),
   volleyForm: document.querySelector("#volley-form"),
@@ -158,6 +171,7 @@ let agendaEvents = [];
 let volleyMatches = [];
 let activeVolleyView = "matches";
 let activeVolleyCategory = "all";
+let editingVolleyMatchId = null;
 let editingGradeId = null;
 let weekOffset = 0;
 let selectedAssignmentId = null;
@@ -177,8 +191,12 @@ elements.emptyEventAdd.addEventListener("click", () => openEventForm());
 elements.closeEventForm.addEventListener("click", closeEventForm);
 elements.cancelEventForm.addEventListener("click", closeEventForm);
 elements.eventForm.addEventListener("submit", saveAgendaEvent);
-elements.openVolleyForm.addEventListener("click", openVolleyForm);
-elements.emptyVolleyAdd.addEventListener("click", openVolleyForm);
+elements.openVolleyForm.addEventListener("click", openVolleyScheduleForm);
+elements.openVolleyResult.addEventListener("click", () => openVolleyForm());
+elements.closeVolleySchedule.addEventListener("click", closeVolleyScheduleForm);
+elements.cancelVolleySchedule.addEventListener("click", closeVolleyScheduleForm);
+elements.volleyScheduleForm.addEventListener("submit", saveScheduledVolleyMatch);
+elements.emptyVolleyAdd.addEventListener("click", openVolleyScheduleForm);
 elements.closeVolleyForm.addEventListener("click", closeVolleyForm);
 elements.cancelVolleyForm.addEventListener("click", closeVolleyForm);
 elements.volleyForm.addEventListener("submit", saveVolleyMatch);
@@ -511,22 +529,48 @@ function updateVolleyFormFields() {
   elements.volleyPlacement.required = isCadet;
   elements.volleyTeamsCount.required = isCadet;
 }
-function openVolleyForm() {
+function openVolleyForm(match = null) {
+  editingVolleyMatchId = match?.id ?? null;
   elements.volleyForm.reset();
-  elements.volleyFormTitle.textContent = "Ajouter un résultat";
+  elements.volleyFormTitle.textContent = match ? "Renseigner le résultat du match" : "Ajouter un ancien résultat";
   elements.volleyCategory.value = activeVolleyCategory === "all" ? "Adulte M" : activeVolleyCategory;
-  elements.volleyDate.value = new Date().toLocaleDateString("en-CA");
+  elements.volleyDate.value = match?.match_date ?? new Date().toLocaleDateString("en-CA");
+  if (match) {
+    elements.volleyCategory.value = match.category;
+    if (match.category === "Cadet") elements.volleyTournament.value = match.tournament_name || "";
+    else { elements.volleyTeam.value = match.team_name || ""; elements.volleyOpponent.value = match.opponent || ""; }
+  }
   elements.volleyError.hidden = true;
   updateVolleyFormFields();
   elements.volleyDialog.showModal();
   elements.volleyCategory.focus();
+}
+function openVolleyScheduleForm() {
+  elements.volleyScheduleForm.reset();
+  elements.volleyScheduleDate.value = new Date().toLocaleDateString("en-CA");
+  elements.volleyScheduleError.hidden = true;
+  elements.volleyScheduleDialog.showModal();
+}
+function closeVolleyScheduleForm() { elements.volleyScheduleDialog.close(); }
+async function saveScheduledVolleyMatch(event) {
+  event.preventDefault();
+  elements.volleyScheduleError.hidden = true;
+  const category = elements.volleyScheduleCategory.value;
+  const team = elements.volleyScheduleTeam.value.trim();
+  if (!team) { elements.volleyScheduleError.textContent = "Indique ton équipe ou le nom du tournoi."; elements.volleyScheduleError.hidden = false; return; }
+  const payload = { user_id: currentUser.id, category, match_date: elements.volleyScheduleDate.value, scheduled_time: elements.volleyScheduleTime.value, venue: elements.volleyScheduleVenue.value, team_name: category === "Cadet" ? null : team, opponent: category === "Cadet" ? null : (elements.volleyScheduleOpponent.value.trim() || "À définir"), tournament_name: category === "Cadet" ? team : null, status: "scheduled" };
+  const submit = elements.volleyScheduleForm.querySelector('[type="submit"]'); submit.disabled = true;
+  const { data, error } = await supabaseClient.from("volley_matches").insert(payload).select("id,category,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at").single();
+  submit.disabled = false;
+  if (error) { elements.volleyScheduleError.textContent = "Impossible de programmer ce match : " + error.message; elements.volleyScheduleError.hidden = false; return; }
+  volleyMatches.push(data); closeVolleyScheduleForm(); renderVolley();
 }
 function closeVolleyForm() {
   elements.volleyDialog.close();
 }
 async function loadVolleyMatches() {
   const { data, error } = await supabaseClient.from("volley_matches")
-    .select("id,category,match_date,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at")
+    .select("id,category,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at")
     .order("match_date", { ascending: false });
   if (error) {
     showStorageError("Impossible de charger les matchs de volley. Vérifie que tu as exécuté le SQL Volley.");
@@ -562,8 +606,17 @@ function renderVolleyMatches() {
     heading.append(title, category);
     const meta = document.createElement("p");
     meta.className = "volley-match-meta";
-    meta.textContent = formatLongDate(item.match_date);
+    meta.textContent = formatLongDate(item.match_date) + (item.scheduled_time ? " · " + item.scheduled_time.slice(0,5) : "") + (item.venue ? " · " + item.venue : "");
     details.append(heading, meta);
+    if (item.status === "scheduled") {
+      const fixture = document.createElement("p"); fixture.className = "volley-match-result";
+      fixture.textContent = item.category === "Cadet" ? (item.tournament_name || "Tournoi cadet") : (item.team_name || "Mon équipe") + " vs " + (item.opponent || "Adversaire à définir");
+      details.append(fixture);
+      const actions = document.createElement("div"); actions.className = "volley-card-actions";
+      const resultButton = document.createElement("button"); resultButton.className = "secondary-button"; resultButton.type = "button"; resultButton.textContent = "Renseigner le résultat"; resultButton.addEventListener("click", () => openVolleyForm(item));
+      const remove = document.createElement("button"); remove.className = "delete-task"; remove.type = "button"; remove.textContent = "Supprimer"; remove.addEventListener("click", () => deleteVolleyMatch(item.id));
+      actions.append(resultButton, remove); card.append(details, actions); elements.volleyMatchList.append(card); continue;
+    }
     const result = document.createElement("p");
     result.className = "volley-match-result";
     if (item.category === "Cadet") {
@@ -591,6 +644,14 @@ function renderVolleyMatches() {
   }
 }
 function renderVolleyStatistics() {
+  const cadet = volleyMatches.filter(item => item.category === "Cadet" && item.status !== "scheduled" && Number.isInteger(Number(item.placement)));
+  const first = cadet.filter(item => Number(item.placement) === 1).length;
+  const podiums = cadet.filter(item => Number(item.placement) <= 3).length;
+  const average = cadet.length ? cadet.reduce((sum, item) => sum + Number(item.placement), 0) / cadet.length : null;
+  elements.volleyCadetStats.tournaments.textContent = String(cadet.length);
+  elements.volleyCadetStats.first.textContent = String(first);
+  elements.volleyCadetStats.podiums.textContent = String(podiums);
+  elements.volleyCadetStats.average.textContent = average === null ? "—" : average.toFixed(1).replace(".", ",") + "e";
   for (const [category, key] of [["Adulte M", "men"], ["Adulte F", "women"]]) {
     const matches = volleyMatches.filter(item => item.category === category);
     const wins = matches.filter(item => item.my_result === "win").length;
@@ -607,7 +668,7 @@ async function saveVolleyMatch(event) {
   elements.volleyError.hidden = true;
   const category = elements.volleyCategory.value;
   const matchDate = elements.volleyDate.value;
-  const payload = { category, match_date: matchDate, user_id: currentUser.id };
+  const payload = { category, match_date: matchDate, user_id: currentUser.id, status: "completed" };
   if (!matchDate) {
     elements.volleyError.textContent = "Renseigne la date du match ou du tournoi.";
     elements.volleyError.hidden = false;
@@ -646,10 +707,10 @@ async function saveVolleyMatch(event) {
   }
   const submit = elements.volleyForm.querySelector('[type="submit"]');
   submit.disabled = true;
-  const { data, error } = await supabaseClient.from("volley_matches")
-    .insert(payload)
-    .select("id,category,match_date,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at")
-    .single();
+  const request = editingVolleyMatchId
+    ? supabaseClient.from("volley_matches").update({ ...payload, scheduled_time: null, venue: null }).eq("id", editingVolleyMatchId).eq("user_id", currentUser.id)
+    : supabaseClient.from("volley_matches").insert(payload);
+  const { data, error } = await request.select("id,category,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at").single();
   submit.disabled = false;
   if (error) {
     elements.volleyError.textContent = "Impossible d'enregistrer le résultat : " + error.message;
@@ -657,7 +718,8 @@ async function saveVolleyMatch(event) {
     console.error(error);
     return;
   }
-  volleyMatches.push(data);
+  if (editingVolleyMatchId) { volleyMatches = volleyMatches.map(item => item.id === editingVolleyMatchId ? data : item); editingVolleyMatchId = null; }
+  else volleyMatches.push(data);
   closeVolleyForm();
   renderVolley();
 }
