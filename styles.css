@@ -1065,3 +1065,60 @@ select:focus {
   background: rgb(25 36 30 / 55%);
   backdrop-filter: blur(3px);
 }
+
+
+/* Authentification Dayly */
+.account-area {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.auth-panel {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 55px 16px 75px;
+}
+.auth-card {
+  width: min(100%, 430px);
+  padding: 34px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 16px 50px rgb(22 35 28 / 7%);
+}
+.auth-card h1 {
+  margin-bottom: 10px;
+  font-size: 34px;
+}
+.auth-card .intro {
+  margin-bottom: 28px;
+  line-height: 1.6;
+}
+.auth-card input {
+  width: 100%;
+  min-height: 45px;
+  margin-bottom: 18px;
+  padding: 11px 12px;
+  border: 1px solid #dedfd7;
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font-size: 13px;
+}
+.auth-password-label {
+  margin-top: 2px;
+}
+.auth-submit {
+  width: 100%;
+  margin-top: 8px;
+}
+.auth-switch {
+  display: block;
+  margin: 18px auto 0;
+}
+@media (max-width: 600px) {
+  .auth-card { padding: 25px 20px; }
+  .account-area { gap: 8px; }
+  .account-area .header-note { max-width: 130px; overflow-wrap: anywhere; }
+}
