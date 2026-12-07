@@ -231,6 +231,10 @@ CREATE TABLE IF NOT EXISTS public.dayly_view_access (
 );
 ALTER TABLE public.dayly_view_access ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.dayly_view_access FROM anon, authenticated;
+GRANT SELECT ON public.dayly_view_access TO authenticated;
+DROP POLICY IF EXISTS "Users can view their own Dayly sharing links" ON public.dayly_view_access;
+CREATE POLICY "Users can view their own Dayly sharing links" ON public.dayly_view_access
+  FOR SELECT TO authenticated USING (auth.uid() = viewer_id OR auth.uid() = owner_id);
 
 CREATE OR REPLACE FUNCTION public.claim_dayly_view_access(invite_code TEXT)
 RETURNS UUID
