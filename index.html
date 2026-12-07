@@ -153,6 +153,13 @@
               <p class="stats-caption" id="stats-progress-caption">Aucun devoir pour le moment.</p>
             </section>
 
+            <section class="stats-section" aria-labelledby="homework-chart-title">
+              <h3 id="homework-chart-title">Graphique des devoirs par matière</h3>
+              <div id="homework-chart" class="chart-bars" role="img" aria-label="Répartition des devoirs terminés et à faire par matière"></div>
+              <div class="chart-legend"><span><i class="legend-dot completed-dot"></i> Terminés</span><span><i class="legend-dot remaining-dot"></i> À faire</span></div>
+              <p class="stats-caption" id="homework-chart-empty" hidden>Ajoute des devoirs pour afficher le graphique.</p>
+            </section>
+
             <section class="stats-section" aria-labelledby="subjects-title">
               <h3 id="subjects-title">Répartition par matière</h3>
               <div class="subject-stat-list" id="subject-stat-list"></div>
@@ -189,6 +196,11 @@
               <strong id="grade-count">0</strong>
             </article>
           </div>
+          <section class="stats-section grade-chart-section">
+            <h2>Graphique des moyennes</h2>
+            <div id="grade-chart" class="chart-bars grade-chart-bars" role="img" aria-label="Moyennes par matière sur 20"></div>
+            <p class="stats-caption" id="grade-chart-empty" hidden>Ajoute des notes pour afficher le graphique.</p>
+          </section>
           <section class="stats-section grade-averages">
             <h2>Moyennes par matière</h2>
             <div id="subject-averages" class="subject-averages"></div>
