@@ -48,6 +48,8 @@ const elements = {
   openVolleyForm: document.querySelector("#open-volley-form"),
   emptyVolleyAdd: document.querySelector("#empty-volley-add"),
   volleyDialog: document.querySelector("#volley-dialog"),
+  closeVolleyForm: document.querySelector("#close-volley-form"),
+  cancelVolleyForm: document.querySelector("#cancel-volley-form"),
   volleyForm: document.querySelector("#volley-form"),
   volleyFormTitle: document.querySelector("#volley-form-title"),
   volleyCategory: document.querySelector("#volley-category"),
