@@ -1396,3 +1396,27 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
   .event-actions { justify-content: flex-start; }
   .event-google-link { flex: 1; text-align: center; }
 }
+
+
+/* Catégorie Volley */
+.volley-content { min-height: 55vh; }
+.volley-panel { margin-top: 20px; }
+.volley-category-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+.volley-match-list { display:grid; }
+.volley-match-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px; padding:18px 2px; border-bottom:1px solid var(--line); }
+.volley-match-details { min-width:0; }
+.volley-match-heading { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.volley-match-heading h3 { margin:0; font-size:15px; }
+.volley-category-label { padding:4px 8px; border-radius:999px; background:#edf0e9; color:var(--muted); font-size:10px; font-weight:700; }
+.volley-match-meta { margin:7px 0; color:var(--muted); font-size:11px; }
+.volley-match-result { margin:8px 0 0; font-size:14px; font-weight:700; }
+.volley-outcome { display:inline-block; margin-left:9px; padding:4px 8px; border-radius:999px; font-size:10px; }
+.volley-outcome.is-win { background:#e6f0e7; color:#386a45; }
+.volley-outcome.is-loss { background:#f6e9e5; color:#98533f; }
+.volley-stat-group { margin-bottom:25px; }
+.volley-stat-group h2 { margin:0 0 14px; font-size:18px; }
+.volley-stat-group .statistics-cards { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#volley-form input:not([type="checkbox"]), #volley-form select { width:100%; min-height:44px; margin-bottom:15px; padding:11px 12px; border:1px solid #dedfd7; border-radius:8px; background:#fff; color:var(--ink); font-size:13px; }
+#volley-form [hidden] { display:none !important; }
+@media(max-width:700px) { .volley-stat-group .statistics-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .volley-match-card { grid-template-columns:minmax(0,1fr); gap:12px; } .volley-match-card > .delete-task { justify-self:start; } }
