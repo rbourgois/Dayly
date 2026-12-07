@@ -1420,3 +1420,5 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
 #volley-form [hidden] { display:none !important; }
 @media(max-width:700px) { .volley-stat-group .statistics-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .volley-match-card { grid-template-columns:minmax(0,1fr); gap:12px; } .volley-match-card > .delete-task { justify-self:start; } }
+
+.volley-header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px}.volley-card-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.volley-card-actions .secondary-button{min-height:34px;padding:0 10px;font-size:11px}@media(max-width:700px){.volley-header-actions{width:100%}.volley-header-actions button{flex:1}}
