@@ -115,3 +115,67 @@ DROP POLICY IF EXISTS "Users can delete their own agenda events" ON public.agend
 CREATE POLICY "Users can delete their own agenda events"
   ON public.agenda_events FOR DELETE
   USING (auth.uid() = user_id);
+
+
+-- Volley : matchs, résultats de tournois et statistiques
+CREATE TABLE IF NOT EXISTS public.volley_matches (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  category TEXT NOT NULL CHECK (category IN ('Cadet', 'Adulte M', 'Adulte F')),
+  match_date DATE NOT NULL,
+  team_name TEXT,
+  opponent TEXT,
+  winner TEXT,
+  loser TEXT,
+  my_result TEXT CHECK (my_result IN ('win', 'loss')),
+  sets_for INTEGER CHECK (sets_for BETWEEN 0 AND 5),
+  sets_against INTEGER CHECK (sets_against BETWEEN 0 AND 5),
+  tournament_name TEXT,
+  placement INTEGER CHECK (placement >= 1),
+  teams_count INTEGER CHECK (teams_count >= 1),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT volley_match_data_valid CHECK (
+    (category = 'Cadet'
+      AND tournament_name IS NOT NULL
+      AND placement IS NOT NULL
+      AND teams_count IS NOT NULL
+      AND placement <= teams_count
+      AND team_name IS NULL
+      AND opponent IS NULL)
+    OR
+    (category IN ('Adulte M', 'Adulte F')
+      AND team_name IS NOT NULL
+      AND opponent IS NOT NULL
+      AND winner IS NOT NULL
+      AND loser IS NOT NULL
+      AND my_result IS NOT NULL
+      AND sets_for IS NOT NULL
+      AND sets_against IS NOT NULL
+      AND sets_for <> sets_against
+      AND tournament_name IS NULL
+      AND placement IS NULL
+      AND teams_count IS NULL)
+  )
+);
+
+CREATE INDEX IF NOT EXISTS volley_matches_user_date_idx
+  ON public.volley_matches (user_id, match_date DESC);
+
+ALTER TABLE public.volley_matches ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users can view their own volley matches" ON public.volley_matches;
+CREATE POLICY "Users can view their own volley matches"
+  ON public.volley_matches FOR SELECT TO authenticated
+  USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can insert their own volley matches" ON public.volley_matches;
+CREATE POLICY "Users can insert their own volley matches"
+  ON public.volley_matches FOR INSERT TO authenticated
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can delete their own volley matches" ON public.volley_matches;
+CREATE POLICY "Users can delete their own volley matches"
+  ON public.volley_matches FOR DELETE TO authenticated
+  USING (auth.uid() = user_id);
+
+GRANT SELECT, INSERT, DELETE ON public.volley_matches TO authenticated;
