@@ -56,6 +56,7 @@ const elements = {
   authForm: document.querySelector("#auth-form"),
   authEmail: document.querySelector("#auth-email"),
   authPassword: document.querySelector("#auth-password"),
+  passwordToggle: document.querySelector("#password-toggle"),
   authError: document.querySelector("#auth-error"),
   authSubmit: document.querySelector("#auth-submit"),
   authSwitch: document.querySelector("#auth-switch"),
@@ -74,6 +75,12 @@ renderAssignments();
 initializeAuthentication();
 
 elements.authForm.addEventListener("submit", handleAuthentication);
+elements.passwordToggle.addEventListener("click", () => {
+  const isVisible = elements.authPassword.type === "text";
+  elements.authPassword.type = isVisible ? "password" : "text";
+  elements.passwordToggle.textContent = isVisible ? "Afficher" : "Masquer";
+  elements.passwordToggle.setAttribute("aria-pressed", String(!isVisible));
+});
 elements.authSwitch.addEventListener("click", () => {
   authMode = authMode === "login" ? "signup" : "login";
   renderAuthenticationMode();
