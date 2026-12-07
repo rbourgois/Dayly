@@ -567,7 +567,9 @@ function renderVolleyMatches() {
     if (item.category === "Cadet") {
       result.textContent = item.placement + "e sur " + item.teams_count + " équipes";
     } else {
-      result.textContent = item.winner + " " + item.sets_for + "–" + item.sets_against + " " + item.loser;
+      const winnerSets = item.my_result === "win" ? item.sets_for : item.sets_against;
+      const loserSets = item.my_result === "win" ? item.sets_against : item.sets_for;
+      result.textContent = item.winner + " " + winnerSets + "–" + loserSets + " " + item.loser;
       if (item.my_result) {
         const outcome = document.createElement("span");
         outcome.className = "volley-outcome " + (item.my_result === "win" ? "is-win" : "is-loss");
