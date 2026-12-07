@@ -215,7 +215,7 @@ async function loadAssignments() {
     subject: row.subject,
     dueDate: row.due_date,
     isEvaluation: row.is_evaluation,
-    completed: row.completed,
+    completed: row.completed === true,
     plannedDates: row.planned_dates ?? [],
   }));
   elements.storageNotice.hidden = true;
@@ -638,6 +638,7 @@ async function saveAssignment(event) {
     dueDate: elements.assignmentDate.value,
     subject: elements.assignmentSubject.value,
     isEvaluation: document.querySelector("#assignment-evaluation").checked,
+    completed: false,
     plannedDates: [],
   };
 
@@ -665,7 +666,7 @@ async function setAssignmentCompleted(assignmentId, completed) {
     assignment.id === assignmentId ? { ...assignment, completed } : assignment,
   );
 
-  if (!persist(ASSIGNMENTS_KEY, updatedAssignments)) {
+  if (!(await persist(null, updatedAssignments))) {
     renderAssignments();
     return;
   }
@@ -695,7 +696,7 @@ async function confirmDeleteAssignment() {
     return;
   }
 
-  if (!persist(ASSIGNMENTS_KEY, updatedAssignments)) return;
+  if (!(await persist(null, updatedAssignments))) return;
 
   assignments = updatedAssignments;
   if (selectedAssignmentId === assignmentId) {
@@ -727,7 +728,7 @@ async function scheduleAssignment(assignmentId, plannedDate) {
       : item,
   );
 
-  if (!persist(ASSIGNMENTS_KEY, updatedAssignments)) {
+  if (!(await persist(null, updatedAssignments))) {
     elements.planningError.textContent =
       "Le planning n’a pas pu être enregistré. Vérifie le stockage de ton navigateur puis réessaie.";
     elements.planningError.hidden = false;
@@ -750,7 +751,7 @@ async function removeFromPlanning(assignmentId, plannedDate) {
       : assignment,
   );
 
-  if (!persist(ASSIGNMENTS_KEY, updatedAssignments)) {
+  if (!(await persist(null, updatedAssignments))) {
     return;
   }
 
