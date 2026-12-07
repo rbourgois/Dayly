@@ -172,7 +172,9 @@ async function initializeAuthentication() {
   }
   await handleSession(data.session);
   supabaseClient.auth.onAuthStateChange((_event, session) => {
-    handleSession(session);
+    window.setTimeout(() => {
+      void handleSession(session);
+    }, 0);
   });
 }
 
