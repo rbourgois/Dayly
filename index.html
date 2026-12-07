@@ -206,7 +206,7 @@
               <h1 id="volley-title">Volley<span class="heading-dot">.</span></h1>
               <p class="intro">Retrouve tes matchs et suis les résultats des équipes.</p>
             </div>
-            <button class="primary-button" id="open-volley-form" type="button"><span aria-hidden="true">＋</span> Ajouter un match</button>
+            <div class="volley-header-actions"><button class="secondary-button" id="open-volley-result" type="button">＋ Ajouter un ancien résultat</button><button class="primary-button" id="open-volley-form" type="button"><span aria-hidden="true">＋</span> Programmer un match</button></div>
           </div>
           <div class="view-tabs" role="group" aria-label="Vues du volley">
             <button class="view-tab is-active" type="button" data-volley-view="matches" aria-pressed="true">Matchs</button>
@@ -229,6 +229,15 @@
             </div>
           </section>
           <section class="view-panel volley-panel" id="volley-statistics-panel" aria-label="Statistiques des équipes" hidden>
+            <div class="volley-stat-group">
+              <h2>Cadets – tournois</h2>
+              <div class="statistics-cards">
+                <article class="stat-card"><span class="stat-label">Tournois joués</span><strong class="stat-value" id="volley-cadet-tournaments">0</strong></article>
+                <article class="stat-card"><span class="stat-label">Premières places</span><strong class="stat-value" id="volley-cadet-first">0</strong></article>
+                <article class="stat-card"><span class="stat-label">Podiums</span><strong class="stat-value" id="volley-cadet-podiums">0</strong></article>
+                <article class="stat-card"><span class="stat-label">Classement moyen</span><strong class="stat-value" id="volley-cadet-average">—</strong></article>
+              </div>
+            </div>
             <div class="volley-stat-group">
               <h2>Adulte M</h2>
               <div class="statistics-cards">
@@ -388,6 +397,18 @@
           <button class="secondary-button" id="cancel-event-form" type="button">Annuler</button>
           <button class="primary-button" id="save-event" type="submit">Enregistrer l'événement</button>
         </div>
+      </form>
+    </dialog>
+
+    <dialog class="form-dialog" id="volley-schedule-dialog" aria-labelledby="volley-schedule-title">
+      <form id="volley-schedule-form">
+        <div class="dialog-heading"><div><p class="eyebrow">Calendrier sportif</p><h2 id="volley-schedule-title">Programmer un match</h2></div><button class="icon-button" id="close-volley-schedule" type="button" aria-label="Fermer">×</button></div>
+        <div class="field"><label class="field-label" for="volley-schedule-category">Catégorie</label><select id="volley-schedule-category" required><option value="Cadet">Cadet</option><option value="Adulte M">Adulte M</option><option value="Adulte F">Adulte F</option></select></div>
+        <div class="field-row"><div class="field"><label class="field-label" for="volley-schedule-date">Date</label><input id="volley-schedule-date" type="date" required></div><div class="field"><label class="field-label" for="volley-schedule-time">Heure</label><input id="volley-schedule-time" type="time" required></div></div>
+        <div class="field"><label class="field-label" for="volley-schedule-venue">Lieu</label><select id="volley-schedule-venue" required><option value="Domicile">Domicile</option><option value="Extérieur">Extérieur</option></select></div>
+        <div class="field"><label class="field-label" for="volley-schedule-team">Mon équipe / tournoi</label><input id="volley-schedule-team" type="text" maxlength="120" placeholder="Nom de mon équipe ou du tournoi" required></div>
+        <div class="field"><label class="field-label" for="volley-schedule-opponent">Adversaire (facultatif pour les tournois)</label><input id="volley-schedule-opponent" type="text" maxlength="120" placeholder="Équipe adverse"></div>
+        <p class="form-error" id="volley-schedule-error" role="alert" hidden></p><div class="dialog-actions"><button class="secondary-button" id="cancel-volley-schedule" type="button">Annuler</button><button class="primary-button" type="submit">Enregistrer le match</button></div>
       </form>
     </dialog>
 
