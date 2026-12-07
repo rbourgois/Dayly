@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <title>Devoirs — Mon espace scolaire</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="Mon espace scolaire, accueil">
+          <span class="brand-mark" aria-hidden="true">é</span>
+          <span>mon espace</span>
+        </a>
+        <span class="header-note">Ton année, bien organisée.</span>
+      </header>
+
+      <main>
+        <nav class="tabs" aria-label="Navigation principale">
+          <a class="tab is-active" href="#devoirs" aria-current="page">Devoirs</a>
+        </nav>
+
+        <section class="content" id="devoirs" aria-labelledby="page-title">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Mon organisation</p>
+              <h1 id="page-title">Mes devoirs<span class="heading-dot">.</span></h1>
+              <p class="intro">Garde le fil de ce que tu as à faire.</p>
+            </div>
+            <button class="primary-button" id="open-form" type="button">
+              <span aria-hidden="true">＋</span> Ajouter un devoir
+            </button>
+          </div>
+
+          <p class="notice" id="storage-notice" role="status" hidden></p>
+
+          <div class="view-tabs" role="group" aria-label="Vue des devoirs">
+            <button class="view-tab is-active" type="button" data-view-tab="assignments" aria-pressed="true" aria-controls="assignments-panel">Mes devoirs</button>
+            <button class="view-tab" type="button" data-view-tab="planning" aria-pressed="false" aria-controls="planning-panel">Planning</button>
+          </div>
+
+          <section class="view-panel" id="assignments-panel" aria-label="Liste des devoirs">
+            <div class="list-heading">
+              <h2>À venir</h2>
+              <span class="task-count" id="task-count">0 devoir</span>
+            </div>
+
+            <div class="task-list" id="task-list" aria-live="polite"></div>
+            <div class="empty-state" id="empty-state">
+              <span class="empty-icon" aria-hidden="true">✳</span>
+              <h3>Rien à noter pour le moment</h3>
+              <p>Ajoute un devoir et il apparaîtra ici, classé par date.</p>
+              <button class="text-button" id="empty-add" type="button">＋ Ajouter un devoir</button>
+            </div>
+          </section>
+
+          <section class="view-panel planning-panel" id="planning-panel" aria-label="Planning" hidden>
+            <div class="planning-heading">
+              <h2>Planning hebdomadaire</h2>
+              <p>Fais glisser tes devoirs vers les jours où tu veux t’en occuper.</p>
+            </div>
+
+            <div class="week-toolbar">
+              <button class="secondary-button week-nav" id="previous-week" type="button" aria-label="Semaine précédente">←</button>
+              <h3 id="week-label"></h3>
+              <button class="secondary-button current-week" id="current-week" type="button">Cette semaine</button>
+              <button class="secondary-button week-nav" id="next-week" type="button" aria-label="Semaine suivante">→</button>
+            </div>
+
+            <p class="planning-help" id="planning-help" role="status">Glisse un devoir dans un jour. Sur écran tactile, sélectionne un devoir puis touche le jour voulu.</p>
+            <p class="form-error planning-error" id="planning-error" role="alert" hidden></p>
+
+            <div class="planning-layout">
+              <section class="assignment-pool" aria-label="Devoirs à planifier">
+                <div class="pool-heading">
+                  <h3>Mes devoirs</h3>
+                  <span class="task-count" id="pool-count">0</span>
+                </div>
+                <p class="pool-instruction">Glisse un devoir dans le calendrier. Tu peux le planifier plusieurs jours.</p>
+                <div class="pool-list" id="assignment-pool"></div>
+                <div class="pool-empty" id="pool-empty" hidden>
+                  <p>Ajoute d’abord un devoir dans l’onglet « Mes devoirs ».</p>
+                </div>
+              </section>
+
+              <div class="week-calendar-scroll">
+                <div class="week-calendar" id="week-calendar" aria-label="Calendrier de la semaine"></div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="site-footer">Un petit pas après l’autre.</footer>
+    </div>
+
+    <dialog class="form-dialog" id="assignment-dialog" aria-labelledby="form-title">
+      <form id="assignment-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">Nouvelle tâche</p>
+            <h2 id="form-title">Ajouter un devoir</h2>
+          </div>
+          <button class="icon-button" id="close-form" type="button" aria-label="Fermer">×</button>
+        </div>
+
+        <label class="field-label" for="assignment-title">Devoir</label>
+        <textarea id="assignment-title" name="title" rows="3" placeholder="Qu’est-ce que tu dois faire ?" required></textarea>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="assignment-date">À rendre le</label>
+            <input id="assignment-date" name="dueDate" type="date" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="assignment-subject">Matière</label>
+            <select id="assignment-subject" name="subject" required></select>
+          </div>
+        </div>
+
+        <button class="text-button add-subject-toggle" id="show-subject-form" type="button">＋ Ajouter une matière temporaire</button>
+        <div class="new-subject-row" id="new-subject-row" hidden>
+          <label class="sr-only" for="new-subject">Nom de la nouvelle matière</label>
+          <input id="new-subject" type="text" maxlength="40" placeholder="Nom de la matière">
+          <button class="secondary-button" id="save-subject" type="button">Ajouter</button>
+        </div>
+
+        <label class="evaluation-option" for="assignment-evaluation">
+          <input id="assignment-evaluation" name="isEvaluation" type="checkbox">
+          <span class="checkmark" aria-hidden="true"></span>
+          <span>
+            <strong>C’est une évaluation</strong>
+            <small>Contrôle, examen ou devoir noté</small>
+          </span>
+        </label>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancel-form" type="button">Annuler</button>
+          <button class="primary-button" type="submit">Enregistrer le devoir</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
