@@ -202,3 +202,94 @@ ALTER TABLE public.volley_matches ADD CONSTRAINT volley_match_data_valid CHECK (
 DROP POLICY IF EXISTS "Users can update their own volley matches" ON public.volley_matches;
 CREATE POLICY "Users can update their own volley matches" ON public.volley_matches FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.volley_matches TO authenticated;
+
+
+-- Partage Dayly en lecture seule : un compte invité peut lire les données du propriétaire.
+CREATE TABLE IF NOT EXISTS public.dayly_view_invites (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  code TEXT NOT NULL UNIQUE,
+  claimed_by UUID UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  claimed_at TIMESTAMPTZ
+);
+ALTER TABLE public.dayly_view_invites ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Owners can create view invites" ON public.dayly_view_invites;
+CREATE POLICY "Owners can create view invites" ON public.dayly_view_invites
+  FOR INSERT TO authenticated WITH CHECK (auth.uid() = owner_id);
+DROP POLICY IF EXISTS "Owners can read their view invites" ON public.dayly_view_invites;
+CREATE POLICY "Owners can read their view invites" ON public.dayly_view_invites
+  FOR SELECT TO authenticated USING (auth.uid() = owner_id);
+GRANT INSERT, SELECT ON public.dayly_view_invites TO authenticated;
+
+CREATE TABLE IF NOT EXISTS public.dayly_view_access (
+  owner_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  viewer_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (owner_id, viewer_id),
+  CHECK (owner_id <> viewer_id)
+);
+ALTER TABLE public.dayly_view_access ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.dayly_view_access FROM anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.claim_dayly_view_access(invite_code TEXT)
+RETURNS UUID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  target_owner UUID;
+  current_viewer UUID := auth.uid();
+BEGIN
+  IF current_viewer IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+  UPDATE public.dayly_view_invites
+    SET claimed_by = current_viewer, claimed_at = NOW()
+    WHERE code = UPPER(TRIM(invite_code)) AND claimed_by IS NULL
+    RETURNING owner_id INTO target_owner;
+  IF target_owner IS NULL THEN
+    RAISE EXCEPTION 'Invalid or already used invite code';
+  END IF;
+  INSERT INTO public.dayly_view_access(owner_id, viewer_id)
+    VALUES (target_owner, current_viewer);
+  RETURN target_owner;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.get_dayly_view_owner()
+RETURNS UUID
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT owner_id FROM public.dayly_view_access WHERE viewer_id = auth.uid() LIMIT 1;
+$$;
+REVOKE ALL ON FUNCTION public.claim_dayly_view_access(TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.get_dayly_view_owner() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.claim_dayly_view_access(TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_dayly_view_owner() TO authenticated;
+
+-- Lecture seule : policies SELECT additionnelles sur les quatre rubriques.
+DROP POLICY IF EXISTS "Viewers can read shared assignments" ON public.assignments;
+CREATE POLICY "Viewers can read shared assignments" ON public.assignments
+  FOR SELECT TO authenticated USING (
+    EXISTS (SELECT 1 FROM public.dayly_view_access a WHERE a.owner_id = assignments.user_id AND a.viewer_id = auth.uid())
+  );
+DROP POLICY IF EXISTS "Viewers can read shared grades" ON public.grades;
+CREATE POLICY "Viewers can read shared grades" ON public.grades
+  FOR SELECT TO authenticated USING (
+    EXISTS (SELECT 1 FROM public.dayly_view_access a WHERE a.owner_id = grades.user_id AND a.viewer_id = auth.uid())
+  );
+DROP POLICY IF EXISTS "Viewers can read shared agenda events" ON public.agenda_events;
+CREATE POLICY "Viewers can read shared agenda events" ON public.agenda_events
+  FOR SELECT TO authenticated USING (
+    EXISTS (SELECT 1 FROM public.dayly_view_access a WHERE a.owner_id = agenda_events.user_id AND a.viewer_id = auth.uid())
+  );
+DROP POLICY IF EXISTS "Viewers can read shared volley matches" ON public.volley_matches;
+CREATE POLICY "Viewers can read shared volley matches" ON public.volley_matches
+  FOR SELECT TO authenticated USING (
+    EXISTS (SELECT 1 FROM public.dayly_view_access a WHERE a.owner_id = volley_matches.user_id AND a.viewer_id = auth.uid())
+  );
