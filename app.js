@@ -47,6 +47,7 @@ const elements = {
 
 let assignments = readStoredArray(ASSIGNMENTS_KEY, isAssignment).map((assignment) => ({
   ...assignment,
+  completed: assignment.completed ?? false,
   plannedDates: assignment.plannedDates ?? [],
 }));
 let weekOffset = 0;
@@ -98,6 +99,7 @@ function isAssignment(value) {
     typeof value.subject === "string" &&
     typeof value.dueDate === "string" &&
     typeof value.isEvaluation === "boolean" &&
+    (value.completed === undefined || typeof value.completed === "boolean") &&
     (value.plannedDates === undefined ||
       (Array.isArray(value.plannedDates) && value.plannedDates.every(isDateString)))
   );
@@ -175,6 +177,7 @@ function renderAssignments() {
   for (const assignment of sortedAssignments) {
     const card = document.createElement("article");
     card.className = "task-card";
+    card.classList.toggle("is-completed", assignment.completed);
 
     const details = document.createElement("div");
     const title = document.createElement("h3");
@@ -202,7 +205,31 @@ function renderAssignments() {
     date.dateTime = assignment.dueDate;
     date.textContent = formatDate(assignment.dueDate);
 
-    card.append(details, date);
+    const controls = document.createElement("div");
+    controls.className = "task-controls";
+
+    const completionLabel = document.createElement("label");
+    completionLabel.className = "completion-control";
+    const completionCheckbox = document.createElement("input");
+    completionCheckbox.type = "checkbox";
+    completionCheckbox.checked = assignment.completed;
+    completionCheckbox.setAttribute("aria-label", `Marquer « ${assignment.title} » comme terminé`);
+    completionCheckbox.addEventListener("change", () => {
+      setAssignmentCompleted(assignment.id, completionCheckbox.checked);
+    });
+    const completionText = document.createElement("span");
+    completionText.textContent = "Terminé";
+    completionLabel.append(completionCheckbox, completionText);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-task";
+    deleteButton.type = "button";
+    deleteButton.textContent = "Supprimer";
+    deleteButton.setAttribute("aria-label", `Supprimer le devoir « ${assignment.title} »`);
+    deleteButton.addEventListener("click", () => deleteAssignment(assignment.id));
+
+    controls.append(date, completionLabel, deleteButton);
+    card.append(details, controls);
     elements.taskList.append(card);
   }
 
@@ -212,12 +239,14 @@ function renderAssignments() {
 function renderPlanning() {
   const weekDates = getWeekDates(weekOffset);
   elements.weekLabel.textContent = `${formatDate(toIsoDate(weekDates[0]))} – ${formatDate(toIsoDate(weekDates[6]))}`;
-  elements.poolCount.textContent = String(assignments.length);
-  elements.poolEmpty.hidden = assignments.length > 0;
+  const activeAssignments = assignments.filter((assignment) => !assignment.completed);
+  elements.poolCount.textContent = String(activeAssignments.length);
+  elements.poolEmpty.hidden = activeAssignments.length > 0;
   elements.assignmentPool.replaceChildren();
   elements.weekCalendar.replaceChildren();
 
-  const sortedAssignments = [...assignments].sort((first, second) =>
+  const activeAssignments = assignments.filter((assignment) => !assignment.completed);
+  const sortedAssignments = [...activeAssignments].sort((first, second) =>
     first.dueDate.localeCompare(second.dueDate),
   );
 
@@ -289,7 +318,7 @@ function renderPlanning() {
     const sessions = document.createElement("div");
     sessions.className = "week-day-sessions";
     const dayAssignments = sortedAssignments.filter((assignment) =>
-      assignment.plannedDates.includes(dateString),
+      !assignment.completed && assignment.plannedDates.includes(dateString),
     );
 
     for (const assignment of dayAssignments) {
@@ -493,6 +522,40 @@ function saveAssignment(event) {
   assignments = updatedAssignments;
   renderAssignments();
   closeForm();
+}
+
+function setAssignmentCompleted(assignmentId, completed) {
+  const updatedAssignments = assignments.map((assignment) =>
+    assignment.id === assignmentId ? { ...assignment, completed } : assignment,
+  );
+
+  if (!persist(ASSIGNMENTS_KEY, updatedAssignments)) {
+    renderAssignments();
+    return;
+  }
+
+  assignments = updatedAssignments;
+  if (completed && selectedAssignmentId === assignmentId) {
+    selectedAssignmentId = null;
+  }
+  renderAssignments();
+}
+
+function deleteAssignment(assignmentId) {
+  const assignment = assignments.find((item) => item.id === assignmentId);
+  if (!assignment) return;
+
+  const confirmed = window.confirm(`Supprimer définitivement le devoir « ${assignment.title} » ?`);
+  if (!confirmed) return;
+
+  const updatedAssignments = assignments.filter((item) => item.id !== assignmentId);
+  if (!persist(ASSIGNMENTS_KEY, updatedAssignments)) return;
+
+  assignments = updatedAssignments;
+  if (selectedAssignmentId === assignmentId) {
+    selectedAssignmentId = null;
+  }
+  renderAssignments();
 }
 
 function scheduleAssignment(assignmentId, plannedDate) {
