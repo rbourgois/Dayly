@@ -4,21 +4,41 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f4ef">
-    <title>Devoirs — Mon espace scolaire</title>
+    <title>Dayly — Ton quotidien, organisé</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js" defer></script>
   </head>
   <body>
     <div class="page-shell">
       <header class="site-header">
-        <a class="brand" href="./" aria-label="Mon espace scolaire, accueil">
-          <span class="brand-mark" aria-hidden="true">é</span>
-          <span>mon espace</span>
+        <a class="brand" href="./" aria-label="Dayly, accueil">
+          <span class="brand-mark" aria-hidden="true">D</span>
+          <span>Dayly</span>
         </a>
-        <span class="header-note">Ton année, bien organisée.</span>
+        <div class="account-area">
+          <span class="header-note" id="account-email"></span>
+          <button class="text-button" id="sign-out" type="button" hidden>Déconnexion</button>
+        </div>
       </header>
 
-      <main>
+      <section class="auth-panel" id="auth-panel" aria-labelledby="auth-title" hidden>
+        <div class="auth-card">
+          <p class="eyebrow">Bienvenue sur Dayly</p>
+          <h1 id="auth-title">Connexion</h1>
+          <p class="intro" id="auth-description">Connecte-toi pour retrouver ton espace Dayly.</p>
+          <form id="auth-form">
+            <label class="field-label" for="auth-email">Adresse e-mail</label>
+            <input id="auth-email" type="email" autocomplete="email" required placeholder="toi@exemple.fr">
+            <label class="field-label auth-password-label" for="auth-password">Mot de passe</label>
+            <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="6 caractères minimum">
+            <p class="form-error" id="auth-error" role="alert" hidden></p>
+            <button class="primary-button auth-submit" id="auth-submit" type="submit">Se connecter</button>
+          </form>
+          <button class="text-button auth-switch" id="auth-switch" type="button">Créer un compte</button>
+        </div>
+      </section>
+      <main id="app-main" hidden>
         <nav class="tabs" aria-label="Navigation principale">
           <a class="tab is-active" href="#devoirs" aria-current="page">Devoirs</a>
         </nav>
