@@ -445,11 +445,7 @@ function renderPlanning() {
     dayDate.className = "weekday-date";
     dayDate.textContent = formatShortDate(date);
     dayButton.append(weekday, dayDate);
-    dayButton.addEventListener("click", () => {
-      if (selectedAssignmentId) {
-        scheduleAssignment(selectedAssignmentId, dateString);
-      }
-    });
+
 
     const sessions = document.createElement("div");
     sessions.className = "week-day-sessions";
@@ -488,6 +484,12 @@ function renderPlanning() {
       sessions.append(emptyDay);
     }
 
+    day.addEventListener("click", (event) => {
+      if (event.target.closest(".remove-session")) return;
+      if (selectedAssignmentId) {
+        scheduleAssignment(selectedAssignmentId, dateString);
+      }
+    });
     day.addEventListener("dragover", (event) => {
       event.preventDefault();
       event.dataTransfer.dropEffect = "copy";
@@ -648,15 +650,37 @@ async function saveAssignment(event) {
     return;
   }
 
-  const updatedAssignments = [...assignments, assignment];
-  if (!(await persist(null, updatedAssignments))) {
-    elements.formError.textContent =
-      "Le devoir n’a pas pu être enregistré. Vérifie le stockage de ton navigateur puis réessaie.";
+  const { data, error } = await supabaseClient
+    .from("assignments")
+    .insert({
+      id: assignment.id,
+      user_id: currentUser.id,
+      title: assignment.title,
+      subject: assignment.subject,
+      due_date: assignment.dueDate,
+      is_evaluation: assignment.isEvaluation,
+      completed: false,
+      planned_dates: [],
+    })
+    .select("id,title,subject,due_date,is_evaluation,completed,planned_dates")
+    .single();
+
+  if (error) {
+    elements.formError.textContent = "Le devoir n’a pas pu être enregistré. " + error.message;
     elements.formError.hidden = false;
+    console.error(error);
     return;
   }
 
-  assignments = updatedAssignments;
+  assignments = [...assignments, {
+    id: data.id,
+    title: data.title,
+    subject: data.subject,
+    dueDate: data.due_date,
+    isEvaluation: data.is_evaluation,
+    completed: data.completed === true,
+    plannedDates: data.planned_dates ?? [],
+  }];
   renderAssignments();
   closeForm();
 }
@@ -702,7 +726,22 @@ async function confirmDeleteAssignment() {
     return;
   }
 
-  if (!(await persist(null, updatedAssignments))) return;
+  elements.confirmDelete.disabled = true;
+  const { data, error } = await supabaseClient
+    .from("assignments")
+    .delete()
+    .eq("id", assignmentId)
+    .eq("user_id", currentUser.id)
+    .select("id");
+  elements.confirmDelete.disabled = false;
+
+  if (error || !data?.length) {
+    showStorageError(error
+      ? "La suppression a échoué : " + error.message
+      : "Aucun devoir n’a été supprimé. Vérifie que tu es connecté au bon compte.");
+    if (error) console.error(error);
+    return;
+  }
 
   assignments = updatedAssignments;
   if (selectedAssignmentId === assignmentId) {
