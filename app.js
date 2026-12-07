@@ -15,6 +15,8 @@ const SUPABASE_URL = "https://wkqsfaedgereikpnmxwn.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wqUMltzHfUMFhmBEhe90Rg_HLYMdcaG";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser = null;
+let viewOnlyOwnerId = null;
+let activeDataOwnerId = null;
 let authMode = "login";
 
 const elements = {
@@ -163,6 +165,15 @@ const elements = {
   authDescription: document.querySelector("#auth-description"),
   accountEmail: document.querySelector("#account-email"),
   signOut: document.querySelector("#sign-out"),
+  openSharing: document.querySelector("#open-sharing"),
+  sharingDialog: document.querySelector("#sharing-dialog"),
+  closeSharing: document.querySelector("#close-sharing"),
+  sharingOwnerTools: document.querySelector("#sharing-owner-tools"),
+  createViewCode: document.querySelector("#create-view-code"),
+  sharingCode: document.querySelector("#sharing-code"),
+  claimViewForm: document.querySelector("#claim-view-form"),
+  viewAccessCode: document.querySelector("#view-access-code"),
+  sharingError: document.querySelector("#sharing-error"),
 };
 
 let assignments = [];
@@ -214,6 +225,15 @@ elements.authSwitch.addEventListener("click", () => {
   authMode = authMode === "login" ? "signup" : "login";
   renderAuthenticationMode();
 });
+elements.openSharing.addEventListener("click", () => {
+  elements.sharingError.hidden = true;
+  elements.sharingCode.hidden = true;
+  elements.sharingOwnerTools.hidden = Boolean(viewOnlyOwnerId);
+  elements.sharingDialog.showModal();
+});
+elements.closeSharing.addEventListener("click", () => elements.sharingDialog.close());
+elements.createViewCode.addEventListener("click", createViewAccessCode);
+elements.claimViewForm.addEventListener("submit", claimViewAccess);
 elements.signOut.addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
   if (error) showStorageError("La déconnexion n’a pas fonctionné. Réessaie.");
@@ -280,6 +300,37 @@ function isDateString(value) {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
+async function createViewAccessCode() {
+  elements.sharingError.hidden = true;
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  const code = Array.from(bytes, value => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[value % 32]).join("");
+  const { error } = await supabaseClient.from("dayly_view_invites").insert({ owner_id: currentUser.id, code });
+  if (error) {
+    elements.sharingError.textContent = "Impossible de créer le code : " + error.message;
+    elements.sharingError.hidden = false;
+    return;
+  }
+  elements.sharingCode.textContent = code;
+  elements.sharingCode.hidden = false;
+}
+async function claimViewAccess(event) {
+  event.preventDefault();
+  elements.sharingError.hidden = true;
+  const code = elements.viewAccessCode.value.trim().toUpperCase().replace(/\\s+/g, "");
+  if (!code) return;
+  const { data, error } = await supabaseClient.rpc("claim_dayly_view_access", { invite_code: code });
+  if (error) {
+    elements.sharingError.textContent = "Code invalide, déjà utilisé ou impossible à activer : " + error.message;
+    elements.sharingError.hidden = false;
+    return;
+  }
+  viewOnlyOwnerId = data;
+  activeDataOwnerId = data;
+  elements.sharingDialog.close();
+  await handleSession({ user: currentUser });
+}
+
 function showStorageError(message) {
   elements.storageNotice.textContent = message;
   elements.storageNotice.hidden = false;
@@ -289,7 +340,7 @@ function showStorageError(message) {
 async function loadGrades() {
   const { data, error } = await supabaseClient.from("grades")
     .select("id,title,subject,grade,grade_max,coefficient,created_at")
-    .order("created_at", { ascending: false });
+    .eq("user_id", activeDataOwnerId).order("created_at", { ascending: false });
   if (error) {
     showStorageError("Impossible de charger tes notes. Vérifie que tu as exécuté le SQL de configuration des notes.");
     console.error(error);
@@ -336,6 +387,7 @@ function setMainSection(section) {
 async function loadAgendaEvents() {
   const { data, error } = await supabaseClient.from("agenda_events")
     .select("id,title,description,location,event_date,start_time,end_time,created_at")
+    .eq("user_id", activeDataOwnerId)
     .order("event_date", { ascending: true })
     .order("start_time", { ascending: true, nullsFirst: true });
   if (error) {
@@ -572,7 +624,7 @@ function closeVolleyForm() {
 async function loadVolleyMatches() {
   const { data, error } = await supabaseClient.from("volley_matches")
     .select("id,category,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at")
-    .order("match_date", { ascending: false });
+    .eq("user_id", activeDataOwnerId).order("match_date", { ascending: false });
   if (error) {
     showStorageError("Impossible de charger les matchs de volley. Vérifie que tu as exécuté le SQL Volley.");
     console.error(error);
@@ -931,8 +983,22 @@ async function handleSession(session) {
   elements.appMain.hidden = !currentUser;
   elements.signOut.hidden = !currentUser;
   elements.accountEmail.textContent = currentUser?.email ?? "";
+  viewOnlyOwnerId = null;
+  activeDataOwnerId = currentUser?.id ?? null;
+  elements.openSharing.hidden = !currentUser;
+  elements.appMain.classList.remove("is-view-only");
+  if (currentUser) {
+    const { data: ownerId, error: accessError } = await supabaseClient.rpc("get_dayly_view_owner");
+    if (!accessError) viewOnlyOwnerId = ownerId;
+    else console.warn("Consultation access lookup:", accessError.message);
+    activeDataOwnerId = viewOnlyOwnerId || currentUser.id;
+    elements.appMain.classList.toggle("is-view-only", Boolean(viewOnlyOwnerId));
+    elements.openSharing.textContent = viewOnlyOwnerId ? "Accès consultation" : "Accès / partage";
+  }
   if (!currentUser) {
     assignments = [];
+    viewOnlyOwnerId = null;
+    activeDataOwnerId = null;
     grades = [];
     agendaEvents = [];
     volleyMatches = [];
@@ -950,7 +1016,7 @@ async function loadAssignments() {
   const { data, error } = await supabaseClient
     .from("assignments")
     .select("id,title,subject,due_date,is_evaluation,completed,planned_dates")
-    .order("due_date", { ascending: true });
+    .eq("user_id", activeDataOwnerId).order("due_date", { ascending: true });
   if (error) {
     showStorageError("Impossible de charger tes devoirs depuis Supabase. Vérifie la configuration puis actualise.");
     console.error(error);
