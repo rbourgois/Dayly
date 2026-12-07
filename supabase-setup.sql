@@ -40,3 +40,26 @@ create policy "Users can delete their own assignments"
   using (auth.uid() = user_id);
 
 grant select, insert, update, delete on public.assignments to authenticated;
+
+
+-- Notes et moyennes personnelles
+create table if not exists public.grades (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null,
+  subject text not null,
+  grade numeric(5,2) not null check (grade >= 0 and grade <= 20),
+  coefficient numeric(5,2) not null default 1 check (coefficient > 0 and coefficient <= 20),
+  created_at timestamptz not null default now()
+);
+create index if not exists grades_user_id_idx on public.grades (user_id);
+alter table public.grades enable row level security;
+drop policy if exists "Users can view their own grades" on public.grades;
+create policy "Users can view their own grades" on public.grades for select using (auth.uid() = user_id);
+drop policy if exists "Users can insert their own grades" on public.grades;
+create policy "Users can insert their own grades" on public.grades for insert with check (auth.uid() = user_id);
+drop policy if exists "Users can update their own grades" on public.grades;
+create policy "Users can update their own grades" on public.grades for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "Users can delete their own grades" on public.grades;
+create policy "Users can delete their own grades" on public.grades for delete using (auth.uid() = user_id);
+grant select, insert, update, delete on public.grades to authenticated;
