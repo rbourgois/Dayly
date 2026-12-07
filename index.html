@@ -43,7 +43,8 @@
       </section>
       <main id="app-main" hidden>
         <nav class="tabs" aria-label="Navigation principale">
-          <a class="tab is-active" href="#devoirs" aria-current="page">Devoirs</a>
+          <button class="tab is-active" type="button" data-main-tab="devoirs" aria-current="page">Devoirs</button>
+          <button class="tab" type="button" data-main-tab="notes" aria-current="false">Notes</button>
         </nav>
 
         <section class="content" id="devoirs" aria-labelledby="page-title">
@@ -167,6 +168,41 @@
             </section>
           </section>
         </section>
+
+        <section class="content notes-content" id="notes-section" aria-labelledby="notes-title" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Mon suivi scolaire</p>
+              <h1 id="notes-title">Mes notes<span class="heading-dot">.</span></h1>
+              <p class="intro">Retrouve tes résultats et suis tes moyennes.</p>
+            </div>
+            <button class="primary-button" id="open-grade-form" type="button"><span aria-hidden="true">＋</span> Ajouter une note</button>
+          </div>
+          <div class="grade-summary">
+            <article class="grade-average-card grade-average-main">
+              <span class="stat-label">Moyenne générale</span>
+              <strong id="general-average">—</strong>
+              <span class="stats-caption">Moyenne pondérée par les coefficients</span>
+            </article>
+            <article class="grade-average-card">
+              <span class="stat-label">Notes enregistrées</span>
+              <strong id="grade-count">0</strong>
+            </article>
+          </div>
+          <section class="stats-section grade-averages">
+            <h2>Moyennes par matière</h2>
+            <div id="subject-averages" class="subject-averages"></div>
+          </section>
+          <section class="stats-section grade-list-section">
+            <div class="list-heading"><h2>Toutes mes notes</h2><span class="task-count" id="grade-list-count">0 note</span></div>
+            <div id="grade-list" class="grade-list" aria-live="polite"></div>
+            <div class="empty-state" id="grades-empty">
+              <span class="empty-icon" aria-hidden="true">✳</span>
+              <h3>Aucune note pour le moment</h3>
+              <p>Ajoute ta première note pour commencer à calculer tes moyennes.</p>
+            </div>
+          </section>
+        </section>
       </main>
 
     </div>
@@ -216,6 +252,25 @@
           <button class="secondary-button" id="cancel-form" type="button">Annuler</button>
           <button class="primary-button" type="submit">Enregistrer le devoir</button>
         </div>
+      </form>
+    </dialog>
+
+
+    <dialog class="form-dialog" id="grade-dialog" aria-labelledby="grade-form-title">
+      <form id="grade-form">
+        <div class="dialog-heading">
+          <div><p class="eyebrow">Suivi des résultats</p><h2 id="grade-form-title">Ajouter une note</h2></div>
+          <button class="icon-button" id="close-grade-form" type="button" aria-label="Fermer">×</button>
+        </div>
+        <label class="field-label" for="grade-title">Titre</label>
+        <input id="grade-title" type="text" maxlength="100" placeholder="Ex. Contrôle sur les fonctions" required>
+        <div class="field-row">
+          <div class="field"><label class="field-label" for="grade-subject">Matière</label><select id="grade-subject" required></select></div>
+          <div class="field"><label class="field-label" for="grade-value">Note sur 20</label><input id="grade-value" type="number" min="0" max="20" step="0.25" placeholder="15" required></div>
+        </div>
+        <div class="field"><label class="field-label" for="grade-coefficient">Coefficient</label><input id="grade-coefficient" type="number" min="0.01" max="20" step="0.01" value="1" required></div>
+        <p class="form-error" id="grade-error" role="alert" hidden></p>
+        <div class="dialog-actions"><button class="secondary-button" id="cancel-grade-form" type="button">Annuler</button><button class="primary-button" id="save-grade" type="submit">Enregistrer</button></div>
       </form>
     </dialog>
 
