@@ -340,7 +340,7 @@ function renderAgenda() {
 }
 function formatGoogleDate(date, time) {
   const [year, month, day] = date.split("-").map(Number);
-  if (!time) return new Date(Date.UTC(year, month - 1, day)).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  if (!time) return date.replace(/-/g, "");
   const [hours, minutes] = time.slice(0, 5).split(":").map(Number);
   const local = new Date(year, month - 1, day, hours, minutes);
   return local.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
