@@ -1430,3 +1430,16 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
 .guest-entry{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}.guest-entry .secondary-button{width:100%}
 #app-main.is-view-only #open-form,#app-main.is-view-only #empty-add,#app-main.is-view-only #open-grade-form,#app-main.is-view-only #open-event-form,#app-main.is-view-only #empty-event-add,#app-main.is-view-only #open-volley-form,#app-main.is-view-only #open-volley-result,#app-main.is-view-only #empty-volley-add,#app-main.is-view-only #show-subject-form,#app-main.is-view-only .delete-task,#app-main.is-view-only .grade-actions,#app-main.is-view-only .completion-control,#app-main.is-view-only .remove-session,#app-main.is-view-only .volley-card-actions{display:none!important}
 #app-main.is-view-only .assignment-pool-card,#app-main.is-view-only .week-day{pointer-events:none!important}#app-main.is-view-only .assignment-pool-card{cursor:default}
+
+
+/* La liste des devoirs à planifier reste compacte et défile indépendamment. */
+.pool-list {
+  max-height: min(62vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 5px 2px 0;
+  scrollbar-width: thin;
+}
+.pool-list::-webkit-scrollbar { width: 7px; }
+.pool-list::-webkit-scrollbar-thumb { background: #c9d2c8; border-radius: 99px; }
+.pool-list::-webkit-scrollbar-track { background: transparent; }
