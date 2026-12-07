@@ -179,3 +179,26 @@ CREATE POLICY "Users can delete their own volley matches"
   USING (auth.uid() = user_id);
 
 GRANT SELECT, INSERT, DELETE ON public.volley_matches TO authenticated;
+
+
+-- Volley : calendrier des matchs et saisie du résultat après la rencontre
+ALTER TABLE public.volley_matches
+  ADD COLUMN IF NOT EXISTS scheduled_time TIME,
+  ADD COLUMN IF NOT EXISTS venue TEXT CHECK (venue IN ('Domicile', 'Extérieur')),
+  ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'completed' CHECK (status IN ('scheduled', 'completed'));
+
+ALTER TABLE public.volley_matches DROP CONSTRAINT IF EXISTS volley_match_data_valid;
+ALTER TABLE public.volley_matches ADD CONSTRAINT volley_match_data_valid CHECK (
+  (status = 'scheduled' AND (
+    (category = 'Cadet' AND tournament_name IS NOT NULL AND placement IS NULL AND teams_count IS NULL)
+    OR (category IN ('Adulte M','Adulte F') AND team_name IS NOT NULL AND opponent IS NOT NULL AND winner IS NULL AND loser IS NULL AND my_result IS NULL AND sets_for IS NULL AND sets_against IS NULL)
+  ))
+  OR
+  (status = 'completed' AND (
+    (category = 'Cadet' AND tournament_name IS NOT NULL AND placement IS NOT NULL AND teams_count IS NOT NULL AND placement <= teams_count AND team_name IS NULL AND opponent IS NULL)
+    OR (category IN ('Adulte M','Adulte F') AND team_name IS NOT NULL AND opponent IS NOT NULL AND winner IS NOT NULL AND loser IS NOT NULL AND my_result IS NOT NULL AND sets_for IS NOT NULL AND sets_against IS NOT NULL AND sets_for <> sets_against AND tournament_name IS NULL AND placement IS NULL AND teams_count IS NULL)
+  ))
+);
+DROP POLICY IF EXISTS "Users can update their own volley matches" ON public.volley_matches;
+CREATE POLICY "Users can update their own volley matches" ON public.volley_matches FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.volley_matches TO authenticated;
