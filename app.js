@@ -43,6 +43,25 @@ const elements = {
   planningPanel: document.querySelector("#planning-panel"),
   statisticsPanel: document.querySelector("#statistics-panel"),
   notesSection: document.querySelector("#notes-section"),
+  agendaSection: document.querySelector("#agenda-section"),
+  openEventForm: document.querySelector("#open-event-form"),
+  emptyEventAdd: document.querySelector("#empty-event-add"),
+  eventDialog: document.querySelector("#event-dialog"),
+  eventForm: document.querySelector("#event-form"),
+  eventFormTitle: document.querySelector("#event-form-title"),
+  eventTitle: document.querySelector("#event-title"),
+  eventDescription: document.querySelector("#event-description"),
+  eventLocation: document.querySelector("#event-location"),
+  eventDate: document.querySelector("#event-date"),
+  eventStartTime: document.querySelector("#event-start-time"),
+  eventEndTime: document.querySelector("#event-end-time"),
+  eventGoogleCalendar: document.querySelector("#event-google-calendar"),
+  eventError: document.querySelector("#event-error"),
+  eventList: document.querySelector("#event-list"),
+  eventCount: document.querySelector("#event-count"),
+  eventsEmpty: document.querySelector("#events-empty"),
+  closeEventForm: document.querySelector("#close-event-form"),
+  cancelEventForm: document.querySelector("#cancel-event-form"),
   mainTabs: [...document.querySelectorAll("[data-main-tab]")],
   openGradeForm: document.querySelector("#open-grade-form"),
   gradeDialog: document.querySelector("#grade-dialog"),
@@ -105,6 +124,7 @@ const elements = {
 
 let assignments = [];
 let grades = [];
+let agendaEvents = [];
 let editingGradeId = null;
 let weekOffset = 0;
 let selectedAssignmentId = null;
@@ -119,6 +139,11 @@ elements.openGradeForm.addEventListener("click", () => openGradeForm());
 elements.closeGradeForm.addEventListener("click", closeGradeForm);
 elements.cancelGradeForm.addEventListener("click", closeGradeForm);
 elements.gradeForm.addEventListener("submit", saveGrade);
+elements.openEventForm.addEventListener("click", () => openEventForm());
+elements.emptyEventAdd.addEventListener("click", () => openEventForm());
+elements.closeEventForm.addEventListener("click", closeEventForm);
+elements.cancelEventForm.addEventListener("click", closeEventForm);
+elements.eventForm.addEventListener("submit", saveAgendaEvent);
 for (const tab of elements.mainTabs) tab.addEventListener("click", () => setMainSection(tab.dataset.mainTab));
 elements.passwordToggle.addEventListener("click", () => {
   const isVisible = elements.authPassword.type === "text";
@@ -233,15 +258,185 @@ function renderGradeSubjects() {
 }
 function setMainSection(section) {
   const notes = section === "notes";
-  document.querySelector("#devoirs").hidden = notes;
+  const agenda = section === "agenda";
+  document.querySelector("#devoirs").hidden = notes || agenda;
   elements.notesSection.hidden = !notes;
+  elements.agendaSection.hidden = !agenda;
   for (const tab of elements.mainTabs) {
     const active = tab.dataset.mainTab === section;
     tab.classList.toggle("is-active", active);
     tab.setAttribute("aria-current", String(active));
   }
   if (notes) renderGrades();
+  if (agenda) renderAgenda();
 }
+
+async function loadAgendaEvents() {
+  const { data, error } = await supabaseClient.from("agenda_events")
+    .select("id,title,description,location,event_date,start_time,end_time,created_at")
+    .order("event_date", { ascending: true })
+    .order("start_time", { ascending: true, nullsFirst: true });
+  if (error) {
+    showStorageError("Impossible de charger l'Agenda. Vérifie que tu as exécuté le SQL de configuration de l'Agenda.");
+    console.error(error);
+    return;
+  }
+  agendaEvents = data ?? [];
+  renderAgenda();
+}
+function renderAgenda() {
+  elements.eventList.replaceChildren();
+  elements.eventCount.textContent = agendaEvents.length + (agendaEvents.length === 1 ? " événement" : " événements");
+  elements.eventsEmpty.hidden = agendaEvents.length > 0;
+  const sorted = [...agendaEvents].sort((a, b) =>
+    (a.event_date + (a.start_time ?? "")).localeCompare(b.event_date + (b.start_time ?? ""))
+  );
+  for (const item of sorted) {
+    const card = document.createElement("article");
+    card.className = "event-card";
+    const details = document.createElement("div");
+    details.className = "event-details";
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+    const meta = document.createElement("div");
+    meta.className = "event-meta";
+    const date = document.createElement("span");
+    date.textContent = formatLongDate(item.event_date);
+    meta.append(date);
+    if (item.start_time) {
+      const time = document.createElement("span");
+      time.textContent = item.start_time.slice(0, 5) + (item.end_time ? " – " + item.end_time.slice(0, 5) : "");
+      meta.append(time);
+    }
+    if (item.location) {
+      const place = document.createElement("span");
+      place.textContent = item.location;
+      meta.append(place);
+    }
+    details.append(title, meta);
+    if (item.description) {
+      const description = document.createElement("p");
+      description.className = "event-description";
+      description.textContent = item.description;
+      details.append(description);
+    }
+    const actions = document.createElement("div");
+    actions.className = "event-actions";
+    const google = document.createElement("a");
+    google.className = "secondary-button event-google-link";
+    google.href = buildGoogleCalendarUrl(item);
+    google.target = "_blank";
+    google.rel = "noopener noreferrer";
+    google.textContent = "Ajouter à Google Agenda";
+    const remove = document.createElement("button");
+    remove.className = "delete-task";
+    remove.type = "button";
+    remove.textContent = "Supprimer";
+    remove.addEventListener("click", () => deleteAgendaEvent(item.id));
+    actions.append(google, remove);
+    card.append(details, actions);
+    elements.eventList.append(card);
+  }
+}
+function formatGoogleDate(date, time) {
+  const [year, month, day] = date.split("-").map(Number);
+  if (!time) return new Date(Date.UTC(year, month - 1, day)).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const [hours, minutes] = time.slice(0, 5).split(":").map(Number);
+  const local = new Date(year, month - 1, day, hours, minutes);
+  return local.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+}
+function buildGoogleCalendarUrl(item) {
+  let start, end;
+  if (item.start_time) {
+    start = formatGoogleDate(item.event_date, item.start_time);
+    if (item.end_time) end = formatGoogleDate(item.event_date, item.end_time);
+    else {
+      const [year, month, day] = item.event_date.split("-").map(Number);
+      const [hours, minutes] = item.start_time.slice(0, 5).split(":").map(Number);
+      const endDate = new Date(year, month - 1, day, hours + 1, minutes);
+      end = endDate.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    }
+  } else {
+    start = formatGoogleDate(item.event_date);
+    const [year, month, day] = item.event_date.split("-").map(Number);
+    end = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  }
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: item.title,
+    dates: start + "/" + end,
+    details: item.description ?? "",
+    location: item.location ?? "",
+  });
+  return "https://calendar.google.com/calendar/render?" + params.toString();
+}
+function openEventForm() {
+  elements.eventForm.reset();
+  elements.eventFormTitle.textContent = "Ajouter un événement";
+  elements.eventDate.value = new Date().toLocaleDateString("en-CA");
+  elements.eventError.hidden = true;
+  elements.eventDialog.showModal();
+  elements.eventTitle.focus();
+}
+function closeEventForm() {
+  elements.eventDialog.close();
+}
+async function saveAgendaEvent(event) {
+  event.preventDefault();
+  elements.eventError.hidden = true;
+  const title = elements.eventTitle.value.trim();
+  const description = elements.eventDescription.value.trim();
+  const location = elements.eventLocation.value.trim();
+  const eventDate = elements.eventDate.value;
+  const startTime = elements.eventStartTime.value || null;
+  const endTime = elements.eventEndTime.value || null;
+  if (!title || !eventDate || (endTime && (!startTime || endTime <= startTime))) {
+    elements.eventError.textContent = "Vérifie le titre, la date et les heures de l'événement.";
+    elements.eventError.hidden = false;
+    return;
+  }
+  const addToGoogle = elements.eventGoogleCalendar.checked;
+  let googleWindow = null;
+  if (addToGoogle) googleWindow = window.open("about:blank", "_blank");
+  elements.eventForm.querySelector('[type="submit"]').disabled = true;
+  const payload = {
+    title,
+    description: description || null,
+    location: location || null,
+    event_date: eventDate,
+    start_time: startTime,
+    end_time: endTime,
+    user_id: currentUser.id,
+  };
+  const { data, error } = await supabaseClient.from("agenda_events")
+    .insert(payload)
+    .select("id,title,description,location,event_date,start_time,end_time,created_at")
+    .single();
+  elements.eventForm.querySelector('[type="submit"]').disabled = false;
+  if (error) {
+    if (googleWindow) googleWindow.close();
+    elements.eventError.textContent = "Impossible d'enregistrer l'événement : " + error.message;
+    elements.eventError.hidden = false;
+    return;
+  }
+  agendaEvents.push(data);
+  closeEventForm();
+  renderAgenda();
+  if (googleWindow) googleWindow.location.href = buildGoogleCalendarUrl(data);
+}
+async function deleteAgendaEvent(id) {
+  const item = agendaEvents.find(event => event.id === id);
+  if (!item || !window.confirm('Supprimer l’événement « ' + item.title + ' » ?')) return;
+  const { data, error } = await supabaseClient.from("agenda_events")
+    .delete().eq("id", id).eq("user_id", currentUser.id).select("id");
+  if (error || !data?.length) {
+    showStorageError("La suppression de l'événement a échoué. " + (error?.message ?? ""));
+    return;
+  }
+  agendaEvents = agendaEvents.filter(event => event.id !== id);
+  renderAgenda();
+}
+
 function weightedAverage(items) {
   const coefficientTotal = items.reduce((sum, item) => sum + Number(item.coefficient), 0);
   if (!coefficientTotal) return null;
@@ -438,10 +633,13 @@ async function handleSession(session) {
   elements.accountEmail.textContent = currentUser?.email ?? "";
   if (!currentUser) {
     assignments = [];
+    grades = [];
+    agendaEvents = [];
     renderAssignments();
+    renderAgenda();
     return;
   }
-  await Promise.all([loadAssignments(), loadGrades()]);
+  await Promise.all([loadAssignments(), loadGrades(), loadAgendaEvents()]);
   renderGradeSubjects();
   renderGrades();
 }
