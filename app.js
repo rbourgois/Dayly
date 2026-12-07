@@ -70,6 +70,10 @@ const elements = {
   statsProgressFill: document.querySelector("#stats-progress-fill"),
   statsProgressCaption: document.querySelector("#stats-progress-caption"),
   subjectStatList: document.querySelector("#subject-stat-list"),
+  homeworkChart: document.querySelector("#homework-chart"),
+  homeworkChartEmpty: document.querySelector("#homework-chart-empty"),
+  gradeChart: document.querySelector("#grade-chart"),
+  gradeChartEmpty: document.querySelector("#grade-chart-empty"),
   statsSubjectsEmpty: document.querySelector("#stats-subjects-empty"),
   statsPlanned: document.querySelector("#stats-planned"),
   poolCount: document.querySelector("#pool-count"),
@@ -242,6 +246,33 @@ function weightedAverage(items) {
   if (!coefficientTotal) return null;
   return items.reduce((sum, item) => sum + (Number(item.grade) / Number(item.grade_max ?? item.gradeMax ?? 20)) * 20 * Number(item.coefficient), 0) / coefficientTotal;
 }
+function renderGradeChart() {
+  elements.gradeChart.replaceChildren();
+  const entries = getAvailableSubjects()
+    .map(subject => ({ subject, average: weightedAverage(grades.filter(item => item.subject === subject)) }))
+    .filter(item => item.average !== null)
+    .sort((a, b) => b.average - a.average);
+  elements.gradeChartEmpty.hidden = entries.length > 0;
+  for (const entry of entries) {
+    const row = document.createElement("div");
+    row.className = "chart-row";
+    const label = document.createElement("span");
+    label.className = "chart-label";
+    label.textContent = entry.subject;
+    const track = document.createElement("div");
+    track.className = "chart-track";
+    const fill = document.createElement("div");
+    fill.className = "chart-fill grade-chart-fill";
+    fill.style.width = `${Math.max(0, Math.min(100, entry.average / 20 * 100))}%`;
+    track.append(fill);
+    const value = document.createElement("strong");
+    value.className = "chart-value";
+    value.textContent = entry.average.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " / 20";
+    row.append(label, track, value);
+    elements.gradeChart.append(row);
+  }
+}
+
 function formatAverage(value) {
   return value === null ? "—" : value.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " / 20";
 }
@@ -274,6 +305,7 @@ function renderGrades() {
     card.append(name, value);
     elements.subjectAverages.append(card);
   }
+  renderGradeChart();
   for (const item of grades) {
     const card = document.createElement("article");
     card.className = "grade-card";
@@ -617,6 +649,34 @@ function renderStatistics() {
   const subjectEntries = [...countsBySubject.entries()].sort((first, second) => second[1] - first[1]);
   elements.subjectStatList.replaceChildren();
   elements.statsSubjectsEmpty.hidden = subjectEntries.length > 0;
+
+  elements.homeworkChart.replaceChildren();
+  elements.homeworkChartEmpty.hidden = total > 0;
+  for (const [subject, count] of subjectEntries) {
+    const subjectItems = assignments.filter(item => item.subject === subject);
+    const doneCount = subjectItems.filter(item => item.completed).length;
+    const todoCount = subjectItems.length - doneCount;
+    const row = document.createElement("div");
+    row.className = "chart-row homework-chart-row";
+    const label = document.createElement("span");
+    label.className = "chart-label";
+    label.textContent = subject;
+    const track = document.createElement("div");
+    track.className = "chart-track chart-stack";
+    const done = document.createElement("div");
+    done.className = "chart-fill completed-fill";
+    done.style.width = `${count ? doneCount / count * 100 : 0}%`;
+    const todo = document.createElement("div");
+    todo.className = "chart-fill remaining-fill";
+    todo.style.width = `${count ? todoCount / count * 100 : 0}%`;
+    track.append(done, todo);
+    const value = document.createElement("strong");
+    value.className = "chart-value";
+    value.textContent = `${doneCount} / ${todoCount}`;
+    value.setAttribute("aria-label", `${doneCount} terminés, ${todoCount} à faire`);
+    row.append(label, track, value);
+    elements.homeworkChart.append(row);
+  }
 
   for (const [subject, count] of subjectEntries) {
     const row = document.createElement("div");
