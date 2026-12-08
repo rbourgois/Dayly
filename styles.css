@@ -2175,3 +2175,88 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
   .agenda-calendar-toolbar { min-height: 58px; }
   .agenda-week-grid { min-width: 880px; }
 }
+
+
+/* Agenda — contenu des événements toujours visible dans leur carte */
+.agenda-positioned-event {
+  min-height: 94px;
+  height: auto;
+  overflow: visible;
+  padding: 6px 6px 7px;
+  gap: 3px;
+  z-index: 2;
+}
+.agenda-positioned-event:hover {
+  min-height: 94px;
+  overflow: visible;
+}
+.agenda-positioned-event .agenda-event-time,
+.agenda-positioned-event .agenda-event-title,
+.agenda-positioned-event .agenda-event-category,
+.agenda-positioned-event .agenda-event-location,
+.agenda-positioned-event .agenda-event-description {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.agenda-positioned-event .agenda-event-category {
+  color: #53647b;
+  font-size: 8px;
+  font-weight: 750;
+}
+.agenda-positioned-event .agenda-event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 3px;
+  min-width: 0;
+}
+.agenda-positioned-event .agenda-event-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 21px;
+  padding: 2px 3px;
+  border: 1px solid #d5deea;
+  border-radius: 4px;
+  background: #fff;
+  color: #304d70;
+  font-size: 8px;
+  line-height: 1.1;
+  white-space: normal;
+  text-decoration: none;
+}
+.agenda-positioned-event .agenda-event-action.edit-item {
+  width: 23px;
+  min-width: 23px;
+  height: 23px;
+  padding: 0;
+  font-size: 14px;
+}
+.agenda-positioned-event .agenda-event-action:hover {
+  background: #f0f4fa;
+  text-decoration: none;
+}
+.agenda-positioned-event.competition-championnat {
+  border-color: #cfe0f5;
+  border-left: 4px solid #3976c6;
+  background: #eaf2fc;
+}
+.agenda-positioned-event.competition-championnat .agenda-event-time { color: #285d9f; }
+.agenda-positioned-event.competition-coupe-de-france {
+  border-color: #f2d5bf;
+  border-left: 4px solid #d97732;
+  background: #fff1e6;
+}
+.agenda-positioned-event.competition-coupe-de-france .agenda-event-time { color: #a64e16; }
+.agenda-positioned-event.competition-coupe-du-nord {
+  border-color: #ded5f5;
+  border-left: 4px solid #7961bd;
+  background: #f1edfc;
+}
+.agenda-positioned-event.competition-coupe-du-nord .agenda-event-time { color: #5e499e; }
+.agenda-all-day-chip.is-volley.competition-championnat { background: #eaf2fc; color: #285d9f; }
+.agenda-all-day-chip.is-volley.competition-coupe-de-france { background: #fff1e6; color: #a64e16; }
+.agenda-all-day-chip.is-volley.competition-coupe-du-nord { background: #f1edfc; color: #5e499e; }
