@@ -224,7 +224,7 @@ elements.cancelEventForm.addEventListener("click", closeEventForm);
 elements.eventForm.addEventListener("submit", saveAgendaEvent);
 elements.agendaPreviousWeek.addEventListener("click", () => { agendaWeekOffset -= 7; renderAgenda(); });
 elements.agendaNextWeek.addEventListener("click", () => { agendaWeekOffset += 7; renderAgenda(); });
-elements.agendaToday.addEventListener("click", () => { agendaDayOffset = 0; renderAgenda(); });
+elements.agendaToday.addEventListener("click", () => { agendaWeekOffset = 0; renderAgenda(); });
 elements.openVolleyForm.addEventListener("click", openVolleyScheduleForm);
 elements.openVolleyResult.addEventListener("click", () => openVolleyForm());
 elements.closeVolleySchedule.addEventListener("click", closeVolleyScheduleForm);
