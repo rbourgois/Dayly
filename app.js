@@ -568,9 +568,11 @@ function renderDashboard() {
     appendDashboardEmpty(elements.dashboardResults, "Tes résultats de volley apparaîtront ici.");
   } else {
     for (const item of recentResults) {
+      const winnerSets = item.my_result === "win" ? item.sets_for : item.sets_against;
+      const loserSets = item.my_result === "win" ? item.sets_against : item.sets_for;
       const title = item.category === "Cadet"
         ? (item.tournament_name || "Tournoi cadet")
-        : (item.winner || "Résultat") + " · " + (item.sets_for ?? "—") + "–" + (item.sets_against ?? "—") + " · " + (item.loser || "");
+        : (item.winner || "Résultat") + " · " + (winnerSets ?? "—") + "–" + (loserSets ?? "—") + " · " + (item.loser || "");
       const subtitle = item.category + " · " + (item.competition || "Championnat");
       const resultLabel = item.category === "Cadet"
         ? (item.placement ? item.placement + (Number(item.placement) === 1 ? "er" : "e") + " / " + item.teams_count + " équipes" : "Tournoi terminé")
