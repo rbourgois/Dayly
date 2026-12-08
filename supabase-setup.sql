@@ -349,3 +349,62 @@ ALTER TABLE public.volley_matches
   CHECK (competition IN ('Championnat', 'Coupe de France', 'Coupe du Nord'));
 
 NOTIFY pgrst, 'reload schema';
+
+
+-- Bloc-notes personnel et date réelle de fin des devoirs
+ALTER TABLE public.assignments
+  ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;
+
+CREATE TABLE IF NOT EXISTS public.personal_notes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  content TEXT NOT NULL,
+  color TEXT NOT NULL DEFAULT 'blue' CHECK (color IN ('blue', 'yellow', 'green', 'pink', 'purple')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS personal_notes_user_updated_idx
+  ON public.personal_notes (user_id, updated_at DESC);
+ALTER TABLE public.personal_notes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Users can view their own personal notes" ON public.personal_notes;
+CREATE POLICY "Users can view their own personal notes" ON public.personal_notes
+  FOR SELECT TO authenticated USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can insert their own personal notes" ON public.personal_notes;
+CREATE POLICY "Users can insert their own personal notes" ON public.personal_notes
+  FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can update their own personal notes" ON public.personal_notes;
+CREATE POLICY "Users can update their own personal notes" ON public.personal_notes
+  FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can delete their own personal notes" ON public.personal_notes;
+CREATE POLICY "Users can delete their own personal notes" ON public.personal_notes
+  FOR DELETE TO authenticated USING (auth.uid() = user_id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.personal_notes TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.get_dayly_guest_data(invite_code TEXT)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  target_owner UUID;
+  result JSONB;
+BEGIN
+  SELECT owner_id INTO target_owner
+  FROM public.dayly_view_invites
+  WHERE code = UPPER(TRIM(invite_code));
+  IF target_owner IS NULL THEN RETURN NULL; END IF;
+  SELECT jsonb_build_object(
+    'assignments', COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM public.assignments x WHERE x.user_id = target_owner), '[]'::jsonb),
+    'grades', COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM public.grades x WHERE x.user_id = target_owner), '[]'::jsonb),
+    'personal_notes', COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM public.personal_notes x WHERE x.user_id = target_owner), '[]'::jsonb),
+    'agenda_events', COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM public.agenda_events x WHERE x.user_id = target_owner), '[]'::jsonb),
+    'volley_matches', COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM public.volley_matches x WHERE x.user_id = target_owner), '[]'::jsonb)
+  ) INTO result;
+  RETURN result;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.get_dayly_guest_data(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_dayly_guest_data(TEXT) TO anon, authenticated;
+NOTIFY pgrst, 'reload schema';
