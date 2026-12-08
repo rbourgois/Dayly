@@ -157,6 +157,11 @@ const elements = {
   storageNotice: document.querySelector("#storage-notice"),
   taskCount: document.querySelector("#task-count"),
   taskList: document.querySelector("#task-list"),
+  homeworkSearch: document.querySelector("#homework-search"),
+  homeworkSubjectFilter: document.querySelector("#homework-subject-filter"),
+  homeworkStatusFilter: document.querySelector("#homework-status-filter"),
+  homeworkSort: document.querySelector("#homework-sort"),
+  statsOverdue: document.querySelector("#stats-overdue"),
   viewTabs: [...document.querySelectorAll("[data-view-tab]")],
   weekCalendar: document.querySelector("#week-calendar"),
   weekLabel: document.querySelector("#week-label"),
@@ -217,6 +222,10 @@ elements.openGradeForm.addEventListener("click", () => openGradeForm());
 elements.closeGradeForm.addEventListener("click", closeGradeForm);
 elements.cancelGradeForm.addEventListener("click", closeGradeForm);
 elements.gradeForm.addEventListener("submit", saveGrade);
+elements.homeworkSearch.addEventListener("input", renderAssignments);
+elements.homeworkSubjectFilter.addEventListener("change", renderAssignments);
+elements.homeworkStatusFilter.addEventListener("change", renderAssignments);
+elements.homeworkSort.addEventListener("change", renderAssignments);
 elements.openEventForm.addEventListener("click", () => openEventForm());
 elements.emptyEventAdd.addEventListener("click", () => openEventForm());
 elements.closeEventForm.addEventListener("click", closeEventForm);
@@ -517,7 +526,15 @@ function renderAgenda() {
   const allEvents = [...agendaEvents, ...scheduledVolleyEvents];
   elements.eventCount.textContent = allEvents.length + (allEvents.length === 1 ? " événement au total" : " événements au total");
 
-  const datesToShow = getAgendaWeekDates(agendaWeekOffset / 7);
+  const monday = new Date();
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + agendaWeekOffset);
+  const datesToShow = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    return date;
+  });
+
   const dateFormatter = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   const first = datesToShow[0];
   const last = datesToShow[6];
@@ -565,93 +582,26 @@ function createAgendaDaySection(date, dayEvents, showHeading) {
     const label = document.createElement("h4");
     label.textContent = "Toute la journée";
     allDaySection.append(label);
-    for (const item of allDayEvents) {
-      const card = createAgendaEventCard(item);
-      card.classList.add("is-all-day");
-      allDaySection.append(card);
-    }
+    for (const item of allDayEvents) allDaySection.append(createAgendaEventCard(item));
     section.append(allDaySection);
   }
 
   const timedEvents = dayEvents.filter(item => item.start_time);
   if (timedEvents.length) {
-    const pxPerHour = 72;
-    const pxPerMinute = pxPerHour / 60;
-    const normalized = timedEvents.map(item => {
-      const [hours, minutes] = item.start_time.slice(0, 5).split(":").map(Number);
-      const startMinutes = hours * 60 + minutes;
-      let endMinutes = startMinutes + 60;
-      if (item.end_time) {
-        const [endHours, endMins] = item.end_time.slice(0, 5).split(":").map(Number);
-        endMinutes = endHours * 60 + endMins;
-      }
-      endMinutes = Math.min(24 * 60, Math.max(startMinutes + 15, endMinutes));
-      return { item, startMinutes, endMinutes, duration: endMinutes - startMinutes };
-    }).sort((a, b) => a.startMinutes - b.startMinutes || b.endMinutes - a.endMinutes);
-
-    const startHour = Math.min(7, Math.floor(normalized[0].startMinutes / 60));
-    const endHour = Math.min(24, Math.max(22, Math.ceil(Math.max(...normalized.map(event => event.endMinutes)) / 60)));
-    const timelineHeight = Math.max(pxPerHour, (endHour - startHour) * pxPerHour);
-
-    // Regroupe les événements qui se chevauchent, puis les répartit en colonnes.
-    const clusters = [];
-    for (const event of normalized) {
-      let cluster = clusters[clusters.length - 1];
-      if (!cluster || event.startMinutes >= cluster.endMinutes) {
-        cluster = { events: [], endMinutes: event.endMinutes };
-        clusters.push(cluster);
-      }
-      cluster.events.push(event);
-      cluster.endMinutes = Math.max(cluster.endMinutes, event.endMinutes);
-    }
-    for (const cluster of clusters) {
-      const laneEnds = [];
-      for (const event of cluster.events) {
-        let lane = laneEnds.findIndex(end => end <= event.startMinutes);
-        if (lane === -1) lane = laneEnds.length;
-        laneEnds[lane] = event.endMinutes;
-        event.lane = lane;
-      }
-      for (const event of cluster.events) event.laneCount = laneEnds.length;
-    }
-
-    const timelineWrap = document.createElement("div");
-    timelineWrap.className = "agenda-day-timeline-wrap";
-    const gutter = document.createElement("div");
-    gutter.className = "agenda-time-gutter";
-    gutter.style.height = timelineHeight + "px";
-    for (let hour = startHour; hour <= endHour; hour += 1) {
-      const marker = document.createElement("span");
-      marker.className = "agenda-hour-label";
-      marker.textContent = String(hour).padStart(2, "0") + ":00";
-      marker.style.top = ((hour - startHour) * pxPerHour) + "px";
-      gutter.append(marker);
-    }
     const timeline = document.createElement("div");
-    timeline.className = "agenda-day-timeline";
-    timeline.style.height = timelineHeight + "px";
-
-    for (const event of normalized) {
-      const card = createAgendaEventCard(event.item, { positioned: true });
-      const top = (event.startMinutes - startHour * 60) * pxPerMinute;
-      const height = event.duration * pxPerMinute;
-      card.style.top = top + "px";
-      card.style.height = height + "px";
-      card.style.left = `calc(${event.lane * 100 / event.laneCount}% + 3px)`;
-      card.style.width = `calc(${100 / event.laneCount}% - 6px)`;
-      if (height < 58) card.classList.add("is-compact");
-
-      const time = document.createElement("span");
-      time.className = "agenda-event-time";
-      const endLabel = event.endMinutes >= 24 * 60
-        ? "24:00"
-        : String(Math.floor(event.endMinutes / 60)).padStart(2, "0") + ":" + String(event.endMinutes % 60).padStart(2, "0");
-      time.textContent = event.item.start_time.slice(0, 5) + " – " + endLabel;
-      card.querySelector(".agenda-day-event-content").prepend(time);
-      timeline.append(card);
+    timeline.className = "agenda-day-event-list";
+    for (const item of timedEvents) {
+      const row = document.createElement("div");
+      row.className = "agenda-day-event-row";
+      const time = document.createElement("div");
+      time.className = "agenda-day-event-time";
+      const startTime = item.start_time.slice(0, 5);
+      const endTime = item.end_time ? item.end_time.slice(0, 5) : "";
+      time.textContent = endTime ? startTime + " – " + endTime : startTime;
+      row.append(time, createAgendaEventCard(item));
+      timeline.append(row);
     }
-    timelineWrap.append(gutter, timeline);
-    section.append(timelineWrap);
+    section.append(timeline);
   } else if (!allDayEvents.length) {
     const hint = document.createElement("p");
     hint.className = "agenda-day-empty-hint";
@@ -661,10 +611,9 @@ function createAgendaDaySection(date, dayEvents, showHeading) {
   return section;
 }
 
-function createAgendaEventCard(item, options = {}) {
+function createAgendaEventCard(item) {
   const card = document.createElement("article");
   card.className = "agenda-event-card agenda-day-event-card";
-  if (options.positioned) card.classList.add("agenda-positioned-event");
   if (item.source === "volley") {
     card.classList.add("is-volley", getCompetitionClass(item.competition));
   }
@@ -714,18 +663,14 @@ function createAgendaEventCard(item, options = {}) {
   google.href = buildGoogleCalendarUrl(item);
   google.target = "_blank";
   google.rel = "noopener noreferrer";
-  google.textContent = options.positioned ? "↗" : "Google Agenda";
-  google.title = "Ajouter à Google Agenda";
-  google.setAttribute("aria-label", "Ajouter " + item.title + " à Google Agenda");
+  google.textContent = "Google Agenda";
   actions.append(google);
 
   if (item.source !== "volley") {
     const remove = document.createElement("button");
     remove.className = "agenda-event-action";
     remove.type = "button";
-    remove.textContent = options.positioned ? "×" : "Supprimer";
-    remove.title = "Supprimer cet événement";
-    remove.setAttribute("aria-label", "Supprimer l'événement " + item.title);
+    remove.textContent = "Supprimer";
     remove.addEventListener("click", () => deleteAgendaEvent(item.id));
     actions.append(remove);
   }
@@ -1176,6 +1121,7 @@ function formatAverage(value) {
 function renderGrades() {
   const general = weightedAverage(grades);
   elements.generalAverage.textContent = formatAverage(general);
+  elements.generalAverage.closest(".grade-average-card")?.classList.toggle("has-average", general !== null);
   elements.gradeCount.textContent = String(grades.length);
   elements.gradeListCount.textContent = grades.length + (grades.length === 1 ? " note" : " notes");
   elements.gradeList.replaceChildren();
@@ -1184,6 +1130,7 @@ function renderGrades() {
   for (const subject of getAvailableSubjects()) {
     const subjectGrades = grades.filter(item => item.subject === subject);
     const average = weightedAverage(subjectGrades);
+    if (average === null) continue;
     const card = document.createElement("article");
     card.className = "subject-average";
     const name = document.createElement("div");
@@ -1196,10 +1143,22 @@ function renderGrades() {
       specialty.textContent = "SPÉCIALITÉ";
       name.append(specialty);
     }
+    const averageDetails = document.createElement("div");
+    averageDetails.className = "subject-average-details";
     const value = document.createElement("strong");
     value.className = "subject-average-value";
     value.textContent = formatAverage(average);
-    card.append(name, value);
+    const count = document.createElement("small");
+    count.className = "subject-average-count";
+    count.textContent = subjectGrades.length + (subjectGrades.length === 1 ? " note" : " notes");
+    const track = document.createElement("span");
+    track.className = "subject-average-track";
+    const fill = document.createElement("span");
+    fill.className = "subject-average-fill";
+    fill.style.width = Math.max(0, Math.min(100, average / 20 * 100)) + "%";
+    track.append(fill);
+    averageDetails.append(value, count, track);
+    card.append(name, averageDetails);
     elements.subjectAverages.append(card);
   }
   renderGradeChart();
@@ -1224,7 +1183,7 @@ function renderGrades() {
     details.append(title, meta);
     const value = document.createElement("strong");
     value.className = "grade-value";
-    value.textContent = Number(item.grade).toLocaleString("fr-FR") + " / " + Number(item.gradeMax || 20).toLocaleString("fr-FR");
+    value.textContent = Number(item.grade).toLocaleString("fr-FR") + " / " + Number(item.grade_max ?? item.gradeMax ?? 20).toLocaleString("fr-FR");
     const actions = document.createElement("div");
     actions.className = "grade-actions";
     const edit = document.createElement("button");
@@ -1461,52 +1420,89 @@ async function persist(_key, value) {
 
 function renderSubjects() {
   const selectedSubject = elements.assignmentSubject.value;
+  const selectedFilter = elements.homeworkSubjectFilter.value;
   elements.assignmentSubject.replaceChildren();
+  elements.homeworkSubjectFilter.replaceChildren();
+
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = "Toutes";
+  elements.homeworkSubjectFilter.append(allOption);
 
   for (const subject of subjects) {
     const option = document.createElement("option");
     option.value = subject;
     option.textContent = subject;
     elements.assignmentSubject.append(option);
+
+    const filterOption = document.createElement("option");
+    filterOption.value = subject;
+    filterOption.textContent = subject;
+    elements.homeworkSubjectFilter.append(filterOption);
   }
 
-  if (subjects.includes(selectedSubject)) {
-    elements.assignmentSubject.value = selectedSubject;
-  }
+  if (subjects.includes(selectedSubject)) elements.assignmentSubject.value = selectedSubject;
+  if (selectedFilter === "all" || subjects.includes(selectedFilter)) elements.homeworkSubjectFilter.value = selectedFilter;
 }
 
 function renderAssignments() {
-  const sortedAssignments = [...assignments].sort((first, second) =>
-    first.dueDate.localeCompare(second.dueDate),
-  );
-  elements.taskList.replaceChildren();
-  elements.emptyState.hidden = sortedAssignments.length > 0;
-  elements.taskCount.textContent = `${sortedAssignments.length} ${sortedAssignments.length === 1 ? "devoir" : "devoirs"}`;
+  const query = elements.homeworkSearch.value.trim().toLocaleLowerCase("fr");
+  const subjectFilter = elements.homeworkSubjectFilter.value;
+  const statusFilter = elements.homeworkStatusFilter.value;
+  const sortMode = elements.homeworkSort.value;
+  let visibleAssignments = assignments.filter(assignment => {
+    if (query && !assignment.title.toLocaleLowerCase("fr").includes(query)) return false;
+    if (subjectFilter !== "all" && assignment.subject !== subjectFilter) return false;
+    if (statusFilter === "todo" && assignment.completed) return false;
+    if (statusFilter === "completed" && !assignment.completed) return false;
+    if (statusFilter === "evaluation" && !assignment.isEvaluation) return false;
+    return true;
+  });
 
-  for (const assignment of sortedAssignments) {
+  visibleAssignments.sort((first, second) => {
+    if (sortMode === "date-desc") return second.dueDate.localeCompare(first.dueDate);
+    if (sortMode === "subject") return first.subject.localeCompare(second.subject, "fr") || first.dueDate.localeCompare(second.dueDate);
+    return first.dueDate.localeCompare(second.dueDate);
+  });
+
+  elements.taskList.replaceChildren();
+  elements.emptyState.hidden = assignments.length > 0;
+  elements.taskCount.textContent = visibleAssignments.length === assignments.length
+    ? `${assignments.length} ${assignments.length === 1 ? "devoir" : "devoirs"}`
+    : `${visibleAssignments.length} / ${assignments.length} devoirs`;
+
+  if (assignments.length > 0 && visibleAssignments.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "homework-filter-empty";
+    empty.textContent = "Aucun devoir ne correspond à ces critères.";
+    elements.taskList.append(empty);
+  }
+
+  const today = toIsoDate(new Date());
+  for (const assignment of visibleAssignments) {
     const card = document.createElement("article");
     card.className = "task-card";
     card.classList.toggle("is-completed", assignment.completed);
+    card.classList.toggle("is-overdue", !assignment.completed && assignment.dueDate < today);
+    card.classList.toggle("is-due-soon", !assignment.completed && assignment.dueDate >= today && assignment.dueDate <= toIsoDate(new Date(Date.now() + 2 * 86400000)));
 
     const details = document.createElement("div");
+    details.className = "task-details";
     const title = document.createElement("h3");
     title.textContent = assignment.title;
 
     const metadata = document.createElement("div");
     metadata.className = "task-meta";
-
     const subjectTag = document.createElement("span");
     subjectTag.className = "subject-tag";
     subjectTag.textContent = assignment.subject;
     metadata.append(subjectTag);
-
     if (assignment.isEvaluation) {
       const evaluationTag = document.createElement("span");
       evaluationTag.className = "evaluation-tag";
       evaluationTag.textContent = "Évaluation";
       metadata.append(evaluationTag);
     }
-
     details.append(title, metadata);
 
     const date = document.createElement("time");
@@ -1516,26 +1512,16 @@ function renderAssignments() {
 
     const controls = document.createElement("div");
     controls.className = "task-controls";
-
     const completionLabel = document.createElement("label");
     completionLabel.className = "completion-control";
     const completionCheckbox = document.createElement("input");
     completionCheckbox.type = "checkbox";
     completionCheckbox.checked = assignment.completed;
     completionCheckbox.setAttribute("aria-label", `Marquer « ${assignment.title} » comme terminé`);
-    completionCheckbox.addEventListener("change", () => {
-      setAssignmentCompleted(assignment.id, completionCheckbox.checked);
-    });
+    completionCheckbox.addEventListener("change", () => setAssignmentCompleted(assignment.id, completionCheckbox.checked));
     const completionText = document.createElement("span");
     completionText.textContent = "Terminé";
     completionLabel.append(completionCheckbox, completionText);
-
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-task";
-    deleteButton.type = "button";
-    deleteButton.textContent = "Supprimer";
-    deleteButton.setAttribute("aria-label", `Supprimer le devoir « ${assignment.title} »`);
-    deleteButton.addEventListener("click", () => deleteAssignment(assignment.id));
 
     const editButton = document.createElement("button");
     editButton.className = "edit-item";
@@ -1544,6 +1530,14 @@ function renderAssignments() {
     editButton.title = "Modifier ce devoir";
     editButton.setAttribute("aria-label", "Modifier le devoir « " + assignment.title + " »");
     editButton.addEventListener("click", () => openForm(assignment));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-task";
+    deleteButton.type = "button";
+    deleteButton.textContent = "Supprimer";
+    deleteButton.setAttribute("aria-label", `Supprimer le devoir « ${assignment.title} »`);
+    deleteButton.addEventListener("click", () => deleteAssignment(assignment.id));
+
     controls.append(date, completionLabel, editButton, deleteButton);
     card.append(details, controls);
     elements.taskList.append(card);
@@ -1552,19 +1546,21 @@ function renderAssignments() {
   renderPlanning();
   renderStatistics();
 }
-
 function renderStatistics() {
   const total = assignments.length;
   const completed = assignments.filter((assignment) => assignment.completed).length;
   const remaining = total - completed;
   const evaluations = assignments.filter((assignment) => assignment.isEvaluation).length;
   const planned = assignments.filter((assignment) => assignment.plannedDates?.length > 0).length;
+  const today = toIsoDate(new Date());
+  const overdue = assignments.filter(assignment => !assignment.completed && assignment.dueDate < today).length;
   const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
 
   elements.statsTotal.textContent = String(total);
   elements.statsCompleted.textContent = String(completed);
   elements.statsRemaining.textContent = String(remaining);
   elements.statsEvaluations.textContent = String(evaluations);
+  elements.statsOverdue.textContent = String(overdue);
   elements.statsPlanned.textContent = String(planned);
   elements.statsRate.textContent = `${rate} %`;
   elements.statsProgress.setAttribute("aria-valuenow", String(rate));
