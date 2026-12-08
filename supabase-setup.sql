@@ -2,7 +2,7 @@
 -- À exécuter une seule fois dans Supabase > SQL Editor.
 
 create table if not exists public.assignments (
-  id uuid primary key,
+  id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   title text not null,
   subject text not null,
@@ -408,3 +408,9 @@ $$;
 REVOKE ALL ON FUNCTION public.get_dayly_guest_data(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_dayly_guest_data(TEXT) TO anon, authenticated;
 NOTIFY pgrst, 'reload schema';
+
+
+-- Correction pour les bases Dayly déjà créées :
+-- générer automatiquement l'identifiant de chaque nouveau devoir.
+ALTER TABLE public.assignments
+  ALTER COLUMN id SET DEFAULT gen_random_uuid();
