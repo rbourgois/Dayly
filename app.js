@@ -535,12 +535,38 @@ function renderAgenda() {
   const weekEvents = allEvents.filter(item => weekStrings.includes(item.event_date));
   const timedEvents = weekEvents.filter(item => item.start_time);
   const startHour = Math.min(7, ...timedEvents.map(item => Number(item.start_time.slice(0, 2))));
-  const endHour = Math.max(22, ...timedEvents.map(item => {
+  const pxPerHour = 60;
+  const eventLayoutsByDate = new Map();
+  let endHour = Math.max(22, ...timedEvents.map(item => {
     const end = item.end_time || addMinutesToTime(item.start_time, 60);
     return Math.min(24, Math.ceil(Number(end.slice(0, 2)) + Number(end.slice(3, 5)) / 60));
   }));
-  const pxPerHour = 26;
-  const timelineHeight = (endHour - startHour) * pxPerHour;
+  for (const dateString of weekStrings) {
+    const dayItems = timedEvents
+      .filter(item => item.event_date === dateString)
+      .sort((a, b) => a.start_time.localeCompare(b.start_time));
+    let previousBottom = 0;
+    const layouts = dayItems.map(item => {
+      const [sh, sm] = item.start_time.slice(0, 5).split(":").map(Number);
+      const startMinutes = sh * 60 + sm;
+      let endMinutes = startMinutes + 60;
+      if (item.end_time) {
+        const [eh, em] = item.end_time.slice(0, 5).split(":").map(Number);
+        endMinutes = eh * 60 + em;
+        if (endMinutes <= startMinutes) endMinutes = startMinutes + 30;
+      }
+      endMinutes = Math.min(24 * 60, endMinutes);
+      const duration = Math.max(15, endMinutes - startMinutes);
+      const desiredTop = Math.max(0, ((startMinutes - startHour * 60) / 60) * pxPerHour);
+      const top = Math.max(desiredTop, previousBottom + (previousBottom ? 4 : 0));
+      const height = (duration / 60) * pxPerHour;
+      previousBottom = top + height;
+      endHour = Math.max(endHour, Math.ceil(startHour + previousBottom / pxPerHour));
+      return { item, top, height };
+    });
+    eventLayoutsByDate.set(dateString, layouts);
+  }
+  const timelineHeight = Math.max((endHour - startHour) * pxPerHour, ...[...eventLayoutsByDate.values()].flat().map(layout => layout.top + layout.height + 8), 0);
 
   const corner = document.createElement("div");
   corner.className = "agenda-grid-corner";
@@ -606,21 +632,15 @@ function renderAgenda() {
     timeline.className = "agenda-day-timeline";
     timeline.style.height = timelineHeight + "px";
 
-    for (const item of allEvents.filter(event => event.event_date === dateString && event.start_time)) {
-      const [hours, minutes] = item.start_time.slice(0, 5).split(":").map(Number);
-      const startMinutes = hours * 60 + minutes;
-      const endString = item.end_time || addMinutesToTime(item.start_time, 60);
-      const [endHours, endMinutes] = endString.slice(0, 5).split(":").map(Number);
-      const duration = Math.max(30, endHours * 60 + endMinutes - startMinutes);
-      const top = Math.max(0, ((startMinutes - startHour * 60) / 60) * pxPerHour);
-      const visibleDuration = Math.max(30, Math.min(duration, endHour * 60 - startMinutes));
+    for (const layout of eventLayoutsByDate.get(dateString) || []) {
+      const { item, top, height: cardHeight } = layout;
       const card = document.createElement("article");
       card.className = "agenda-event-card agenda-positioned-event";
       if (item.source === "volley") {
         card.classList.add("is-volley", getCompetitionClass(item.competition));
       }
       card.style.top = top + "px";
-      card.style.height = Math.max(86, (visibleDuration / 60) * pxPerHour - 3) + "px";
+      card.style.setProperty("--agenda-card-height", Math.max(18, cardHeight - 2) + "px");
 
       const time = document.createElement("span");
       time.className = "agenda-event-time";
@@ -643,7 +663,7 @@ function renderAgenda() {
         location.textContent = "⌖ " + item.location;
         card.append(location);
       }
-      if (item.description) {
+      if (item.description && item.source !== "volley") {
         const description = document.createElement("span");
         description.className = "agenda-event-description";
         description.textContent = item.description;
