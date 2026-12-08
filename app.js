@@ -538,7 +538,7 @@ function renderAgenda() {
     const end = item.end_time || addMinutesToTime(item.start_time, 60);
     return Math.min(24, Math.ceil(Number(end.slice(0, 2)) + Number(end.slice(3, 5)) / 60));
   }));
-  const pxPerHour = 56;
+  const pxPerHour = 38;
   const timelineHeight = (endHour - startHour) * pxPerHour;
 
   const corner = document.createElement("div");
@@ -615,7 +615,7 @@ function renderAgenda() {
         card.classList.add("is-volley", getCompetitionClass(item.competition));
       }
       card.style.top = top + "px";
-      card.style.height = Math.max(38, (visibleDuration / 60) * pxPerHour - 3) + "px";
+      card.style.height = Math.max(54, (visibleDuration / 60) * pxPerHour - 3) + "px";
 
       const time = document.createElement("span");
       time.className = "agenda-event-time";
