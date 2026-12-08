@@ -3060,3 +3060,105 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
   .volley-competition-stat-group { padding: 14px; }
   .volley-stat-category .statistics-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* Tableau de bord — accueil */
+.dashboard-content { display: grid; gap: 22px; }
+.dashboard-heading { align-items: flex-start; }
+.dashboard-quick-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dashboard-quick-actions button { min-height: 38px; }
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.dashboard-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e3e9e3;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 2px 9px rgba(30, 45, 35, .035);
+}
+.dashboard-stat-value {
+  color: #263b53;
+  font-size: 30px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-average-card .dashboard-stat-value { color: #426d4b; }
+.dashboard-stat-note { color: var(--muted); font-size: 11px; line-height: 1.4; }
+.dashboard-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.dashboard-panel {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e3e9e3;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 2px 9px rgba(30, 45, 35, .03);
+}
+.dashboard-results-panel { grid-column: 1 / -1; }
+.dashboard-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.dashboard-panel-heading .eyebrow { margin: 0 0 4px; }
+.dashboard-panel-heading h2 { margin: 0; font-size: 17px; }
+.dashboard-link { font-size: 11px; white-space: nowrap; }
+.dashboard-item-list { display: grid; gap: 8px; }
+.dashboard-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #edf0ec;
+  border-left: 3px solid #aebdaf;
+  border-radius: 9px;
+  background: #fbfcfa;
+}
+.dashboard-item.is-overdue { border-left-color: #c36c55; background: #fffaf8; }
+.dashboard-item.is-today { border-left-color: #d29a4a; background: #fffdf8; }
+.dashboard-item.is-volley { border-left-color: #3976c6; }
+.dashboard-item.is-win { border-left-color: #6f9a76; }
+.dashboard-item.is-loss { border-left-color: #c36c55; }
+.dashboard-item-content { display: grid; gap: 3px; min-width: 0; }
+.dashboard-item-label { color: #66758a; font-size: 10px; font-weight: 700; }
+.dashboard-item-title { color: #263b53; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.dashboard-item-detail { color: var(--muted); font-size: 11px; }
+.dashboard-empty {
+  margin: 0;
+  padding: 22px 12px;
+  border: 1px dashed #dfe6de;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.is-view-only .dashboard-quick-actions { display: none; }
+@media (max-width: 900px) {
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .dashboard-heading { display: grid; }
+  .dashboard-quick-actions { justify-content: flex-start; }
+  .dashboard-panels { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-results-panel { grid-column: auto; }
+  .dashboard-panel { padding: 14px; }
+}
+@media (max-width: 420px) {
+  .dashboard-stat-card { padding: 13px; }
+  .dashboard-stat-value { font-size: 25px; }
+  .dashboard-quick-actions button { flex: 1 1 calc(50% - 8px); }
+}
