@@ -570,7 +570,9 @@ function renderAgenda() {
     allDayCell.className = "agenda-all-day-cell";
     for (const item of allEvents.filter(event => event.event_date === dateString && !event.start_time)) {
       const chip = document.createElement(item.source === "volley" ? "div" : "button");
-      chip.className = "agenda-all-day-chip" + (item.source === "volley" ? " is-volley" : " edit-item");
+      chip.className = "agenda-all-day-chip" + (item.source === "volley"
+        ? " is-volley " + getCompetitionClass(item.competition)
+        : " edit-item");
       chip.textContent = item.source === "volley"
         ? item.category + " · " + (item.competition || "Championnat") + " · " + item.title
         : item.title;
