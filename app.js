@@ -535,7 +535,7 @@ function renderAgenda() {
   const weekEvents = allEvents.filter(item => weekStrings.includes(item.event_date));
   const timedEvents = weekEvents.filter(item => item.start_time);
   const startHour = Math.min(7, ...timedEvents.map(item => Number(item.start_time.slice(0, 2))));
-  const pxPerHour = 60;
+  const pxPerHour = 96;
   const eventLayoutsByDate = new Map();
   let endHour = Math.max(22, ...timedEvents.map(item => {
     const end = item.end_time || addMinutesToTime(item.start_time, 60);
