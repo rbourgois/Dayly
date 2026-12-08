@@ -503,7 +503,6 @@ async function loadPersonalNotes() {
 function renderPersonalNotes() {
   if (!elements.personalNotesList) return;
   elements.personalNotesList.replaceChildren();
-  elements.personalNotesCount;
   elements.personalNoteCount.textContent = personalNotes.length + (personalNotes.length === 1 ? " note" : " notes");
   elements.personalNotesEmpty.hidden = personalNotes.length > 0;
   for (const note of personalNotes) {
