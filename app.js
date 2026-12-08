@@ -51,7 +51,6 @@ const elements = {
   dashboardTaskTotal: document.querySelector("#dashboard-task-total"),
   dashboardTaskNote: document.querySelector("#dashboard-task-note"),
   dashboardAverage: document.querySelector("#dashboard-average"),
-  dashboardMatchTotal: document.querySelector("#dashboard-match-total"),
   dashboardTasks: document.querySelector("#dashboard-tasks"),
   dashboardEvents: document.querySelector("#dashboard-events"),
   dashboardResults: document.querySelector("#dashboard-results"),
@@ -509,7 +508,6 @@ function renderDashboard() {
   elements.dashboardAverage.textContent = formatAverage(weightedAverage(grades));
 
   const scheduledMatches = volleyMatches.filter(item => item.status === "scheduled" && item.match_date >= today);
-  elements.dashboardMatchTotal.textContent = String(scheduledMatches.length);
 
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
