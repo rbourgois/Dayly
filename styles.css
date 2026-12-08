@@ -2557,3 +2557,75 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
   }
   .agenda-day-all-day { padding: 12px; }
 }
+
+
+/* Agenda — bascule jour / semaine */
+.agenda-view-toggle {
+  border-color: #cbd8e8;
+  color: #294d72;
+  font-weight: 700;
+}
+.agenda-week-list-view {
+  gap: 12px;
+}
+.agenda-week-list-view .agenda-day-section {
+  padding: 13px 14px;
+  border: 1px solid #e5eaf1;
+  border-radius: 13px;
+  background: #fff;
+}
+.agenda-week-day-heading {
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #edf1f6;
+  color: #263b53;
+  font-size: 14px;
+  font-weight: 750;
+}
+.agenda-week-list-view .agenda-day-event-list {
+  gap: 7px;
+}
+.agenda-week-list-view .agenda-day-event-row {
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 10px;
+}
+.agenda-week-list-view .agenda-day-event-card {
+  min-height: 60px;
+  padding: 10px 13px;
+}
+.agenda-week-list-view .agenda-day-event-card .agenda-event-actions {
+  gap: 5px;
+}
+.agenda-week-list-view .agenda-day-event-card .agenda-event-action {
+  min-height: 29px;
+}
+.agenda-week-list-view .agenda-day-empty-hint {
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .agenda-calendar-navigation {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .agenda-calendar-navigation #agenda-view-toggle {
+    grid-column: 4;
+    grid-row: 2;
+    width: 100%;
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: 11px;
+  }
+  .agenda-week-list-view .agenda-day-section {
+    padding: 11px;
+  }
+  .agenda-week-list-view .agenda-day-event-row {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 7px;
+  }
+  .agenda-week-list-view .agenda-day-event-card {
+    padding: 10px;
+  }
+}
