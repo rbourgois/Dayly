@@ -199,9 +199,19 @@
             </div>
             <button class="primary-button" id="open-event-form" type="button"><span aria-hidden="true">＋</span> Ajouter un événement</button>
           </div>
-          <section class="stats-section agenda-list-section">
-            <div class="list-heading"><h2>Mes événements</h2><span class="task-count" id="event-count">0 événement</span></div>
-            <div class="event-list" id="event-list" aria-live="polite"></div>
+          <section class="agenda-calendar-panel" aria-label="Calendrier hebdomadaire">
+            <div class="agenda-calendar-toolbar">
+              <div class="agenda-calendar-navigation">
+                <button class="secondary-button agenda-nav-button" id="agenda-previous-week" type="button" aria-label="Semaine précédente">‹</button>
+                <button class="secondary-button agenda-today-button" id="agenda-today" type="button">Aujourd'hui</button>
+                <button class="secondary-button agenda-nav-button" id="agenda-next-week" type="button" aria-label="Semaine suivante">›</button>
+                <h2 id="agenda-week-label">Cette semaine</h2>
+              </div>
+              <span class="task-count" id="event-count">0 événement</span>
+            </div>
+            <div class="agenda-calendar-scroll">
+              <div class="event-list agenda-week-grid" id="event-list" aria-live="polite"></div>
+            </div>
             <div class="empty-state" id="events-empty">
               <span class="empty-icon" aria-hidden="true">▦</span>
               <h3>Aucun événement pour le moment</h3>
