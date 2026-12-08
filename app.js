@@ -113,7 +113,6 @@ const elements = {
   agendaPreviousWeek: document.querySelector("#agenda-previous-week"),
   agendaNextWeek: document.querySelector("#agenda-next-week"),
   agendaToday: document.querySelector("#agenda-today"),
-  agendaViewToggle: document.querySelector("#agenda-view-toggle"),
   closeEventForm: document.querySelector("#close-event-form"),
   cancelEventForm: document.querySelector("#cancel-event-form"),
   mainTabs: [...document.querySelectorAll("[data-main-tab]")],
@@ -196,8 +195,7 @@ const elements = {
 let assignments = [];
 let grades = [];
 let agendaEvents = [];
-let agendaDayOffset = 0;
-let agendaViewMode = "day";
+let agendaWeekOffset = 0;
 let volleyMatches = [];
 let activeVolleyView = "matches";
 let activeVolleyCategory = "all";
@@ -224,13 +222,9 @@ elements.emptyEventAdd.addEventListener("click", () => openEventForm());
 elements.closeEventForm.addEventListener("click", closeEventForm);
 elements.cancelEventForm.addEventListener("click", closeEventForm);
 elements.eventForm.addEventListener("submit", saveAgendaEvent);
-elements.agendaPreviousWeek.addEventListener("click", () => { agendaDayOffset -= agendaViewMode === "week" ? 7 : 1; renderAgenda(); });
-elements.agendaNextWeek.addEventListener("click", () => { agendaDayOffset += agendaViewMode === "week" ? 7 : 1; renderAgenda(); });
+elements.agendaPreviousWeek.addEventListener("click", () => { agendaWeekOffset -= 7; renderAgenda(); });
+elements.agendaNextWeek.addEventListener("click", () => { agendaWeekOffset += 7; renderAgenda(); });
 elements.agendaToday.addEventListener("click", () => { agendaDayOffset = 0; renderAgenda(); });
-elements.agendaViewToggle.addEventListener("click", () => {
-  agendaViewMode = agendaViewMode === "day" ? "week" : "day";
-  renderAgenda();
-});
 elements.openVolleyForm.addEventListener("click", openVolleyScheduleForm);
 elements.openVolleyResult.addEventListener("click", () => openVolleyForm());
 elements.closeVolleySchedule.addEventListener("click", closeVolleyScheduleForm);
@@ -523,44 +517,30 @@ function renderAgenda() {
   const allEvents = [...agendaEvents, ...scheduledVolleyEvents];
   elements.eventCount.textContent = allEvents.length + (allEvents.length === 1 ? " événement au total" : " événements au total");
 
-  const selectedDate = new Date();
-  selectedDate.setHours(0, 0, 0, 0);
-  selectedDate.setDate(selectedDate.getDate() + agendaDayOffset);
-  let datesToShow = [selectedDate];
-  if (agendaViewMode === "week") {
-    const monday = new Date(selectedDate);
-    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-    datesToShow = Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(monday);
-      date.setDate(monday.getDate() + index);
-      return date;
-    });
-  }
+  const monday = new Date();
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + agendaWeekOffset);
+  const datesToShow = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    return date;
+  });
 
   const dateFormatter = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-  if (agendaViewMode === "day") {
-    const label = dateFormatter.format(selectedDate);
-    elements.agendaWeekLabel.textContent = label.charAt(0).toLocaleUpperCase("fr") + label.slice(1);
-    elements.agendaViewToggle.textContent = "Voir la semaine";
-    elements.agendaPreviousWeek.setAttribute("aria-label", "Jour précédent");
-    elements.agendaNextWeek.setAttribute("aria-label", "Jour suivant");
-  } else {
-    const first = datesToShow[0];
-    const last = datesToShow[6];
-    const sameMonth = first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear();
-    const range = sameMonth
-      ? first.getDate() + " – " + new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(last)
-      : dateFormatter.format(first) + " – " + dateFormatter.format(last);
-    elements.agendaWeekLabel.textContent = range.charAt(0).toLocaleUpperCase("fr") + range.slice(1);
-    elements.agendaViewToggle.textContent = "Voir le jour";
-    elements.agendaPreviousWeek.setAttribute("aria-label", "Semaine précédente");
-    elements.agendaNextWeek.setAttribute("aria-label", "Semaine suivante");
-  }
+  const first = datesToShow[0];
+  const last = datesToShow[6];
+  const sameMonth = first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear();
+  const range = sameMonth
+    ? first.getDate() + " – " + new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(last)
+    : dateFormatter.format(first) + " – " + dateFormatter.format(last);
+  elements.agendaWeekLabel.textContent = range.charAt(0).toLocaleUpperCase("fr") + range.slice(1);
+  elements.agendaPreviousWeek.setAttribute("aria-label", "Semaine précédente");
+  elements.agendaNextWeek.setAttribute("aria-label", "Semaine suivante");
 
   elements.eventsEmpty.hidden = allEvents.length > 0;
   elements.eventList.hidden = allEvents.length === 0;
   const container = document.createElement("div");
-  container.className = agendaViewMode === "week" ? "agenda-day-view agenda-week-list-view" : "agenda-day-view";
+  container.className = "agenda-day-view agenda-week-list-view";
   for (const date of datesToShow) {
     const dateString = toIsoDate(date);
     const dayEvents = allEvents
@@ -570,7 +550,7 @@ function renderAgenda() {
         if (a.start_time && !b.start_time) return 1;
         return (a.start_time || "").localeCompare(b.start_time || "");
       });
-    container.append(createAgendaDaySection(date, dayEvents, agendaViewMode === "week"));
+    container.append(createAgendaDaySection(date, dayEvents, true));
   }
   elements.eventList.append(container);
 }
