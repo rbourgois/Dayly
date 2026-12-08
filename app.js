@@ -1508,7 +1508,13 @@ function renderAssignments() {
     const date = document.createElement("time");
     date.className = "task-date";
     date.dateTime = assignment.dueDate;
-    date.textContent = formatDate(assignment.dueDate);
+    date.textContent = assignment.completed
+      ? "Terminé · " + formatDate(assignment.dueDate)
+      : assignment.dueDate < today
+        ? "En retard · " + formatDate(assignment.dueDate)
+        : assignment.dueDate <= toIsoDate(new Date(Date.now() + 2 * 86400000))
+          ? "Bientôt · " + formatDate(assignment.dueDate)
+          : formatDate(assignment.dueDate);
 
     const controls = document.createElement("div");
     controls.className = "task-controls";
