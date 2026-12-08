@@ -515,7 +515,7 @@ function renderAgenda() {
       end_time: null,
     }));
   const allEvents = [...agendaEvents, ...scheduledVolleyEvents];
-  elements.eventCount.textContent = allEvents.length + (allEvents.length === 1 ? " événement" : " événements");
+  elements.eventCount.textContent = allEvents.length + (allEvents.length === 1 ? " événement au total" : " événements au total");
 
   const selectedDate = new Date();
   selectedDate.setHours(0, 0, 0, 0);
@@ -533,8 +533,8 @@ function renderAgenda() {
       if (a.start_time && !b.start_time) return 1;
       return (a.start_time || "").localeCompare(b.start_time || "");
     });
-  elements.eventsEmpty.hidden = dayEvents.length > 0;
-  elements.eventList.hidden = dayEvents.length === 0;
+  elements.eventsEmpty.hidden = allEvents.length > 0;
+  elements.eventList.hidden = allEvents.length === 0;
 
   const dayView = document.createElement("div");
   dayView.className = "agenda-day-view";
