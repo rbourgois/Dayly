@@ -1970,7 +1970,8 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
 .agenda-positioned-event .agenda-event-title { font-size: 10px; }
 .agenda-positioned-event .agenda-event-location,
 .agenda-positioned-event .agenda-event-description { font-size: 9px; }
-.agenda-positioned-event .agenda-event-actions { display: none; }
+.agenda-positioned-event .agenda-event-actions { display: flex; gap: 5px; margin-top: 2px; }
+.agenda-positioned-event .agenda-event-action { font-size: 8px; }
 .agenda-positioned-event:hover { z-index: 3; overflow: visible; min-height: 54px; }
 .agenda-positioned-event.is-volley {
   border-color: #ded8fb;
