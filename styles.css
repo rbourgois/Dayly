@@ -2278,13 +2278,13 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
 }
 .agenda-day-timeline {
   min-height: 0;
-  background-size: 100% 60px;
+  background-size: 100% 96px;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
-    transparent 59px,
-    #e8edf3 59px,
-    #e8edf3 60px
+    transparent 95px,
+    #e8edf3 95px,
+    #e8edf3 96px
   );
 }
 .agenda-positioned-event {
