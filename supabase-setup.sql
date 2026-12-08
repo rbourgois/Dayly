@@ -336,3 +336,14 @@ $$;
 
 REVOKE ALL ON FUNCTION public.get_dayly_guest_data(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_dayly_guest_data(TEXT) TO anon, authenticated;
+
+
+-- Volley : distinguer la compétition indépendamment de la catégorie d'équipe
+ALTER TABLE public.volley_matches
+  ADD COLUMN IF NOT EXISTS competition TEXT NOT NULL DEFAULT 'Championnat';
+
+ALTER TABLE public.volley_matches
+  DROP CONSTRAINT IF EXISTS volley_matches_competition_check;
+ALTER TABLE public.volley_matches
+  ADD CONSTRAINT volley_matches_competition_check
+  CHECK (competition IN ('Championnat', 'Coupe de France', 'Coupe du Nord'));
