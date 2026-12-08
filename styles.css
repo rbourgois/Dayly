@@ -2993,3 +2993,18 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
     min-width: 620px;
   }
 }
+
+/* Ajustement des cinq indicateurs statistiques */
+.statistics-cards {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  .statistics-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .statistics-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
