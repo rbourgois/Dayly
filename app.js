@@ -846,6 +846,7 @@ async function loadVolleyMatches() {
   }
   volleyMatches = data ?? [];
   renderVolley();
+  renderAgenda();
 }
 function renderVolley() {
   renderVolleyMatches();
