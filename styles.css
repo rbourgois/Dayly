@@ -2260,3 +2260,80 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
 .agenda-all-day-chip.is-volley.competition-championnat { background: #eaf2fc; color: #285d9f; }
 .agenda-all-day-chip.is-volley.competition-coupe-de-france { background: #fff1e6; color: #a64e16; }
 .agenda-all-day-chip.is-volley.competition-coupe-du-nord { background: #f1edfc; color: #5e499e; }
+
+
+/* Agenda — hauteur réelle des événements, sans chevauchement */
+.agenda-calendar-scroll {
+  max-height: 74vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.agenda-week-grid {
+  align-items: start;
+}
+.agenda-week-grid > .agenda-day-column,
+.agenda-week-grid > .agenda-time-gutter {
+  align-self: start;
+}
+.agenda-day-timeline {
+  min-height: 0;
+  background-size: 100% 60px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 59px,
+    #e8edf3 59px,
+    #e8edf3 60px
+  );
+}
+.agenda-positioned-event {
+  box-sizing: border-box;
+  min-height: 0 !important;
+  height: var(--agenda-card-height) !important;
+  max-height: none;
+  overflow: hidden !important;
+  padding: 4px 5px;
+  gap: 2px;
+  z-index: 1;
+}
+.agenda-positioned-event:hover {
+  min-height: 0 !important;
+  height: var(--agenda-card-height) !important;
+  overflow: hidden !important;
+  z-index: 2;
+}
+.agenda-positioned-event .agenda-event-time {
+  font-size: 9px;
+  line-height: 1.05;
+}
+.agenda-positioned-event .agenda-event-title {
+  font-size: 10px;
+  line-height: 1.1;
+}
+.agenda-positioned-event .agenda-event-category,
+.agenda-positioned-event .agenda-event-location {
+  font-size: 8px;
+  line-height: 1.05;
+}
+.agenda-positioned-event .agenda-event-actions {
+  gap: 3px;
+  margin-top: 1px;
+}
+.agenda-positioned-event .agenda-event-action {
+  min-height: 16px;
+  padding: 1px 3px;
+  font-size: 7px;
+}
+.agenda-positioned-event .agenda-event-action.edit-item {
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
+  min-height: 18px;
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .agenda-calendar-scroll {
+    max-height: 70vh;
+  }
+}
