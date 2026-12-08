@@ -2629,3 +2629,332 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
     padding: 10px;
   }
 }
+
+
+/* Agenda — semaine verticale avec vraie échelle horaire */
+.agenda-calendar-scroll {
+  max-height: min(76vh, 980px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  padding: 14px;
+}
+.agenda-week-list-view {
+  display: flex !important;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0 !important;
+  overflow: visible !important;
+  padding: 0;
+}
+.agenda-week-list-view .agenda-day-section {
+  min-width: 0;
+  padding: 14px 14px 12px;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  background: #fff;
+}
+.agenda-week-list-view .agenda-week-day-heading {
+  margin: 0 0 12px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid #edf1f6;
+  color: #263b53;
+  font-size: 14px;
+  font-weight: 750;
+}
+.agenda-day-timeline-wrap {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: start;
+  min-width: 0;
+}
+.agenda-time-gutter {
+  position: relative;
+  min-width: 0;
+  border-right: 1px solid #e5eaf1;
+  background: #fff;
+}
+.agenda-hour-label {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  color: #8490a1;
+  font-size: 10px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.agenda-day-timeline {
+  position: relative;
+  min-width: 0;
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 71px,
+    #e9eef4 71px,
+    #e9eef4 72px
+  );
+}
+.agenda-day-section:has(.agenda-day-timeline) .agenda-day-empty-hint { display: none; }
+.agenda-day-all-day {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0 0 12px 58px;
+  padding: 9px;
+  border: 1px solid #e8edf3;
+  border-radius: 9px;
+  background: #f8fafc;
+}
+.agenda-day-all-day h4 {
+  margin: 0;
+  color: #758196;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.agenda-day-event-card.agenda-positioned-event {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 0 !important;
+  max-height: none;
+  padding: 4px 6px;
+  gap: 4px;
+  overflow: hidden !important;
+  border-radius: 7px;
+  z-index: 1;
+}
+.agenda-positioned-event .agenda-day-event-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+.agenda-positioned-event .agenda-event-time {
+  display: block;
+  color: #4b607d;
+  font-size: 9px;
+  line-height: 1.1;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.agenda-positioned-event .agenda-event-title {
+  display: block;
+  max-width: 100%;
+  color: #26344b;
+  font-size: 11px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+.agenda-positioned-event .agenda-event-category {
+  display: block;
+  max-width: 100%;
+  color: #53647b;
+  font-size: 9px;
+  line-height: 1.1;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agenda-positioned-event .agenda-event-location,
+.agenda-positioned-event .agenda-event-description {
+  display: block;
+  max-width: 100%;
+  color: #68758a;
+  font-size: 9px;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.agenda-positioned-event .agenda-event-actions {
+  display: flex !important;
+  flex: 0 0 auto;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 0;
+  min-width: 0;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.agenda-positioned-event .agenda-event-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  min-width: 22px;
+  min-height: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #d5deea;
+  border-radius: 5px;
+  background: #fff;
+  color: #304d70;
+  font-size: 11px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.agenda-positioned-event .agenda-event-action.edit-item {
+  width: 22px;
+  min-width: 22px;
+  height: 20px;
+  min-height: 20px;
+  font-size: 13px;
+}
+.agenda-positioned-event.is-compact {
+  padding: 1px 3px;
+  gap: 2px;
+}
+.agenda-positioned-event.is-compact .agenda-day-event-content {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+.agenda-positioned-event.is-compact .agenda-event-time {
+  font-size: 8px;
+}
+.agenda-positioned-event.is-compact .agenda-event-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 9px;
+  white-space: nowrap;
+}
+.agenda-positioned-event.is-compact .agenda-event-category {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 7px;
+}
+.agenda-positioned-event.is-compact .agenda-event-location,
+.agenda-positioned-event.is-compact .agenda-event-description {
+  display: none;
+}
+.agenda-positioned-event.is-compact .agenda-event-actions {
+  flex-direction: row;
+  gap: 1px;
+}
+.agenda-positioned-event.is-compact .agenda-event-action {
+  width: 16px;
+  min-width: 16px;
+  height: 16px;
+  min-height: 16px;
+  border-radius: 4px;
+  font-size: 9px;
+}
+.agenda-positioned-event.is-compact .agenda-event-action.edit-item {
+  width: 16px;
+  min-width: 16px;
+  height: 16px;
+  min-height: 16px;
+  font-size: 10px;
+}
+.agenda-day-event-card.is-all-day {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 10px;
+}
+.agenda-day-event-card.is-all-day .agenda-day-event-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.agenda-day-event-card.is-all-day .agenda-event-actions {
+  display: flex !important;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 5px;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.agenda-day-event-card.is-all-day .agenda-event-action {
+  min-height: 28px;
+  padding: 4px 8px;
+  font-size: 10px;
+}
+.agenda-day-event-card.is-all-day .agenda-event-action.edit-item {
+  width: 30px;
+  min-width: 30px;
+  height: 28px;
+  font-size: 15px;
+}
+.agenda-day-event-card.is-volley.competition-championnat {
+  border-color: #d7e4f6;
+  border-left: 4px solid #3976c6;
+  background: #f7faff;
+}
+.agenda-day-event-card.is-volley.competition-coupe-de-france {
+  border-color: #f4dfcf;
+  border-left: 4px solid #d97732;
+  background: #fffaf6;
+}
+.agenda-day-event-card.is-volley.competition-coupe-du-nord {
+  border-color: #e2daf5;
+  border-left: 4px solid #7961bd;
+  background: #faf8ff;
+}
+.agenda-day-empty-hint {
+  margin: 0;
+  padding: 12px 4px 5px 58px;
+  border: 0;
+  background: transparent;
+  color: #9aa4b2;
+  font-size: 12px;
+  text-align: left;
+}
+@media (max-width: 700px) {
+  .agenda-calendar-scroll {
+    max-height: 72vh !important;
+    padding: 10px;
+  }
+  .agenda-week-list-view { gap: 11px; }
+  .agenda-week-list-view .agenda-day-section { padding: 11px 9px; }
+  .agenda-week-list-view .agenda-week-day-heading { font-size: 13px; }
+  .agenda-day-timeline-wrap { grid-template-columns: 46px minmax(0, 1fr); }
+  .agenda-hour-label { right: 6px; font-size: 9px; }
+  .agenda-day-all-day { margin-left: 46px; padding: 7px; }
+  .agenda-positioned-event.agenda-day-event-card { padding: 3px 4px; }
+  .agenda-positioned-event .agenda-event-title { font-size: 10px; }
+  .agenda-positioned-event .agenda-event-actions { gap: 2px; }
+  .agenda-positioned-event .agenda-event-action {
+    width: 19px;
+    min-width: 19px;
+    height: 19px;
+    min-height: 19px;
+  }
+  .agenda-positioned-event.is-compact .agenda-event-action {
+    width: 15px;
+    min-width: 15px;
+    height: 15px;
+    min-height: 15px;
+  }
+  .agenda-day-event-card.is-all-day { align-items: flex-start; }
+  .agenda-day-event-card.is-all-day .agenda-event-actions { justify-content: flex-end; }
+}
