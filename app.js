@@ -58,6 +58,8 @@ const elements = {
   closeVolleySchedule: document.querySelector("#close-volley-schedule"),
   cancelVolleySchedule: document.querySelector("#cancel-volley-schedule"),
   volleyScheduleCategory: document.querySelector("#volley-schedule-category"),
+  volleyScheduleCompetition: document.querySelector("#volley-schedule-competition"),
+  volleyCompetition: document.querySelector("#volley-competition"),
   volleyScheduleDate: document.querySelector("#volley-schedule-date"),
   volleyScheduleTime: document.querySelector("#volley-schedule-time"),
   volleyScheduleVenue: document.querySelector("#volley-schedule-venue"),
@@ -502,7 +504,8 @@ function renderAgenda() {
       title: match.category === "Cadet"
         ? (match.tournament_name || "Tournoi cadet")
         : (match.team_name || "Mon équipe") + " vs " + (match.opponent || "Adversaire à définir"),
-      description: "Match de volley · " + match.category,
+      description: "Volley · " + match.category + " · " + (match.competition || "Championnat"),
+      competition: match.competition || "Championnat",
       location: match.venue || "",
       event_date: match.match_date,
       start_time: match.scheduled_time || null,
@@ -601,7 +604,9 @@ function renderAgenda() {
       const visibleDuration = Math.max(30, Math.min(duration, endHour * 60 - startMinutes));
       const card = document.createElement("article");
       card.className = "agenda-event-card agenda-positioned-event";
-      if (item.source === "volley") card.classList.add("is-volley");
+      if (item.source === "volley") {
+        card.classList.add("is-volley", getCompetitionClass(item.competition));
+      }
       card.style.top = top + "px";
       card.style.height = Math.max(38, (visibleDuration / 60) * pxPerHour - 3) + "px";
 
@@ -648,6 +653,15 @@ function renderAgenda() {
     column.append(timeline);
     elements.eventList.append(column);
   }
+}
+
+function getCompetitionClass(competition) {
+  const classes = {
+    "Championnat": "competition-championnat",
+    "Coupe de France": "competition-coupe-de-france",
+    "Coupe du Nord": "competition-coupe-du-nord",
+  };
+  return classes[competition] || "competition-championnat";
 }
 
 function addMinutesToTime(time, minutesToAdd) {
@@ -801,6 +815,7 @@ function openVolleyForm(match = null) {
   elements.volleyFormTitle.textContent = match ? "Renseigner le résultat du match" : "Ajouter un ancien résultat";
   elements.volleyCategory.value = activeVolleyCategory === "all" ? "Adulte M" : activeVolleyCategory;
   elements.volleyDate.value = match?.match_date ?? new Date().toLocaleDateString("en-CA");
+  elements.volleyCompetition.value = match?.competition || "Championnat";
   if (match) {
     elements.volleyCategory.value = match.category;
     if (match.category === "Cadet") elements.volleyTournament.value = match.tournament_name || "";
@@ -824,9 +839,10 @@ async function saveScheduledVolleyMatch(event) {
   const category = elements.volleyScheduleCategory.value;
   const team = elements.volleyScheduleTeam.value.trim();
   if (!team) { elements.volleyScheduleError.textContent = "Indique ton équipe ou le nom du tournoi."; elements.volleyScheduleError.hidden = false; return; }
-  const payload = { user_id: currentUser.id, category, match_date: elements.volleyScheduleDate.value, scheduled_time: elements.volleyScheduleTime.value, venue: elements.volleyScheduleVenue.value, team_name: category === "Cadet" ? null : team, opponent: category === "Cadet" ? null : (elements.volleyScheduleOpponent.value.trim() || "À définir"), tournament_name: category === "Cadet" ? team : null, status: "scheduled" };
+  const competition = elements.volleyScheduleCompetition.value;
+  const payload = { user_id: currentUser.id, category, competition, match_date: elements.volleyScheduleDate.value, scheduled_time: elements.volleyScheduleTime.value, venue: elements.volleyScheduleVenue.value, team_name: category === "Cadet" ? null : team, opponent: category === "Cadet" ? null : (elements.volleyScheduleOpponent.value.trim() || "À définir"), tournament_name: category === "Cadet" ? team : null, status: "scheduled" };
   const submit = elements.volleyScheduleForm.querySelector('[type="submit"]'); submit.disabled = true;
-  const { data, error } = await supabaseClient.from("volley_matches").insert(payload).select("id,category,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at").single();
+  const { data, error } = await supabaseClient.from("volley_matches").insert(payload).select("id,category,competition,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at").single();
   submit.disabled = false;
   if (error) { elements.volleyScheduleError.textContent = "Impossible de programmer ce match : " + error.message; elements.volleyScheduleError.hidden = false; return; }
   volleyMatches.push(data); closeVolleyScheduleForm(); renderVolley(); renderAgenda();
@@ -837,7 +853,7 @@ function closeVolleyForm() {
 }
 async function loadVolleyMatches() {
   const { data, error } = await supabaseClient.from("volley_matches")
-    .select("id,category,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at")
+    .select("id,category,competition,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at")
     .eq("user_id", activeDataOwnerId).order("match_date", { ascending: false });
   if (error) {
     showStorageError("Impossible de charger les matchs de volley. Vérifie que tu as exécuté le SQL Volley.");
@@ -861,7 +877,7 @@ function renderVolleyMatches() {
   elements.volleyEmpty.hidden = matches.length > 0;
   for (const item of matches) {
     const card = document.createElement("article");
-    card.className = "volley-match-card";
+    card.className = "volley-match-card " + getCompetitionClass(item.competition);
     const details = document.createElement("div");
     details.className = "volley-match-details";
     const heading = document.createElement("div");
@@ -871,7 +887,10 @@ function renderVolleyMatches() {
     const category = document.createElement("span");
     category.className = "volley-category-label";
     category.textContent = item.category;
-    heading.append(title, category);
+    const competition = document.createElement("span");
+    competition.className = "volley-competition-badge " + getCompetitionClass(item.competition);
+    competition.textContent = item.competition || "Championnat";
+    heading.append(title, category, competition);
     const meta = document.createElement("p");
     meta.className = "volley-match-meta";
     meta.textContent = formatLongDate(item.match_date) + (item.scheduled_time ? " · " + item.scheduled_time.slice(0,5) : "") + (item.venue ? " · " + item.venue : "");
@@ -936,7 +955,7 @@ async function saveVolleyMatch(event) {
   elements.volleyError.hidden = true;
   const category = elements.volleyCategory.value;
   const matchDate = elements.volleyDate.value;
-  const payload = { category, match_date: matchDate, user_id: currentUser.id, status: "completed" };
+  const payload = { category, competition: elements.volleyCompetition.value, match_date: matchDate, user_id: currentUser.id, status: "completed" };
   if (!matchDate) {
     elements.volleyError.textContent = "Renseigne la date du match ou du tournoi.";
     elements.volleyError.hidden = false;
@@ -978,7 +997,7 @@ async function saveVolleyMatch(event) {
   const request = editingVolleyMatchId
     ? supabaseClient.from("volley_matches").update(payload).eq("id", editingVolleyMatchId).eq("user_id", currentUser.id)
     : supabaseClient.from("volley_matches").insert(payload);
-  const { data, error } = await request.select("id,category,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at").single();
+  const { data, error } = await request.select("id,category,competition,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at").single();
   submit.disabled = false;
   if (error) {
     elements.volleyError.textContent = "Impossible d'enregistrer le résultat : " + error.message;
