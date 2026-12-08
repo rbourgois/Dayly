@@ -107,6 +107,10 @@ const elements = {
   eventList: document.querySelector("#event-list"),
   eventCount: document.querySelector("#event-count"),
   eventsEmpty: document.querySelector("#events-empty"),
+  agendaWeekLabel: document.querySelector("#agenda-week-label"),
+  agendaPreviousWeek: document.querySelector("#agenda-previous-week"),
+  agendaNextWeek: document.querySelector("#agenda-next-week"),
+  agendaToday: document.querySelector("#agenda-today"),
   closeEventForm: document.querySelector("#close-event-form"),
   cancelEventForm: document.querySelector("#cancel-event-form"),
   mainTabs: [...document.querySelectorAll("[data-main-tab]")],
@@ -189,6 +193,7 @@ const elements = {
 let assignments = [];
 let grades = [];
 let agendaEvents = [];
+let agendaWeekOffset = 0;
 let volleyMatches = [];
 let activeVolleyView = "matches";
 let activeVolleyCategory = "all";
@@ -212,6 +217,9 @@ elements.emptyEventAdd.addEventListener("click", () => openEventForm());
 elements.closeEventForm.addEventListener("click", closeEventForm);
 elements.cancelEventForm.addEventListener("click", closeEventForm);
 elements.eventForm.addEventListener("submit", saveAgendaEvent);
+elements.agendaPreviousWeek.addEventListener("click", () => { agendaWeekOffset--; renderAgenda(); });
+elements.agendaNextWeek.addEventListener("click", () => { agendaWeekOffset++; renderAgenda(); });
+elements.agendaToday.addEventListener("click", () => { agendaWeekOffset = 0; renderAgenda(); });
 elements.openVolleyForm.addEventListener("click", openVolleyScheduleForm);
 elements.openVolleyResult.addEventListener("click", () => openVolleyForm());
 elements.closeVolleySchedule.addEventListener("click", closeVolleyScheduleForm);
@@ -488,55 +496,108 @@ function renderAgenda() {
   elements.eventList.replaceChildren();
   elements.eventCount.textContent = agendaEvents.length + (agendaEvents.length === 1 ? " événement" : " événements");
   elements.eventsEmpty.hidden = agendaEvents.length > 0;
-  const sorted = [...agendaEvents].sort((a, b) =>
-    (a.event_date + (a.start_time ?? "")).localeCompare(b.event_date + (b.start_time ?? ""))
-  );
-  for (const item of sorted) {
-    const card = document.createElement("article");
-    card.className = "event-card";
-    const details = document.createElement("div");
-    details.className = "event-details";
-    const title = document.createElement("h3");
-    title.textContent = item.title;
-    const meta = document.createElement("div");
-    meta.className = "event-meta";
-    const date = document.createElement("span");
-    date.textContent = formatLongDate(item.event_date);
-    meta.append(date);
-    if (item.start_time) {
+  elements.eventList.hidden = agendaEvents.length === 0;
+
+  const weekDates = getAgendaWeekDates(agendaWeekOffset);
+  const firstDate = weekDates[0];
+  const lastDate = weekDates[6];
+  const monthFormatter = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+  const firstMonth = monthFormatter.format(firstDate);
+  const lastMonth = monthFormatter.format(lastDate);
+  elements.agendaWeekLabel.textContent = firstMonth === lastMonth
+    ? firstMonth.charAt(0).toLocaleUpperCase("fr") + firstMonth.slice(1)
+    : formatShortDate(firstDate) + " – " + formatShortDate(lastDate);
+
+  const today = toIsoDate(new Date());
+  for (const date of weekDates) {
+    const dateString = toIsoDate(date);
+    const dayEvents = agendaEvents
+      .filter(item => item.event_date === dateString)
+      .sort((a, b) => (a.start_time ?? "").localeCompare(b.start_time ?? ""));
+    const column = document.createElement("section");
+    column.className = "agenda-day-column";
+    if (dateString === today) column.classList.add("is-today");
+
+    const heading = document.createElement("div");
+    heading.className = "agenda-day-heading";
+    const weekday = document.createElement("span");
+    weekday.className = "agenda-weekday-name";
+    weekday.textContent = new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(date).replace(".", "");
+    const dayNumber = document.createElement("strong");
+    dayNumber.className = "agenda-day-number";
+    dayNumber.textContent = String(date.getDate());
+    heading.append(weekday, dayNumber);
+    column.append(heading);
+
+    const eventsContainer = document.createElement("div");
+    eventsContainer.className = "agenda-day-events";
+    if (!dayEvents.length) {
+      const blank = document.createElement("span");
+      blank.className = "agenda-day-empty";
+      blank.textContent = "Aucun événement";
+      eventsContainer.append(blank);
+    }
+
+    for (const item of dayEvents) {
+      const card = document.createElement("article");
+      card.className = "agenda-event-card";
+      if (!item.start_time) card.classList.add("is-all-day");
+
       const time = document.createElement("span");
-      time.textContent = item.start_time.slice(0, 5) + (item.end_time ? " – " + item.end_time.slice(0, 5) : "");
-      meta.append(time);
+      time.className = "agenda-event-time";
+      time.textContent = item.start_time
+        ? item.start_time.slice(0, 5) + (item.end_time ? " – " + item.end_time.slice(0, 5) : "")
+        : "Toute la journée";
+      const title = document.createElement("strong");
+      title.className = "agenda-event-title";
+      title.textContent = item.title;
+      card.append(time, title);
+
+      if (item.location) {
+        const location = document.createElement("span");
+        location.className = "agenda-event-location";
+        location.textContent = "⌖ " + item.location;
+        card.append(location);
+      }
+      if (item.description) {
+        const description = document.createElement("span");
+        description.className = "agenda-event-description";
+        description.textContent = item.description;
+        card.append(description);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "event-actions agenda-event-actions";
+      const google = document.createElement("a");
+      google.className = "agenda-event-action";
+      google.href = buildGoogleCalendarUrl(item);
+      google.target = "_blank";
+      google.rel = "noopener noreferrer";
+      google.textContent = "Google Agenda";
+      const remove = document.createElement("button");
+      remove.className = "agenda-event-action";
+      remove.type = "button";
+      remove.textContent = "Supprimer";
+      remove.addEventListener("click", () => deleteAgendaEvent(item.id));
+      actions.append(google, remove);
+      card.append(actions);
+      eventsContainer.append(card);
     }
-    if (item.location) {
-      const place = document.createElement("span");
-      place.textContent = item.location;
-      meta.append(place);
-    }
-    details.append(title, meta);
-    if (item.description) {
-      const description = document.createElement("p");
-      description.className = "event-description";
-      description.textContent = item.description;
-      details.append(description);
-    }
-    const actions = document.createElement("div");
-    actions.className = "event-actions";
-    const google = document.createElement("a");
-    google.className = "secondary-button event-google-link";
-    google.href = buildGoogleCalendarUrl(item);
-    google.target = "_blank";
-    google.rel = "noopener noreferrer";
-    google.textContent = "Ajouter à Google Agenda";
-    const remove = document.createElement("button");
-    remove.className = "delete-task";
-    remove.type = "button";
-    remove.textContent = "Supprimer";
-    remove.addEventListener("click", () => deleteAgendaEvent(item.id));
-    actions.append(google, remove);
-    card.append(details, actions);
-    elements.eventList.append(card);
+
+    column.append(eventsContainer);
+    elements.eventList.append(column);
   }
+}
+
+function getAgendaWeekDates(offset = 0) {
+  const monday = new Date();
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + offset * 7);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    return date;
+  });
 }
 function formatGoogleDate(date, time) {
   const [year, month, day] = date.split("-").map(Number);
