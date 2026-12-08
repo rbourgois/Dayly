@@ -3162,3 +3162,226 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
   .dashboard-stat-value { font-size: 25px; }
   .dashboard-quick-actions button { flex: 1 1 calc(50% - 8px); }
 }
+
+
+/* Identité visuelle distincte pour chaque rubrique */
+:root {
+  --dashboard-accent: #527a65;
+  --homework-accent: #b77742;
+  --grades-accent: #6471a7;
+  --agenda-accent: #3976a8;
+  --volley-accent: #29496f;
+}
+
+/* Navigation : chaque espace possède son propre accent */
+.tabs:has([data-main-tab="accueil"].is-active) { border-bottom-color: #d7e5dc; }
+.tabs:has([data-main-tab="accueil"].is-active) [data-main-tab="accueil"] { color: var(--dashboard-accent); }
+.tabs:has([data-main-tab="accueil"].is-active) [data-main-tab="accueil"]::after { background: var(--dashboard-accent); }
+.tabs:has([data-main-tab="devoirs"].is-active) [data-main-tab="devoirs"] { color: var(--homework-accent); }
+.tabs:has([data-main-tab="devoirs"].is-active) [data-main-tab="devoirs"]::after { background: var(--homework-accent); }
+.tabs:has([data-main-tab="notes"].is-active) [data-main-tab="notes"] { color: var(--grades-accent); }
+.tabs:has([data-main-tab="notes"].is-active) [data-main-tab="notes"]::after { background: var(--grades-accent); }
+.tabs:has([data-main-tab="agenda"].is-active) [data-main-tab="agenda"] { color: var(--agenda-accent); }
+.tabs:has([data-main-tab="agenda"].is-active) [data-main-tab="agenda"]::after { background: var(--agenda-accent); }
+.tabs:has([data-main-tab="volley"].is-active) [data-main-tab="volley"] { color: var(--volley-accent); }
+.tabs:has([data-main-tab="volley"].is-active) [data-main-tab="volley"]::after { background: var(--volley-accent); }
+
+/* Accueil : tableau de bord chaleureux et plus vivant */
+.dashboard-content {
+  position: relative;
+  padding: 28px;
+  border: 1px solid #dce8df;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(196, 220, 202, .56), transparent 25rem),
+    linear-gradient(145deg, #f3f8f2, #fbfcf8 58%, #f2f6f1);
+}
+.dashboard-content .dashboard-heading {
+  margin-bottom: 25px;
+}
+.dashboard-content .eyebrow { color: #527a65; }
+.dashboard-content .heading-dot { color: #79a58a; }
+.dashboard-content .dashboard-stat-card {
+  border-color: rgba(207, 222, 211, .9);
+  background: rgba(255,255,255,.82);
+  box-shadow: 0 7px 22px rgba(48, 82, 59, .055);
+}
+.dashboard-content .dashboard-stat-card:nth-child(1) { border-top: 3px solid #6f9c7d; }
+.dashboard-content .dashboard-stat-card:nth-child(2) { border-top: 3px solid #c57d66; }
+.dashboard-content .dashboard-stat-card:nth-child(3) { border-top: 3px solid #8a9b70; }
+.dashboard-content .dashboard-stat-card:nth-child(4) { border-top: 3px solid #7298b7; }
+.dashboard-content .dashboard-panel {
+  border-color: #e0e9e0;
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 6px 20px rgba(48, 82, 59, .045);
+}
+.dashboard-content .dashboard-panel-heading h2 { color: #2d4938; }
+.dashboard-content .dashboard-item { background: #fbfdf9; }
+
+/* Devoirs : accent ambre, rendu carnet de travail */
+#devoirs .page-heading {
+  padding: 23px 25px;
+  border: 1px solid #f0dfce;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #fff8ef, #fffdf9 68%, #f8efe5);
+}
+#devoirs .eyebrow { color: #a76b37; }
+#devoirs .heading-dot { color: #d39a61; }
+#devoirs > .page-heading .primary-button {
+  background: #a96d3d;
+  box-shadow: 0 5px 13px rgba(169,109,61,.17);
+}
+#devoirs .view-tabs { border-bottom-color: #eadccf; }
+#devoirs .view-tab.is-active { color: #a96d3d; }
+#devoirs .view-tab.is-active::after { background: #bd8050; }
+#devoirs .homework-tools {
+  border-color: #eddfd1;
+  background: #fbf6f0;
+}
+#devoirs .task-card {
+  border-color: #eee6dd;
+  border-left-width: 5px;
+  border-radius: 13px;
+  box-shadow: 0 4px 13px rgba(83, 62, 42, .045);
+}
+#devoirs .task-card .subject-tag { background: #f5eadc; color: #8d6038; }
+#devoirs .task-card.is-overdue { border-left-color: #c56f5d; }
+#devoirs .task-card.is-completed { border-left-color: #78a083; }
+
+/* Notes : univers bleu-violet, priorité aux résultats */
+#notes-section {
+  padding: 27px;
+  border: 1px solid #e0e3f0;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #f5f6fc, #fbfbff 60%, #f0f2fa);
+}
+#notes-section .page-heading {
+  margin: -27px -27px 25px;
+  padding: 25px 27px;
+  border-bottom: 1px solid #e2e5f1;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(110deg, #e9ecf8, #f4f4fb 70%, #e8edf7);
+}
+#notes-section .eyebrow { color: #626f9f; }
+#notes-section .heading-dot { color: #8793c1; }
+#notes-section .page-heading .primary-button {
+  background: #5c6b9b;
+  box-shadow: 0 5px 14px rgba(92,107,155,.17);
+}
+#notes-section .grade-average-main {
+  border-color: #d7ddef;
+  background: linear-gradient(135deg, #e8edf9, #f7f8fd 76%);
+}
+#notes-section .grade-average-main strong { color: #52638f; }
+#notes-section .subject-average {
+  border-color: #e0e4f0;
+  background: rgba(255,255,255,.9);
+}
+#notes-section .subject-average-value { color: #596a9a; }
+#notes-section .subject-average-fill { background: #8492c0; }
+#notes-section .grade-card {
+  border-color: #e0e4f0;
+  box-shadow: 0 3px 12px rgba(56,66,108,.04);
+}
+#notes-section .grade-value {
+  background: #edf0fa;
+  color: #52638f;
+}
+#notes-section .stats-section {
+  padding: 18px;
+  border: 1px solid #e2e5f0;
+  border-radius: 14px;
+  background: rgba(255,255,255,.78);
+}
+
+/* Agenda : calendrier bleu, plus proche d'un véritable outil de planning */
+#agenda-section .page-heading {
+  padding: 23px 25px;
+  border: 1px solid #d8e5f0;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #edf5fb, #f8fbfe 70%, #eaf2f8);
+}
+#agenda-section .eyebrow { color: #47789f; }
+#agenda-section .heading-dot { color: #78a6c8; }
+#agenda-section .page-heading .primary-button {
+  background: #3e739b;
+  box-shadow: 0 5px 13px rgba(62,115,155,.17);
+}
+#agenda-section .agenda-calendar-panel {
+  padding: 22px;
+  border: 1px solid #dce6ef;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(40,76,105,.06);
+}
+#agenda-section .agenda-calendar-toolbar {
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e8eef4;
+}
+#agenda-section .agenda-calendar-navigation h2 { color: #294c69; }
+#agenda-section .agenda-day-view > h3,
+#agenda-section .agenda-week-day-heading { color: #315d7d; }
+#agenda-section .agenda-day-all-day { background: #f1f6fa; border-color: #dce8f1; }
+#agenda-section .agenda-day-event-card {
+  box-shadow: 0 4px 12px rgba(38,76,108,.055);
+}
+
+/* Volley : interface sportive plus affirmée, sans toucher aux couleurs des compétitions */
+#volley-section {
+  padding: 27px;
+  border: 1px solid #d8e1eb;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #f0f4f9, #f8fafc 58%, #eaf0f6);
+}
+#volley-section .page-heading {
+  margin: -27px -27px 25px;
+  padding: 27px;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(115deg, #203b5a, #2c5278 65%, #3b6489);
+  color: #fff;
+}
+#volley-section .page-heading .eyebrow { color: #b8d0e5; }
+#volley-section .page-heading h1,
+#volley-section .page-heading .intro { color: #fff; }
+#volley-section .page-heading .heading-dot { color: #e5b16b; }
+#volley-section .page-heading .primary-button {
+  background: #e2a95d;
+  color: #203b5a;
+}
+#volley-section .page-heading .secondary-button {
+  border-color: rgba(255,255,255,.28);
+  background: rgba(255,255,255,.1);
+  color: #fff;
+}
+#volley-section .view-tabs { border-bottom-color: #d8e1eb; }
+#volley-section .view-tab.is-active { color: #294f75; }
+#volley-section .view-tab.is-active::after { background: #416f9a; }
+#volley-section .volley-match-card,
+#volley-section .volley-competition-stat-group {
+  border-radius: 13px;
+  box-shadow: 0 4px 14px rgba(34,58,83,.055);
+}
+#volley-section .volley-match-heading h3 { color: #233e5d; }
+#volley-section .volley-match-meta { color: #64758a; }
+#volley-section .volley-category-tabs .view-tab.is-active {
+  padding-right: 12px;
+  padding-left: 12px;
+  border-radius: 7px;
+  background: #e1eaf3;
+}
+#volley-section .volley-stat-competition-heading h2 { color: #263f5b; }
+
+@media (max-width: 700px) {
+  .dashboard-content,
+  #notes-section,
+  #volley-section { padding: 15px; border-radius: 15px; }
+  #devoirs .page-heading,
+  #agenda-section .page-heading { padding: 17px; }
+  #notes-section .page-heading,
+  #volley-section .page-heading {
+    margin: -15px -15px 20px;
+    padding: 19px 15px;
+  }
+  #agenda-section .agenda-calendar-panel { padding: 14px; }
+  #volley-section .page-heading { border-radius: 15px 15px 0 0; }
+}
