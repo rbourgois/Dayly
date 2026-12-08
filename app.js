@@ -66,7 +66,6 @@ const elements = {
   volleyScheduleTeam: document.querySelector("#volley-schedule-team"),
   volleyScheduleOpponent: document.querySelector("#volley-schedule-opponent"),
   volleyScheduleError: document.querySelector("#volley-schedule-error"),
-  volleyCadetStats: { tournaments: document.querySelector("#volley-cadet-tournaments"), first: document.querySelector("#volley-cadet-first"), podiums: document.querySelector("#volley-cadet-podiums"), average: document.querySelector("#volley-cadet-average") },
   closeVolleyForm: document.querySelector("#close-volley-form"),
   cancelVolleyForm: document.querySelector("#cancel-volley-form"),
   volleyForm: document.querySelector("#volley-form"),
