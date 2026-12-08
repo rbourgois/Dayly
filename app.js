@@ -59,6 +59,23 @@ const elements = {
   dashboardAddEvent: document.querySelector("#dashboard-add-event"),
   dashboardAddMatch: document.querySelector("#dashboard-add-match"),
   notesSection: document.querySelector("#notes-section"),
+  personalNotesSection: document.querySelector("#bloc-notes-section"),
+  personalNotesList: document.querySelector("#personal-notes-list"),
+  personalNotesEmpty: document.querySelector("#personal-notes-empty"),
+  personalNoteCount: document.querySelector("#personal-note-count"),
+  openPersonalNote: document.querySelector("#open-personal-note"),
+  emptyPersonalNote: document.querySelector("#empty-personal-note"),
+  personalNoteDialog: document.querySelector("#personal-note-dialog"),
+  personalNoteForm: document.querySelector("#personal-note-form"),
+  personalNoteFormTitle: document.querySelector("#personal-note-form-title"),
+  personalNoteTitle: document.querySelector("#personal-note-title"),
+  personalNoteBody: document.querySelector("#personal-note-body"),
+  personalNoteColor: document.querySelector("#personal-note-color"),
+  personalNoteError: document.querySelector("#personal-note-error"),
+  closePersonalNote: document.querySelector("#close-personal-note"),
+  cancelPersonalNote: document.querySelector("#cancel-personal-note"),
+  homeworkHeatmap: document.querySelector("#homework-heatmap"),
+  homeworkHeatmapTotal: document.querySelector("#homework-heatmap-total"),
   agendaSection: document.querySelector("#agenda-section"),
   volleySection: document.querySelector("#volley-section"),
   openVolleyForm: document.querySelector("#open-volley-form"),
@@ -207,6 +224,8 @@ const elements = {
 
 let assignments = [];
 let grades = [];
+let personalNotes = [];
+let editingPersonalNoteId = null;
 let agendaEvents = [];
 let agendaWeekOffset = 0;
 let volleyMatches = [];
@@ -237,6 +256,11 @@ elements.openGradeForm.addEventListener("click", () => openGradeForm());
 elements.closeGradeForm.addEventListener("click", closeGradeForm);
 elements.cancelGradeForm.addEventListener("click", closeGradeForm);
 elements.gradeForm.addEventListener("submit", saveGrade);
+elements.openPersonalNote.addEventListener("click", () => openPersonalNoteForm());
+elements.emptyPersonalNote.addEventListener("click", () => openPersonalNoteForm());
+elements.closePersonalNote.addEventListener("click", closePersonalNoteForm);
+elements.cancelPersonalNote.addEventListener("click", closePersonalNoteForm);
+elements.personalNoteForm.addEventListener("submit", savePersonalNote);
 elements.homeworkSearch.addEventListener("input", renderAssignments);
 elements.homeworkSubjectFilter.addEventListener("change", renderAssignments);
 elements.homeworkStatusFilter.addEventListener("change", renderAssignments);
@@ -421,9 +445,11 @@ async function showGuestWorkspace(data) {
   assignments = (data.assignments ?? []).map(row => ({
     id: row.id, title: row.title, subject: row.subject, dueDate: row.due_date,
     isEvaluation: row.is_evaluation, completed: row.completed === true,
+    completedAt: row.completed_at ?? null,
     plannedDates: row.planned_dates ?? []
   }));
   grades = data.grades ?? [];
+  personalNotes = data.personal_notes ?? [];
   agendaEvents = data.agenda_events ?? [];
   volleyMatches = data.volley_matches ?? [];
   elements.authPanel.hidden = true;
@@ -437,6 +463,7 @@ async function showGuestWorkspace(data) {
   renderAssignments();
   renderGradeSubjects();
   renderGrades();
+  renderPersonalNotes();
   renderAgenda();
   renderVolley();
 }
@@ -460,6 +487,102 @@ function showStorageError(message) {
   elements.storageNotice.hidden = false;
 }
 
+
+async function loadPersonalNotes() {
+  const { data, error } = await supabaseClient.from("personal_notes")
+    .select("id,title,content,color,created_at,updated_at")
+    .eq("user_id", activeDataOwnerId).order("updated_at", { ascending: false });
+  if (error) {
+    showStorageError("Impossible de charger le bloc-notes. Vérifie que tu as exécuté le SQL du bloc-notes.");
+    console.error(error);
+    return;
+  }
+  personalNotes = data ?? [];
+  renderPersonalNotes();
+}
+function renderPersonalNotes() {
+  if (!elements.personalNotesList) return;
+  elements.personalNotesList.replaceChildren();
+  elements.personalNotesCount;
+  elements.personalNoteCount.textContent = personalNotes.length + (personalNotes.length === 1 ? " note" : " notes");
+  elements.personalNotesEmpty.hidden = personalNotes.length > 0;
+  for (const note of personalNotes) {
+    const card = document.createElement("article");
+    card.className = "personal-note-card note-" + (note.color || "blue");
+    const heading = document.createElement("div");
+    heading.className = "personal-note-card-heading";
+    const title = document.createElement("h2");
+    title.textContent = note.title;
+    const date = document.createElement("time");
+    date.textContent = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(note.updated_at || note.created_at));
+    heading.append(title, date);
+    const body = document.createElement("p");
+    body.textContent = note.content;
+    const actions = document.createElement("div");
+    actions.className = "personal-note-actions";
+    const edit = document.createElement("button");
+    edit.type = "button"; edit.className = "edit-item"; edit.textContent = "✎"; edit.setAttribute("aria-label", "Modifier " + note.title);
+    edit.addEventListener("click", () => openPersonalNoteForm(note));
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.className = "delete-item"; remove.textContent = "Supprimer";
+    remove.addEventListener("click", () => deletePersonalNote(note.id));
+    actions.append(edit, remove);
+    card.append(heading, body, actions);
+    elements.personalNotesList.append(card);
+  }
+}
+function openPersonalNoteForm(note = null) {
+  editingPersonalNoteId = note?.id ?? null;
+  elements.personalNoteForm.reset();
+  elements.personalNoteFormTitle.textContent = note ? "Modifier la note" : "Nouvelle note";
+  elements.personalNoteTitle.value = note?.title ?? "";
+  elements.personalNoteBody.value = note?.content ?? "";
+  elements.personalNoteColor.value = note?.color ?? "blue";
+  elements.personalNoteError.hidden = true;
+  elements.personalNoteDialog.showModal();
+  elements.personalNoteTitle.focus();
+}
+function closePersonalNoteForm() {
+  elements.personalNoteDialog.close();
+  editingPersonalNoteId = null;
+}
+async function savePersonalNote(event) {
+  event.preventDefault();
+  const title = elements.personalNoteTitle.value.trim();
+  const content = elements.personalNoteBody.value.trim();
+  const color = elements.personalNoteColor.value;
+  if (!title || !content) {
+    elements.personalNoteError.textContent = "Ajoute un titre et du contenu.";
+    elements.personalNoteError.hidden = false;
+    return;
+  }
+  const submit = elements.personalNoteForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  const result = editingPersonalNoteId
+    ? await supabaseClient.from("personal_notes").update({ title, content, color, updated_at: new Date().toISOString() }).eq("id", editingPersonalNoteId).eq("user_id", currentUser.id).select("id,title,content,color,created_at,updated_at").single()
+    : await supabaseClient.from("personal_notes").insert({ title, content, color, user_id: currentUser.id }).select("id,title,content,color,created_at,updated_at").single();
+  submit.disabled = false;
+  if (result.error) {
+    elements.personalNoteError.textContent = "Impossible d'enregistrer la note : " + result.error.message;
+    elements.personalNoteError.hidden = false;
+    return;
+  }
+  if (editingPersonalNoteId) personalNotes = personalNotes.map(item => item.id === editingPersonalNoteId ? result.data : item);
+  else personalNotes = [result.data, ...personalNotes];
+  closePersonalNoteForm();
+  renderPersonalNotes();
+}
+async function deletePersonalNote(id) {
+  const note = personalNotes.find(item => item.id === id);
+  if (!note || !window.confirm('Supprimer la note « ' + note.title + ' » ?')) return;
+  const { data, error } = await supabaseClient.from("personal_notes").delete().eq("id", id).eq("user_id", currentUser.id).select("id");
+  if (error || !data?.length) {
+    showStorageError("La suppression de la note a échoué. " + (error?.message ?? ""));
+    return;
+  }
+  personalNotes = personalNotes.filter(item => item.id !== id);
+  renderPersonalNotes();
+}
 
 async function loadGrades() {
   const { data, error } = await supabaseClient.from("grades")
@@ -610,11 +733,13 @@ function setMainSection(section) {
   const dashboard = section === "accueil";
   const devoirs = section === "devoirs";
   const notes = section === "notes";
+  const blocNotes = section === "bloc-notes";
   const agenda = section === "agenda";
   const volley = section === "volley";
   elements.dashboardSection.hidden = !dashboard;
   document.querySelector("#devoirs").hidden = !devoirs;
   elements.notesSection.hidden = !notes;
+  elements.personalNotesSection.hidden = !blocNotes;
   elements.agendaSection.hidden = !agenda;
   elements.volleySection.hidden = !volley;
   for (const tab of elements.mainTabs) {
@@ -624,6 +749,7 @@ function setMainSection(section) {
   }
   if (dashboard) renderDashboard();
   if (notes) renderGrades();
+  if (blocNotes) renderPersonalNotes();
   if (agenda) renderAgenda();
   if (volley) renderVolley();
 }
@@ -1620,6 +1746,7 @@ async function handleSession(session) {
     viewOnlyOwnerId = null;
     activeDataOwnerId = null;
     grades = [];
+    personalNotes = [];
     agendaEvents = [];
     volleyMatches = [];
     renderVolley();
@@ -1627,7 +1754,7 @@ async function handleSession(session) {
     renderAgenda();
     return;
   }
-  await Promise.all([loadAssignments(), loadGrades(), loadAgendaEvents(), loadVolleyMatches()]);
+  await Promise.all([loadAssignments(), loadGrades(), loadAgendaEvents(), loadVolleyMatches(), loadPersonalNotes()]);
   renderGradeSubjects();
   renderGrades();
 }
@@ -1635,7 +1762,7 @@ async function handleSession(session) {
 async function loadAssignments() {
   const { data, error } = await supabaseClient
     .from("assignments")
-    .select("id,title,subject,due_date,is_evaluation,completed,planned_dates")
+    .select("id,title,subject,due_date,is_evaluation,completed,completed_at,planned_dates")
     .eq("user_id", activeDataOwnerId).order("due_date", { ascending: true });
   if (error) {
     showStorageError("Impossible de charger tes devoirs depuis Supabase. Vérifie la configuration puis actualise.");
@@ -1649,6 +1776,7 @@ async function loadAssignments() {
     dueDate: row.due_date,
     isEvaluation: row.is_evaluation,
     completed: row.completed === true,
+    completedAt: row.completed_at ?? null,
     plannedDates: row.planned_dates ?? [],
   }));
   elements.storageNotice.hidden = true;
@@ -1697,6 +1825,7 @@ async function persist(_key, value) {
     due_date: assignment.dueDate,
     is_evaluation: assignment.isEvaluation,
     completed: assignment.completed ?? false,
+    completed_at: assignment.completedAt ?? null,
     planned_dates: assignment.plannedDates ?? [],
   }));
   if (rows.length) {
@@ -1857,7 +1986,45 @@ function renderAssignments() {
   renderStatistics();
   renderDashboard();
 }
+function renderHomeworkHeatmap() {
+  if (!elements.homeworkHeatmap) return;
+  elements.homeworkHeatmap.replaceChildren();
+  const counts = new Map();
+  for (const item of assignments) {
+    if (!item.completed) continue;
+    const completedDate = item.completedAt ? item.completedAt.slice(0, 10) : item.dueDate;
+    counts.set(completedDate, (counts.get(completedDate) ?? 0) + 1);
+  }
+  const end = new Date();
+  end.setHours(0, 0, 0, 0);
+  const start = new Date(end);
+  start.setDate(start.getDate() - 363);
+  start.setDate(start.getDate() - start.getDay());
+  const formatter = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  let total = 0;
+  for (let week = 0; week < 53; week++) {
+    const column = document.createElement("div");
+    column.className = "heatmap-week";
+    for (let day = 0; day < 7; day++) {
+      const date = new Date(start);
+      date.setDate(start.getDate() + week * 7 + day);
+      const key = toIsoDate(date);
+      const count = counts.get(key) ?? 0;
+      const square = document.createElement("span");
+      const level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count <= 4 ? 3 : 4;
+      square.className = "heatmap-square heat-level-" + level;
+      square.title = count + " devoir" + (count > 1 ? "s" : "") + " terminé" + (count > 1 ? "s" : "") + " · " + formatter.format(date);
+      square.setAttribute("aria-hidden", "true");
+      if (date > end) square.classList.add("heatmap-future");
+      column.append(square);
+      if (date <= end) total += count;
+    }
+    elements.homeworkHeatmap.append(column);
+  }
+  elements.homeworkHeatmapTotal.textContent = total + " terminé" + (total > 1 ? "s" : "");
+}
 function renderStatistics() {
+  renderHomeworkHeatmap();
   const total = assignments.length;
   const completed = assignments.filter((assignment) => assignment.completed).length;
   const remaining = total - completed;
@@ -2224,7 +2391,7 @@ async function saveAssignment(event) {
   const request = editingAssignmentId
     ? supabaseClient.from("assignments").update(values).eq("id", editingAssignmentId).eq("user_id", currentUser.id)
     : supabaseClient.from("assignments").insert({ ...values, user_id: currentUser.id, completed: false, planned_dates: [] });
-  const { data, error } = await request.select("id,title,subject,due_date,is_evaluation,completed,planned_dates").single();
+  const { data, error } = await request.select("id,title,subject,due_date,is_evaluation,completed,completed_at,planned_dates").single();
   submit.disabled = false;
   if (error) {
     elements.formError.textContent = "Le devoir n’a pas pu être enregistré. " + error.message;
@@ -2233,7 +2400,7 @@ async function saveAssignment(event) {
     return;
   }
   const saved = { id:data.id, title:data.title, subject:data.subject, dueDate:data.due_date,
-    isEvaluation:data.is_evaluation, completed:data.completed === true, plannedDates:data.planned_dates ?? [] };
+    isEvaluation:data.is_evaluation, completed:data.completed === true, completedAt:data.completed_at ?? null, plannedDates:data.planned_dates ?? [] };
   if (editingAssignmentId) assignments = assignments.map(item => item.id === editingAssignmentId ? saved : item);
   else assignments = [...assignments, saved];
   renderAssignments(); renderGradeSubjects(); renderGrades(); closeForm();
@@ -2242,7 +2409,7 @@ async function saveAssignment(event) {
 async function setAssignmentCompleted(assignmentId, completed) {
   const { error } = await supabaseClient
     .from("assignments")
-    .update({ completed })
+    .update({ completed, completed_at: completed ? new Date().toISOString() : null })
     .eq("id", assignmentId)
     .eq("user_id", currentUser.id);
 
@@ -2254,7 +2421,7 @@ async function setAssignmentCompleted(assignmentId, completed) {
   }
 
   assignments = assignments.map((assignment) =>
-    assignment.id === assignmentId ? { ...assignment, completed } : assignment,
+    assignment.id === assignmentId ? { ...assignment, completed, completedAt: completed ? new Date().toISOString() : null } : assignment,
   );
   if (completed && selectedAssignmentId === assignmentId) {
     selectedAssignmentId = null;
