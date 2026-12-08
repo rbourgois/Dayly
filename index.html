@@ -425,7 +425,7 @@
     <dialog class="form-dialog" id="volley-schedule-dialog" aria-labelledby="volley-schedule-title">
       <form id="volley-schedule-form">
         <div class="dialog-heading"><div><p class="eyebrow">Calendrier sportif</p><h2 id="volley-schedule-title">Programmer un match</h2></div><button class="icon-button" id="close-volley-schedule" type="button" aria-label="Fermer">×</button></div>
-        <div class="field"><label class="field-label" for="volley-schedule-category">Catégorie</label><select id="volley-schedule-category" required><option value="Cadet">Cadet</option><option value="Adulte M">Adulte M</option><option value="Adulte F">Adulte F</option></select></div>
+        <div class="field-row"><div class="field"><label class="field-label" for="volley-schedule-category">Catégorie</label><select id="volley-schedule-category" required><option value="Cadet">Cadet</option><option value="Adulte M">Adulte M</option><option value="Adulte F">Adulte F</option></select></div><div class="field"><label class="field-label" for="volley-schedule-competition">Compétition</label><select id="volley-schedule-competition" required><option value="Championnat">Championnat</option><option value="Coupe de France">Coupe de France</option><option value="Coupe du Nord">Coupe du Nord</option></select></div></div>
         <div class="field-row"><div class="field"><label class="field-label" for="volley-schedule-date">Date</label><input id="volley-schedule-date" type="date" required></div><div class="field"><label class="field-label" for="volley-schedule-time">Heure</label><input id="volley-schedule-time" type="time" required></div></div>
         <div class="field"><label class="field-label" for="volley-schedule-venue">Lieu</label><select id="volley-schedule-venue" required><option value="Domicile">Domicile</option><option value="Extérieur">Extérieur</option></select></div>
         <div class="field"><label class="field-label" for="volley-schedule-team">Mon équipe / tournoi</label><input id="volley-schedule-team" type="text" maxlength="120" placeholder="Nom de mon équipe ou du tournoi" required></div>
@@ -445,7 +445,7 @@
             <option value="Cadet">Cadet</option><option value="Adulte M">Adulte M</option><option value="Adulte F">Adulte F</option>
           </select>
         </div>
-        <div class="field"><label class="field-label" for="volley-date">Date</label><input id="volley-date" type="date" required></div>
+        <div class="field-row"><div class="field"><label class="field-label" for="volley-date">Date</label><input id="volley-date" type="date" required></div><div class="field"><label class="field-label" for="volley-competition">Compétition</label><select id="volley-competition" required><option value="Championnat">Championnat</option><option value="Coupe de France">Coupe de France</option><option value="Coupe du Nord">Coupe du Nord</option></select></div></div>
         <div id="volley-adult-fields">
           <div class="field"><label class="field-label" for="volley-team">Nom de mon équipe</label><input id="volley-team" type="text" maxlength="100" placeholder="Ex. Mon club" required></div>
           <div class="field"><label class="field-label" for="volley-opponent">Adversaire</label><input id="volley-opponent" type="text" maxlength="100" placeholder="Nom de l'équipe adverse" required></div>
