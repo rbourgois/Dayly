@@ -2180,7 +2180,7 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
 /* Agenda — contenu des événements toujours visible dans leur carte */
 .agenda-positioned-event {
   min-height: 94px;
-  height: auto;
+  height: auto !important;
   overflow: visible;
   padding: 6px 6px 7px;
   gap: 3px;
