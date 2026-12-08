@@ -195,7 +195,7 @@ const elements = {
 let assignments = [];
 let grades = [];
 let agendaEvents = [];
-let agendaWeekOffset = 0;
+let agendaDayOffset = 0;
 let volleyMatches = [];
 let activeVolleyView = "matches";
 let activeVolleyCategory = "all";
@@ -222,9 +222,9 @@ elements.emptyEventAdd.addEventListener("click", () => openEventForm());
 elements.closeEventForm.addEventListener("click", closeEventForm);
 elements.cancelEventForm.addEventListener("click", closeEventForm);
 elements.eventForm.addEventListener("submit", saveAgendaEvent);
-elements.agendaPreviousWeek.addEventListener("click", () => { agendaWeekOffset--; renderAgenda(); });
-elements.agendaNextWeek.addEventListener("click", () => { agendaWeekOffset++; renderAgenda(); });
-elements.agendaToday.addEventListener("click", () => { agendaWeekOffset = 0; renderAgenda(); });
+elements.agendaPreviousWeek.addEventListener("click", () => { agendaDayOffset--; renderAgenda(); });
+elements.agendaNextWeek.addEventListener("click", () => { agendaDayOffset++; renderAgenda(); });
+elements.agendaToday.addEventListener("click", () => { agendaDayOffset = 0; renderAgenda(); });
 elements.openVolleyForm.addEventListener("click", openVolleyScheduleForm);
 elements.openVolleyResult.addEventListener("click", () => openVolleyForm());
 elements.closeVolleySchedule.addEventListener("click", closeVolleyScheduleForm);
@@ -507,7 +507,6 @@ function renderAgenda() {
       title: match.category === "Cadet"
         ? (match.tournament_name || "Tournoi cadet")
         : (match.team_name || "Mon équipe") + " vs " + (match.opponent || "Adversaire à définir"),
-      description: match.category + " · " + (match.competition || "Championnat"),
       category: match.category,
       competition: match.competition || "Championnat",
       location: match.venue || "",
@@ -517,189 +516,136 @@ function renderAgenda() {
     }));
   const allEvents = [...agendaEvents, ...scheduledVolleyEvents];
   elements.eventCount.textContent = allEvents.length + (allEvents.length === 1 ? " événement" : " événements");
-  elements.eventsEmpty.hidden = allEvents.length > 0;
-  elements.eventList.hidden = allEvents.length === 0;
 
-  const weekDates = getAgendaWeekDates(agendaWeekOffset);
-  const firstDate = weekDates[0];
-  const lastDate = weekDates[6];
-  const monthFormatter = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
-  const firstMonth = monthFormatter.format(firstDate);
-  const lastMonth = monthFormatter.format(lastDate);
-  elements.agendaWeekLabel.textContent = firstMonth === lastMonth
-    ? firstMonth.charAt(0).toLocaleUpperCase("fr") + firstMonth.slice(1)
-    : formatShortDate(firstDate) + " – " + formatShortDate(lastDate);
+  const selectedDate = new Date();
+  selectedDate.setHours(0, 0, 0, 0);
+  selectedDate.setDate(selectedDate.getDate() + agendaDayOffset);
+  const dateString = toIsoDate(selectedDate);
+  const dateLabel = new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric"
+  }).format(selectedDate);
+  elements.agendaWeekLabel.textContent = dateLabel.charAt(0).toLocaleUpperCase("fr") + dateLabel.slice(1);
 
-  const today = toIsoDate(new Date());
-  const weekStrings = weekDates.map(toIsoDate);
-  const weekEvents = allEvents.filter(item => weekStrings.includes(item.event_date));
-  const timedEvents = weekEvents.filter(item => item.start_time);
-  const startHour = Math.min(7, ...timedEvents.map(item => Number(item.start_time.slice(0, 2))));
-  const pxPerHour = 96;
-  const eventLayoutsByDate = new Map();
-  let endHour = Math.max(22, ...timedEvents.map(item => {
-    const end = item.end_time || addMinutesToTime(item.start_time, 60);
-    return Math.min(24, Math.ceil(Number(end.slice(0, 2)) + Number(end.slice(3, 5)) / 60));
-  }));
-  for (const dateString of weekStrings) {
-    const dayItems = timedEvents
-      .filter(item => item.event_date === dateString)
-      .sort((a, b) => a.start_time.localeCompare(b.start_time));
-    let previousBottom = 0;
-    const layouts = dayItems.map(item => {
-      const [sh, sm] = item.start_time.slice(0, 5).split(":").map(Number);
-      const startMinutes = sh * 60 + sm;
-      let endMinutes = startMinutes + 60;
-      if (item.end_time) {
-        const [eh, em] = item.end_time.slice(0, 5).split(":").map(Number);
-        endMinutes = eh * 60 + em;
-        if (endMinutes <= startMinutes) endMinutes = startMinutes + 30;
-      }
-      endMinutes = Math.min(24 * 60, endMinutes);
-      const duration = Math.max(15, endMinutes - startMinutes);
-      const desiredTop = Math.max(0, ((startMinutes - startHour * 60) / 60) * pxPerHour);
-      const top = Math.max(desiredTop, previousBottom + (previousBottom ? 4 : 0));
-      const height = (duration / 60) * pxPerHour;
-      previousBottom = top + height;
-      endHour = Math.max(endHour, Math.ceil(startHour + previousBottom / pxPerHour));
-      return { item, top, height };
+  const dayEvents = allEvents
+    .filter(item => item.event_date === dateString)
+    .sort((a, b) => {
+      if (!a.start_time && b.start_time) return -1;
+      if (a.start_time && !b.start_time) return 1;
+      return (a.start_time || "").localeCompare(b.start_time || "");
     });
-    eventLayoutsByDate.set(dateString, layouts);
-  }
-  const timelineHeight = Math.max((endHour - startHour) * pxPerHour, ...[...eventLayoutsByDate.values()].flat().map(layout => layout.top + layout.height + 8), 0);
+  elements.eventsEmpty.hidden = dayEvents.length > 0;
+  elements.eventList.hidden = dayEvents.length === 0;
 
-  const corner = document.createElement("div");
-  corner.className = "agenda-grid-corner";
-  elements.eventList.append(corner);
-  for (const date of weekDates) {
-    const dateString = toIsoDate(date);
-    const heading = document.createElement("div");
-    heading.className = "agenda-day-heading";
-    if (dateString === today) heading.classList.add("is-today");
-    const weekday = document.createElement("span");
-    weekday.className = "agenda-weekday-name";
-    weekday.textContent = new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(date).replace(".", "");
-    const dayNumber = document.createElement("strong");
-    dayNumber.className = "agenda-day-number";
-    dayNumber.textContent = String(date.getDate());
-    heading.append(weekday, dayNumber);
-    elements.eventList.append(heading);
-  }
+  const dayView = document.createElement("div");
+  dayView.className = "agenda-day-view";
 
-  const allDayLabel = document.createElement("div");
-  allDayLabel.className = "agenda-time-gutter agenda-all-day-label";
-  allDayLabel.textContent = "Journée";
-  elements.eventList.append(allDayLabel);
-  for (const date of weekDates) {
-    const dateString = toIsoDate(date);
-    const allDayCell = document.createElement("div");
-    allDayCell.className = "agenda-all-day-cell";
-    for (const item of allEvents.filter(event => event.event_date === dateString && !event.start_time)) {
-      const chip = document.createElement(item.source === "volley" ? "div" : "button");
-      chip.className = "agenda-all-day-chip" + (item.source === "volley"
-        ? " is-volley " + getCompetitionClass(item.competition)
-        : " edit-item");
-      chip.textContent = item.source === "volley"
-        ? item.category + " · " + (item.competition || "Championnat") + " · " + item.title
-        : item.title;
-      if (item.source !== "volley") {
-        chip.type = "button"; chip.title = "Modifier cet événement";
-        chip.addEventListener("click", () => openEventForm(item));
-      }
-      allDayCell.append(chip);
+  const allDayEvents = dayEvents.filter(item => !item.start_time);
+  if (allDayEvents.length) {
+    const allDaySection = document.createElement("section");
+    allDaySection.className = "agenda-day-all-day";
+    const label = document.createElement("h3");
+    label.textContent = "Toute la journée";
+    allDaySection.append(label);
+    for (const item of allDayEvents) {
+      const card = createAgendaEventCard(item);
+      allDaySection.append(card);
     }
-    elements.eventList.append(allDayCell);
+    dayView.append(allDaySection);
   }
 
-  const timeGutter = document.createElement("div");
-  timeGutter.className = "agenda-time-gutter agenda-hours";
-  timeGutter.style.height = timelineHeight + "px";
-  for (let hour = startHour; hour < endHour; hour++) {
-    const label = document.createElement("span");
-    label.className = "agenda-hour-label";
-    label.style.top = ((hour - startHour) * pxPerHour - 7) + "px";
-    label.textContent = String(hour).padStart(2, "0") + ":00";
-    timeGutter.append(label);
-  }
-  elements.eventList.append(timeGutter);
-
-  for (const date of weekDates) {
-    const dateString = toIsoDate(date);
-    const column = document.createElement("div");
-    column.className = "agenda-day-column";
-    if (dateString === today) column.classList.add("is-today");
+  const timedEvents = dayEvents.filter(item => item.start_time);
+  if (timedEvents.length) {
     const timeline = document.createElement("div");
-    timeline.className = "agenda-day-timeline";
-    timeline.style.height = timelineHeight + "px";
-
-    for (const layout of eventLayoutsByDate.get(dateString) || []) {
-      const { item, top, height: cardHeight } = layout;
-      const card = document.createElement("article");
-      card.className = "agenda-event-card agenda-positioned-event";
-      if (item.source === "volley") {
-        card.classList.add("is-volley", getCompetitionClass(item.competition));
-      }
-      card.style.top = top + "px";
-      card.style.setProperty("--agenda-card-height", Math.max(18, cardHeight - 2) + "px");
-
-      const time = document.createElement("span");
-      time.className = "agenda-event-time";
-      time.textContent = item.start_time.slice(0, 5) + (item.end_time ? " – " + item.end_time.slice(0, 5) : "");
-      const title = document.createElement("strong");
-      title.className = "agenda-event-title";
-      title.textContent = item.title;
-      card.append(time, title);
-
-      if (item.source === "volley") {
-        const category = document.createElement("span");
-        category.className = "agenda-event-category";
-        category.textContent = item.category + " · " + (item.competition || "Championnat");
-        card.append(category);
-      }
-
-      if (item.location) {
-        const location = document.createElement("span");
-        location.className = "agenda-event-location";
-        location.textContent = "⌖ " + item.location;
-        card.append(location);
-      }
-      if (item.description && item.source !== "volley") {
-        const description = document.createElement("span");
-        description.className = "agenda-event-description";
-        description.textContent = item.description;
-        card.append(description);
-      }
-      const actions = document.createElement("div");
-      actions.className = "event-actions agenda-event-actions";
-      if (item.source !== "volley") {
-        const edit = document.createElement("button");
-        edit.className = "agenda-event-action edit-item";
-        edit.type = "button"; edit.textContent = "✎"; edit.title = "Modifier cet événement";
-        edit.setAttribute("aria-label", "Modifier l'événement " + item.title);
-        edit.addEventListener("click", () => openEventForm(item));
-        actions.append(edit);
-      }
-      const google = document.createElement("a");
-      google.className = "agenda-event-action";
-      google.href = buildGoogleCalendarUrl(item);
-      google.target = "_blank";
-      google.rel = "noopener noreferrer";
-      google.textContent = "Google Agenda";
-      actions.append(google);
-      if (item.source !== "volley") {
-        const remove = document.createElement("button");
-        remove.className = "agenda-event-action";
-        remove.type = "button";
-        remove.textContent = "Supprimer";
-        remove.addEventListener("click", () => deleteAgendaEvent(item.id));
-        actions.append(remove);
-      }
-      card.append(actions);
-      timeline.append(card);
+    timeline.className = "agenda-day-event-list";
+    for (const item of timedEvents) {
+      const row = document.createElement("div");
+      row.className = "agenda-day-event-row";
+      const time = document.createElement("div");
+      time.className = "agenda-day-event-time";
+      const startTime = item.start_time.slice(0, 5);
+      const endTime = item.end_time ? item.end_time.slice(0, 5) : "";
+      time.textContent = endTime ? startTime + " – " + endTime : startTime;
+      const card = createAgendaEventCard(item);
+      row.append(time, card);
+      timeline.append(row);
     }
-    column.append(timeline);
-    elements.eventList.append(column);
+    dayView.append(timeline);
+  } else if (!allDayEvents.length) {
+    const hint = document.createElement("p");
+    hint.className = "agenda-day-empty-hint";
+    hint.textContent = "Aucun événement prévu ce jour.";
+    dayView.append(hint);
   }
+
+  elements.eventList.append(dayView);
+}
+
+function createAgendaEventCard(item) {
+  const card = document.createElement("article");
+  card.className = "agenda-event-card agenda-day-event-card";
+  if (item.source === "volley") {
+    card.classList.add("is-volley", getCompetitionClass(item.competition));
+  }
+
+  const content = document.createElement("div");
+  content.className = "agenda-day-event-content";
+  const title = document.createElement("strong");
+  title.className = "agenda-event-title";
+  title.textContent = item.title;
+  content.append(title);
+
+  if (item.source === "volley") {
+    const category = document.createElement("span");
+    category.className = "agenda-event-category";
+    category.textContent = item.category + " · " + (item.competition || "Championnat");
+    content.append(category);
+  }
+
+  if (item.location) {
+    const location = document.createElement("span");
+    location.className = "agenda-event-location";
+    location.textContent = "⌖ " + item.location;
+    content.append(location);
+  }
+  if (item.description && item.source !== "volley") {
+    const description = document.createElement("span");
+    description.className = "agenda-event-description";
+    description.textContent = item.description;
+    content.append(description);
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "event-actions agenda-event-actions";
+  if (item.source !== "volley") {
+    const edit = document.createElement("button");
+    edit.className = "agenda-event-action edit-item";
+    edit.type = "button";
+    edit.textContent = "✎";
+    edit.title = "Modifier cet événement";
+    edit.setAttribute("aria-label", "Modifier l'événement " + item.title);
+    edit.addEventListener("click", () => openEventForm(item));
+    actions.append(edit);
+  }
+
+  const google = document.createElement("a");
+  google.className = "agenda-event-action";
+  google.href = buildGoogleCalendarUrl(item);
+  google.target = "_blank";
+  google.rel = "noopener noreferrer";
+  google.textContent = "Google Agenda";
+  actions.append(google);
+
+  if (item.source !== "volley") {
+    const remove = document.createElement("button");
+    remove.className = "agenda-event-action";
+    remove.type = "button";
+    remove.textContent = "Supprimer";
+    remove.addEventListener("click", () => deleteAgendaEvent(item.id));
+    actions.append(remove);
+  }
+
+  card.append(content, actions);
+  return card;
 }
 
 function getCompetitionClass(competition) {
