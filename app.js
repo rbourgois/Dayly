@@ -1080,6 +1080,95 @@ function renderVolleyStatistics() {
 
     container.append(group);
   }
+
+  // Vue cumulée : additionne uniquement les trois compétitions suivies.
+  const allCompetitionMatches = volleyMatches.filter(item =>
+    ["Championnat", "Coupe de France", "Coupe du Nord"].includes(item.competition || "Championnat") &&
+    item.status !== "scheduled"
+  );
+  const totalGroup = document.createElement("section");
+  totalGroup.className = "volley-stat-group volley-competition-stat-group volley-total-stat-group";
+
+  const totalHeading = document.createElement("div");
+  totalHeading.className = "volley-stat-competition-heading";
+  const totalTitle = document.createElement("h2");
+  totalTitle.textContent = "Total des compétitions";
+  const totalCaption = document.createElement("span");
+  totalCaption.className = "volley-stat-total";
+  totalCaption.textContent = "Championnat + Coupe de France + Coupe du Nord";
+  totalHeading.append(totalTitle, totalCaption);
+  totalGroup.append(totalHeading);
+
+  const totalCadet = allCompetitionMatches.filter(item =>
+    item.category === "Cadet" && Number.isInteger(Number(item.placement))
+  );
+  const totalFirst = totalCadet.filter(item => Number(item.placement) === 1).length;
+  const totalPodiums = totalCadet.filter(item => Number(item.placement) <= 3).length;
+  const totalAverage = totalCadet.length
+    ? totalCadet.reduce((sum, item) => sum + Number(item.placement), 0) / totalCadet.length
+    : null;
+
+  const totalCadetSection = document.createElement("div");
+  totalCadetSection.className = "volley-stat-category";
+  const totalCadetTitle = document.createElement("h3");
+  totalCadetTitle.textContent = "Cadet · Tous les tournois";
+  totalCadetSection.append(totalCadetTitle);
+  const totalCadetCards = document.createElement("div");
+  totalCadetCards.className = "statistics-cards";
+  const totalCadetStats = [
+    ["Tournois joués", String(totalCadet.length)],
+    ["Premières places", String(totalFirst)],
+    ["Podiums", String(totalPodiums)],
+    ["Classement moyen", totalAverage === null ? "—" : totalAverage.toFixed(1).replace(".", ",") + "e"],
+  ];
+  for (const [label, value] of totalCadetStats) {
+    const card = document.createElement("article");
+    card.className = "stat-card";
+    const caption = document.createElement("span");
+    caption.className = "stat-label";
+    caption.textContent = label;
+    const number = document.createElement("strong");
+    number.className = "stat-value";
+    number.textContent = value;
+    card.append(caption, number);
+    totalCadetCards.append(card);
+  }
+  totalCadetSection.append(totalCadetCards);
+  totalGroup.append(totalCadetSection);
+
+  for (const category of ["Adulte M", "Adulte F"]) {
+    const matches = allCompetitionMatches.filter(item => item.category === category);
+    const wins = matches.filter(item => item.my_result === "win").length;
+    const losses = matches.filter(item => item.my_result === "loss").length;
+    const section = document.createElement("div");
+    section.className = "volley-stat-category";
+    const title = document.createElement("h3");
+    title.textContent = category + " · Toutes les compétitions";
+    section.append(title);
+    const cards = document.createElement("div");
+    cards.className = "statistics-cards";
+    const stats = [
+      ["Matchs joués", String(matches.length)],
+      ["Victoires", String(wins)],
+      ["Défaites", String(losses)],
+      ["Taux de victoire", matches.length ? Math.round(wins / matches.length * 100) + " %" : "—"],
+    ];
+    for (const [label, value] of stats) {
+      const card = document.createElement("article");
+      card.className = "stat-card";
+      const caption = document.createElement("span");
+      caption.className = "stat-label";
+      caption.textContent = label;
+      const number = document.createElement("strong");
+      number.className = "stat-value";
+      number.textContent = value;
+      card.append(caption, number);
+      cards.append(card);
+    }
+    section.append(cards);
+    totalGroup.append(section);
+  }
+  container.append(totalGroup);
 }
 async function saveVolleyMatch(event) {
   event.preventDefault();
