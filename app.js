@@ -1657,17 +1657,6 @@ function renderPlanning() {
       subject.textContent = assignment.subject;
       session.append(title, subject);
 
-      const editButton = document.createElement("button");
-      editButton.className = "edit-item planned-session-edit";
-      editButton.type = "button";
-      editButton.textContent = "✎";
-      editButton.title = "Modifier ce devoir";
-      editButton.setAttribute("aria-label", "Modifier le devoir « " + assignment.title + " »");
-      editButton.addEventListener("click", (event) => {
-        event.stopPropagation();
-        openForm(assignment);
-      });
-
       const removeButton = document.createElement("button");
       removeButton.className = "remove-session";
       removeButton.type = "button";
@@ -1677,7 +1666,7 @@ function renderPlanning() {
         `Retirer « ${assignment.title} » du ${formatLongDate(dateString)}`,
       );
       removeButton.addEventListener("click", () => removeFromPlanning(assignment.id, dateString));
-      session.append(editButton, removeButton);
+      session.append(removeButton);
       sessions.append(session);
     }
 
