@@ -50,7 +50,6 @@ const elements = {
   dashboardDate: document.querySelector("#dashboard-date"),
   dashboardTaskTotal: document.querySelector("#dashboard-task-total"),
   dashboardTaskNote: document.querySelector("#dashboard-task-note"),
-  dashboardOverdueTotal: document.querySelector("#dashboard-overdue-total"),
   dashboardAverage: document.querySelector("#dashboard-average"),
   dashboardMatchTotal: document.querySelector("#dashboard-match-total"),
   dashboardTasks: document.querySelector("#dashboard-tasks"),
@@ -502,31 +501,29 @@ function renderDashboard() {
   }).format(todayDate).replace(/^./, letter => letter.toLocaleUpperCase("fr")) + " · Voici ce qui t’attend.";
 
   const pending = assignments.filter(item => !item.completed);
-  const overdue = pending.filter(item => item.dueDate < today);
   const dueToday = pending.filter(item => item.dueDate === today);
   elements.dashboardTaskTotal.textContent = String(pending.length);
-  elements.dashboardTaskNote.textContent = pending.length
-    ? dueToday.length + " à rendre aujourd’hui · " + overdue.length + " en retard"
-    : "Tous tes devoirs sont terminés";
-  elements.dashboardOverdueTotal.textContent = String(overdue.length);
+  elements.dashboardTaskNote.textContent = dueToday.length
+    ? dueToday.length + " à rendre aujourd’hui"
+    : pending.length ? "Aucun devoir à rendre aujourd’hui" : "Tous tes devoirs sont terminés";
   elements.dashboardAverage.textContent = formatAverage(weightedAverage(grades));
 
   const scheduledMatches = volleyMatches.filter(item => item.status === "scheduled" && item.match_date >= today);
   elements.dashboardMatchTotal.textContent = String(scheduledMatches.length);
 
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowString = toIsoDate(tomorrow);
   const taskItems = [...pending]
-    .filter(item => item.dueDate <= toIsoDate(new Date(Date.now() + 7 * 86400000)))
-    .sort((a,b) => a.dueDate.localeCompare(b.dueDate))
-    .slice(0,5);
+    .filter(item => item.dueDate === tomorrowString)
+    .sort((a,b) => a.title.localeCompare(b.title, "fr"));
   elements.dashboardTasks.replaceChildren();
   if (!taskItems.length) {
-    appendDashboardEmpty(elements.dashboardTasks, "Aucun devoir urgent cette semaine.");
+    appendDashboardEmpty(elements.dashboardTasks, "Aucun devoir prévu pour demain.");
   } else {
     for (const item of taskItems) {
       const row = createDashboardRow(item.isEvaluation ? "Évaluation · " + item.subject : item.subject,
-        item.title, item.dueDate < today ? "En retard · " + formatDate(item.dueDate) :
-          item.dueDate === today ? "À rendre aujourd’hui" : "Pour le " + formatDate(item.dueDate),
-        item.dueDate < today ? "is-overdue" : item.dueDate === today ? "is-today" : "");
+        item.title, "À rendre demain · " + formatDate(item.dueDate), "");
       elements.dashboardTasks.append(row);
     }
   }
@@ -543,8 +540,9 @@ function renderDashboard() {
     subtitle: item.location || item.description || "Événement personnel",
     date: item.event_date, time: item.start_time
   }));
+  const nextSevenDays = toIsoDate(new Date(Date.now() + 7 * 86400000));
   const upcomingEvents = [...scheduledVolley, ...personalEvents]
-    .filter(item => item.date >= today)
+    .filter(item => item.date >= today && item.date <= nextSevenDays)
     .sort((a,b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || ""))
     .slice(0,5);
   elements.dashboardEvents.replaceChildren();
