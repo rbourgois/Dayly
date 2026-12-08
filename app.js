@@ -507,7 +507,8 @@ function renderAgenda() {
       title: match.category === "Cadet"
         ? (match.tournament_name || "Tournoi cadet")
         : (match.team_name || "Mon équipe") + " vs " + (match.opponent || "Adversaire à définir"),
-      description: "Volley · " + match.category + " · " + (match.competition || "Championnat"),
+      description: match.category + " · " + (match.competition || "Championnat"),
+      category: match.category,
       competition: match.competition || "Championnat",
       location: match.venue || "",
       event_date: match.match_date,
@@ -570,7 +571,9 @@ function renderAgenda() {
     for (const item of allEvents.filter(event => event.event_date === dateString && !event.start_time)) {
       const chip = document.createElement(item.source === "volley" ? "div" : "button");
       chip.className = "agenda-all-day-chip" + (item.source === "volley" ? " is-volley" : " edit-item");
-      chip.textContent = item.title;
+      chip.textContent = item.source === "volley"
+        ? item.category + " · " + (item.competition || "Championnat") + " · " + item.title
+        : item.title;
       if (item.source !== "volley") {
         chip.type = "button"; chip.title = "Modifier cet événement";
         chip.addEventListener("click", () => openEventForm(item));
@@ -615,7 +618,7 @@ function renderAgenda() {
         card.classList.add("is-volley", getCompetitionClass(item.competition));
       }
       card.style.top = top + "px";
-      card.style.height = Math.max(48, (visibleDuration / 60) * pxPerHour - 3) + "px";
+      card.style.height = Math.max(86, (visibleDuration / 60) * pxPerHour - 3) + "px";
 
       const time = document.createElement("span");
       time.className = "agenda-event-time";
@@ -624,6 +627,13 @@ function renderAgenda() {
       title.className = "agenda-event-title";
       title.textContent = item.title;
       card.append(time, title);
+
+      if (item.source === "volley") {
+        const category = document.createElement("span");
+        category.className = "agenda-event-category";
+        category.textContent = item.category + " · " + (item.competition || "Championnat");
+        card.append(category);
+      }
 
       if (item.location) {
         const location = document.createElement("span");
