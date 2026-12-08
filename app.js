@@ -89,10 +89,7 @@ const elements = {
   volleyEmpty: document.querySelector("#volley-empty"),
   volleyViewTabs: [...document.querySelectorAll("[data-volley-view]")],
   volleyCategoryTabs: [...document.querySelectorAll("[data-volley-category]")],
-  volleyStats: {
-    men: { played: document.querySelector("#volley-men-played"), wins: document.querySelector("#volley-men-wins"), losses: document.querySelector("#volley-men-losses"), rate: document.querySelector("#volley-men-rate") },
-    women: { played: document.querySelector("#volley-women-played"), wins: document.querySelector("#volley-women-wins"), losses: document.querySelector("#volley-women-losses"), rate: document.querySelector("#volley-women-rate") },
-  },
+  volleyCompetitionStatistics: document.querySelector("#volley-competition-statistics"),
   openEventForm: document.querySelector("#open-event-form"),
   emptyEventAdd: document.querySelector("#empty-event-add"),
   eventDialog: document.querySelector("#event-dialog"),
@@ -991,23 +988,98 @@ function renderVolleyMatches() {
   }
 }
 function renderVolleyStatistics() {
-  const cadet = volleyMatches.filter(item => item.category === "Cadet" && item.status !== "scheduled" && Number.isInteger(Number(item.placement)));
-  const first = cadet.filter(item => Number(item.placement) === 1).length;
-  const podiums = cadet.filter(item => Number(item.placement) <= 3).length;
-  const average = cadet.length ? cadet.reduce((sum, item) => sum + Number(item.placement), 0) / cadet.length : null;
-  elements.volleyCadetStats.tournaments.textContent = String(cadet.length);
-  elements.volleyCadetStats.first.textContent = String(first);
-  elements.volleyCadetStats.podiums.textContent = String(podiums);
-  elements.volleyCadetStats.average.textContent = average === null ? "—" : average.toFixed(1).replace(".", ",") + "e";
-  for (const [category, key] of [["Adulte M", "men"], ["Adulte F", "women"]]) {
-    const matches = volleyMatches.filter(item => item.category === category && item.status !== "scheduled");
-    const wins = matches.filter(item => item.my_result === "win").length;
-    const losses = matches.filter(item => item.my_result === "loss").length;
-    const stats = elements.volleyStats[key];
-    stats.played.textContent = String(matches.length);
-    stats.wins.textContent = String(wins);
-    stats.losses.textContent = String(losses);
-    stats.rate.textContent = matches.length ? Math.round(wins / matches.length * 100) + " %" : "—";
+  const container = elements.volleyCompetitionStatistics;
+  container.replaceChildren();
+
+  const competitions = ["Championnat", "Coupe de France", "Coupe du Nord"];
+  for (const competition of competitions) {
+    const competitionMatches = volleyMatches.filter(item =>
+      (item.competition || "Championnat") === competition && item.status !== "scheduled"
+    );
+
+    const group = document.createElement("section");
+    group.className = "volley-stat-group volley-competition-stat-group";
+    group.classList.add(getCompetitionClass(competition));
+
+    const heading = document.createElement("div");
+    heading.className = "volley-stat-competition-heading";
+    const title = document.createElement("h2");
+    title.textContent = competition;
+    const total = document.createElement("span");
+    total.className = "volley-stat-total";
+    const adultTotal = competitionMatches.filter(item => item.category === "Adulte M" || item.category === "Adulte F").length;
+    const cadetTotal = competitionMatches.filter(item => item.category === "Cadet").length;
+    total.textContent = adultTotal + " match" + (adultTotal === 1 ? "" : "s") + " adulte · " + cadetTotal + " tournoi" + (cadetTotal === 1 ? "" : "s") + " cadet";
+    heading.append(title, total);
+    group.append(heading);
+
+    const cadet = competitionMatches.filter(item => item.category === "Cadet" && Number.isInteger(Number(item.placement)));
+    const first = cadet.filter(item => Number(item.placement) === 1).length;
+    const podiums = cadet.filter(item => Number(item.placement) <= 3).length;
+    const average = cadet.length ? cadet.reduce((sum, item) => sum + Number(item.placement), 0) / cadet.length : null;
+
+    const cadetSection = document.createElement("div");
+    cadetSection.className = "volley-stat-category";
+    const cadetTitle = document.createElement("h3");
+    cadetTitle.textContent = "Cadet · Tournois";
+    cadetSection.append(cadetTitle);
+    const cadetCards = document.createElement("div");
+    cadetCards.className = "statistics-cards";
+    const cadetStats = [
+      ["Tournois joués", String(cadet.length)],
+      ["Premières places", String(first)],
+      ["Podiums", String(podiums)],
+      ["Classement moyen", average === null ? "—" : average.toFixed(1).replace(".", ",") + "e"],
+    ];
+    for (const [label, value] of cadetStats) {
+      const card = document.createElement("article");
+      card.className = "stat-card";
+      const caption = document.createElement("span");
+      caption.className = "stat-label";
+      caption.textContent = label;
+      const number = document.createElement("strong");
+      number.className = "stat-value";
+      number.textContent = value;
+      card.append(caption, number);
+      cadetCards.append(card);
+    }
+    cadetSection.append(cadetCards);
+    group.append(cadetSection);
+
+    for (const category of ["Adulte M", "Adulte F"]) {
+      const matches = competitionMatches.filter(item => item.category === category);
+      const wins = matches.filter(item => item.my_result === "win").length;
+      const losses = matches.filter(item => item.my_result === "loss").length;
+      const categorySection = document.createElement("div");
+      categorySection.className = "volley-stat-category";
+      const categoryTitle = document.createElement("h3");
+      categoryTitle.textContent = category;
+      categorySection.append(categoryTitle);
+      const cards = document.createElement("div");
+      cards.className = "statistics-cards";
+      const stats = [
+        ["Matchs joués", String(matches.length)],
+        ["Victoires", String(wins)],
+        ["Défaites", String(losses)],
+        ["Taux de victoire", matches.length ? Math.round(wins / matches.length * 100) + " %" : "—"],
+      ];
+      for (const [label, value] of stats) {
+        const card = document.createElement("article");
+        card.className = "stat-card";
+        const caption = document.createElement("span");
+        caption.className = "stat-label";
+        caption.textContent = label;
+        const number = document.createElement("strong");
+        number.className = "stat-value";
+        number.textContent = value;
+        card.append(caption, number);
+        cards.append(card);
+      }
+      categorySection.append(cards);
+      group.append(categorySection);
+    }
+
+    container.append(group);
   }
 }
 async function saveVolleyMatch(event) {
