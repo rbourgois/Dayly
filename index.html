@@ -58,6 +58,7 @@
           <button class="tab is-active" type="button" data-main-tab="accueil" aria-current="page">Accueil</button>
           <button class="tab" type="button" data-main-tab="devoirs" aria-current="false">Devoirs</button>
           <button class="tab" type="button" data-main-tab="notes" aria-current="false">Notes</button>
+          <button class="tab" type="button" data-main-tab="bloc-notes" aria-current="false">Bloc-notes</button>
           <button class="tab" type="button" data-main-tab="agenda" aria-current="false">Agenda</button>
           <button class="tab" type="button" data-main-tab="volley" aria-current="false">Volley</button>
         </nav>
@@ -240,6 +241,11 @@
               </article>
             </div>
 
+            <section class="stats-section homework-heatmap-section" aria-labelledby="homework-heatmap-title">
+              <div class="stats-section-heading"><div><h3 id="homework-heatmap-title">Activité des devoirs</h3><p class="stats-caption">Chaque carré représente un jour où tu as terminé des devoirs, comme sur GitHub.</p></div><strong id="homework-heatmap-total">0 terminé</strong></div>
+              <div class="homework-heatmap-scroll"><div class="homework-heatmap" id="homework-heatmap" role="img" aria-label="Grille des devoirs terminés sur les douze derniers mois"></div></div>
+              <div class="homework-heatmap-legend"><span>Moins</span><i class="heat-level-0"></i><i class="heat-level-1"></i><i class="heat-level-2"></i><i class="heat-level-3"></i><i class="heat-level-4"></i><span>Plus</span></div>
+            </section>
             <section class="stats-section" aria-labelledby="progress-title">
               <div class="stats-section-heading">
                 <h3 id="progress-title">Progression générale</h3>
@@ -272,6 +278,16 @@
               <p class="stats-caption">Nombre de devoirs ajoutés au moins une fois dans ton planning.</p>
             </section>
           </section>
+        </section>
+
+        <section class="content personal-notes-content" id="bloc-notes-section" aria-labelledby="personal-notes-title" hidden>
+          <div class="page-heading">
+            <div><p class="eyebrow">Espace personnel</p><h1 id="personal-notes-title">Mon bloc-notes<span class="heading-dot">.</span></h1><p class="intro">Garde tes idées, mémos et informations importantes au même endroit.</p></div>
+            <button class="primary-button" id="open-personal-note" type="button">＋ Nouvelle note</button>
+          </div>
+          <div class="personal-notes-toolbar"><span class="task-count" id="personal-note-count">0 note</span><p>Privé · Synchronisé avec ton compte Dayly</p></div>
+          <div class="personal-notes-grid" id="personal-notes-list" aria-live="polite"></div>
+          <div class="empty-state" id="personal-notes-empty"><span class="empty-icon" aria-hidden="true">▤</span><h3>Ton bloc-notes est vide</h3><p>Ajoute une première note pour conserver tes idées.</p><button class="text-button" id="empty-personal-note" type="button">＋ Écrire une note</button></div>
         </section>
 
         <section class="content agenda-content" id="agenda-section" aria-labelledby="agenda-title" hidden>
@@ -448,6 +464,20 @@
         <div class="field"><label class="field-label" for="grade-coefficient">Coefficient</label><input id="grade-coefficient" type="number" min="0.01" max="20" step="0.01" value="1" required></div>
         <p class="form-error" id="grade-error" role="alert" hidden></p>
         <div class="dialog-actions"><button class="secondary-button" id="cancel-grade-form" type="button">Annuler</button><button class="primary-button" id="save-grade" type="submit">Enregistrer</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="form-dialog personal-note-dialog" id="personal-note-dialog" aria-labelledby="personal-note-form-title">
+      <form id="personal-note-form">
+        <div class="dialog-heading"><div><p class="eyebrow">Bloc-notes</p><h2 id="personal-note-form-title">Nouvelle note</h2></div><button class="icon-button" id="close-personal-note" type="button" aria-label="Fermer">×</button></div>
+        <label class="field-label" for="personal-note-title">Titre</label>
+        <input id="personal-note-title" type="text" maxlength="100" placeholder="Ex. Idées pour la semaine" required>
+        <label class="field-label" for="personal-note-body">Contenu</label>
+        <textarea id="personal-note-body" rows="7" maxlength="10000" placeholder="Écris ce que tu souhaites garder en mémoire..." required></textarea>
+        <label class="field-label" for="personal-note-color">Couleur</label>
+        <select id="personal-note-color"><option value="blue">Bleu</option><option value="yellow">Jaune</option><option value="green">Vert</option><option value="pink">Rose</option><option value="purple">Violet</option></select>
+        <p class="form-error" id="personal-note-error" role="alert" hidden></p>
+        <div class="dialog-actions"><button class="secondary-button" id="cancel-personal-note" type="button">Annuler</button><button class="primary-button" type="submit">Enregistrer</button></div>
       </form>
     </dialog>
 
