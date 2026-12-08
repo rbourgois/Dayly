@@ -1869,3 +1869,118 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
   .agenda-week-grid { min-width: 910px; }
   .agenda-day-column { min-height: 330px; }
 }
+
+
+/* Agenda — placement vertical des événements selon l'heure */
+.agenda-week-grid {
+  display: grid;
+  grid-template-columns: 58px repeat(7, minmax(112px, 1fr));
+  grid-auto-rows: auto;
+  min-width: 930px;
+  align-items: stretch;
+}
+.agenda-grid-corner {
+  min-height: 76px;
+  border-bottom: 1px solid #e9edf2;
+  background: #fff;
+}
+.agenda-week-grid > .agenda-day-heading {
+  min-height: 76px;
+  border-right: 1px solid #edf0f4;
+}
+.agenda-week-grid > .agenda-day-heading.is-today { background: #f5f8ff; }
+.agenda-week-grid > .agenda-day-heading.is-today .agenda-day-number { background: #315fce; color: #fff; }
+.agenda-time-gutter {
+  position: relative;
+  border-right: 1px solid #e9edf2;
+  background: #fff;
+}
+.agenda-all-day-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  color: #8993a3;
+  font-size: 9px;
+  font-weight: 700;
+  border-bottom: 1px solid #e9edf2;
+}
+.agenda-all-day-cell {
+  min-height: 46px;
+  padding: 5px 4px;
+  border-right: 1px solid #edf0f4;
+  border-bottom: 1px solid #e9edf2;
+  background: #fff;
+}
+.agenda-all-day-chip {
+  overflow: hidden;
+  padding: 5px 6px;
+  border-radius: 5px;
+  background: #eef1f5;
+  color: #45536a;
+  font-size: 10px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agenda-all-day-chip.is-volley { background: #f0edff; color: #5c4aa0; }
+.agenda-hours { border-right: 1px solid #e9edf2; }
+.agenda-hour-label {
+  position: absolute;
+  right: 7px;
+  color: #8993a3;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.agenda-day-column {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-right: 1px solid #edf0f4;
+  background: #fff;
+}
+.agenda-day-column.is-today { background: #fbfcff; }
+.agenda-day-timeline {
+  position: relative;
+  min-height: 952px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 55px,
+    #edf0f4 55px,
+    #edf0f4 56px
+  );
+}
+.agenda-day-column.is-today .agenda-day-timeline {
+  background-color: #fbfcff;
+}
+.agenda-positioned-event {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  z-index: 1;
+  min-height: 38px;
+  overflow: hidden;
+  padding: 6px 7px;
+  gap: 3px;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(24, 40, 70, .06);
+}
+.agenda-positioned-event .agenda-event-time { font-size: 9px; }
+.agenda-positioned-event .agenda-event-title { font-size: 10px; }
+.agenda-positioned-event .agenda-event-location,
+.agenda-positioned-event .agenda-event-description { font-size: 9px; }
+.agenda-positioned-event .agenda-event-actions { display: none; }
+.agenda-positioned-event:hover { z-index: 3; overflow: visible; min-height: 54px; }
+.agenda-positioned-event.is-volley {
+  border-color: #ded8fb;
+  border-left-color: #7965c8;
+  background: #f4f1ff;
+}
+.agenda-positioned-event.is-volley .agenda-event-time { color: #6755ad; }
+@media (max-width: 700px) {
+  .agenda-week-grid { min-width: 930px; }
+  .agenda-calendar-toolbar { align-items: flex-start; flex-direction: column; padding: 14px; }
+  .agenda-calendar-navigation { width: 100%; gap: 6px; }
+  .agenda-calendar-navigation h2 { margin-left: auto; font-size: 15px; }
+}
