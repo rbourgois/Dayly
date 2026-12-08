@@ -2337,3 +2337,223 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
     max-height: 70vh;
   }
 }
+
+
+/* Agenda — vue journalière, compacte et adaptée au mobile */
+.agenda-calendar-scroll {
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 0;
+}
+.agenda-week-grid {
+  display: block !important;
+  width: 100%;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+.agenda-day-view {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  padding: 8px 0 4px;
+}
+.agenda-day-all-day {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px;
+  background: #f7f9fc;
+  border: 1px solid #e5eaf1;
+  border-radius: 14px;
+}
+.agenda-day-all-day h3 {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.agenda-day-event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.agenda-day-event-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  min-width: 0;
+}
+.agenda-day-event-time {
+  padding-top: 15px;
+  color: #526174;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.agenda-day-event-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  padding: 14px 16px;
+  border: 1px solid #e1e7ef;
+  border-left: 4px solid #3976c6;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(20, 38, 63, .045);
+  overflow: visible;
+}
+.agenda-day-event-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+.agenda-day-event-card .agenda-event-title {
+  color: #1d2b3d;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.agenda-day-event-card .agenda-event-category {
+  display: inline-flex;
+  color: #526174;
+  font-size: 12px;
+  font-weight: 650;
+}
+.agenda-day-event-card .agenda-event-location,
+.agenda-day-event-card .agenda-event-description {
+  color: #66758a;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.agenda-day-event-card .agenda-event-actions {
+  display: flex !important;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  margin: 0;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.agenda-day-event-card .agenda-event-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 9px;
+  border: 1px solid #dce4ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #40536b;
+  font-size: 11px;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.agenda-day-event-card .agenda-event-action.edit-item {
+  width: 34px;
+  min-width: 34px;
+  height: 32px;
+  font-size: 17px;
+}
+.agenda-day-event-card.competition-championnat {
+  border-color: #d7e4f6;
+  border-left-color: #3976c6;
+  background: #f7faff;
+}
+.agenda-day-event-card.competition-coupe-de-france {
+  border-color: #f4dfcf;
+  border-left-color: #d97732;
+  background: #fffaf6;
+}
+.agenda-day-event-card.competition-coupe-du-nord {
+  border-color: #e2daf5;
+  border-left-color: #7961bd;
+  background: #faf8ff;
+}
+.agenda-day-empty-hint {
+  margin: 0;
+  padding: 38px 18px;
+  border: 1px dashed #d6deea;
+  border-radius: 14px;
+  background: #fafbfd;
+  color: #718096;
+  font-size: 14px;
+  text-align: center;
+}
+.agenda-calendar-navigation h2 {
+  margin-left: 8px;
+}
+@media (max-width: 700px) {
+  .agenda-calendar-panel {
+    padding: 14px;
+  }
+  .agenda-calendar-toolbar {
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .agenda-calendar-navigation {
+    display: grid;
+    grid-template-columns: 38px 38px 38px;
+    grid-template-rows: auto auto;
+    gap: 7px;
+    width: 100%;
+    align-items: center;
+  }
+  .agenda-calendar-navigation h2 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0 0 5px;
+    font-size: 16px;
+    text-align: center;
+  }
+  .agenda-calendar-navigation #agenda-previous-week { grid-column: 1; grid-row: 2; }
+  .agenda-calendar-navigation #agenda-today { grid-column: 2; grid-row: 2; }
+  .agenda-calendar-navigation #agenda-next-week { grid-column: 3; grid-row: 2; }
+  .agenda-day-view { gap: 12px; }
+  .agenda-day-event-row {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .agenda-day-event-time {
+    padding-top: 12px;
+    font-size: 11px;
+    white-space: normal;
+    text-align: right;
+  }
+  .agenda-day-event-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    min-height: 0;
+    padding: 12px;
+  }
+  .agenda-day-event-card .agenda-event-actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .agenda-day-event-card .agenda-event-action {
+    min-height: 34px;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  .agenda-day-all-day { padding: 12px; }
+}
