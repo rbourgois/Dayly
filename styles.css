@@ -2125,30 +2125,7 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
   font-size: 16px;
   line-height: 1;
 }
-.planned-session {
-  min-height: 66px;
-  padding: 11px 62px 11px 10px;
-  gap: 6px;
-}
-.planned-session h4 { font-size: 11px; }
-.planned-session-subject { font-size: 10px; }
-.planned-session-edit {
-  position: absolute;
-  top: 5px;
-  right: 28px;
-  width: 25px;
-  min-width: 25px;
-  height: 25px;
-  background: #fff;
-  color: #284c6c;
-  font-size: 15px;
-}
-.planned-session .remove-session {
-  top: 5px;
-  right: 4px;
-  width: 25px;
-  height: 25px;
-}
+/* Le planning hebdomadaire des devoirs conserve ses dimensions initiales. */
 
 
 /* Corrections ciblées de l'agenda uniquement — le planning des devoirs conserve son style d'origine */
