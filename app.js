@@ -200,7 +200,10 @@ let volleyMatches = [];
 let activeVolleyView = "matches";
 let activeVolleyCategory = "all";
 let editingVolleyMatchId = null;
+let editingVolleyScheduleId = null;
 let editingGradeId = null;
+let editingAssignmentId = null;
+let editingAgendaEventId = null;
 let weekOffset = 0;
 let selectedAssignmentId = null;
 const subjects = DEFAULT_SUBJECTS;
@@ -565,9 +568,13 @@ function renderAgenda() {
     const allDayCell = document.createElement("div");
     allDayCell.className = "agenda-all-day-cell";
     for (const item of allEvents.filter(event => event.event_date === dateString && !event.start_time)) {
-      const chip = document.createElement("div");
-      chip.className = "agenda-all-day-chip" + (item.source === "volley" ? " is-volley" : "");
+      const chip = document.createElement(item.source === "volley" ? "div" : "button");
+      chip.className = "agenda-all-day-chip" + (item.source === "volley" ? " is-volley" : " edit-item");
       chip.textContent = item.title;
+      if (item.source !== "volley") {
+        chip.type = "button"; chip.title = "Modifier cet événement";
+        chip.addEventListener("click", () => openEventForm(item));
+      }
       allDayCell.append(chip);
     }
     elements.eventList.append(allDayCell);
@@ -632,6 +639,14 @@ function renderAgenda() {
       }
       const actions = document.createElement("div");
       actions.className = "event-actions agenda-event-actions";
+      if (item.source !== "volley") {
+        const edit = document.createElement("button");
+        edit.className = "agenda-event-action edit-item";
+        edit.type = "button"; edit.textContent = "✎"; edit.title = "Modifier cet événement";
+        edit.setAttribute("aria-label", "Modifier l'événement " + item.title);
+        edit.addEventListener("click", () => openEventForm(item));
+        actions.append(edit);
+      }
       const google = document.createElement("a");
       google.className = "agenda-event-action";
       google.href = buildGoogleCalendarUrl(item);
@@ -712,16 +727,26 @@ function buildGoogleCalendarUrl(item) {
   });
   return "https://calendar.google.com/calendar/render?" + params.toString();
 }
-function openEventForm() {
+function openEventForm(item = null) {
+  editingAgendaEventId = item?.id ?? null;
   elements.eventForm.reset();
-  elements.eventFormTitle.textContent = "Ajouter un événement";
-  elements.eventDate.value = new Date().toLocaleDateString("en-CA");
+  elements.eventFormTitle.textContent = item ? "Modifier un événement" : "Ajouter un événement";
+  elements.eventTitle.value = item?.title ?? "";
+  elements.eventDescription.value = item?.description ?? "";
+  elements.eventLocation.value = item?.location ?? "";
+  elements.eventDate.value = item?.event_date ?? new Date().toLocaleDateString("en-CA");
+  elements.eventStartTime.value = item?.start_time?.slice(0, 5) ?? "";
+  elements.eventEndTime.value = item?.end_time?.slice(0, 5) ?? "";
+  elements.eventGoogleCalendar.checked = false;
   elements.eventError.hidden = true;
+  elements.eventForm.querySelector('[type="submit"]').textContent = item ? "Enregistrer les modifications" : "Enregistrer l'événement";
   elements.eventDialog.showModal();
   elements.eventTitle.focus();
 }
 function closeEventForm() {
   elements.eventDialog.close();
+  editingAgendaEventId = null;
+  elements.eventForm.querySelector('[type="submit"]').textContent = "Enregistrer l'événement";
 }
 async function saveAgendaEvent(event) {
   event.preventDefault();
@@ -737,23 +762,15 @@ async function saveAgendaEvent(event) {
     elements.eventError.hidden = false;
     return;
   }
-  const addToGoogle = elements.eventGoogleCalendar.checked;
+  const addToGoogle = elements.eventGoogleCalendar.checked && !editingAgendaEventId;
   let googleWindow = null;
   if (addToGoogle) googleWindow = window.open("about:blank", "_blank");
   elements.eventForm.querySelector('[type="submit"]').disabled = true;
-  const payload = {
-    title,
-    description: description || null,
-    location: location || null,
-    event_date: eventDate,
-    start_time: startTime,
-    end_time: endTime,
-    user_id: currentUser.id,
-  };
-  const { data, error } = await supabaseClient.from("agenda_events")
-    .insert(payload)
-    .select("id,title,description,location,event_date,start_time,end_time,created_at")
-    .single();
+  const payload = { title, description:description || null, location:location || null, event_date:eventDate, start_time:startTime, end_time:endTime };
+  const request = editingAgendaEventId
+    ? supabaseClient.from("agenda_events").update(payload).eq("id", editingAgendaEventId).eq("user_id", currentUser.id)
+    : supabaseClient.from("agenda_events").insert({ ...payload, user_id:currentUser.id });
+  const { data, error } = await request.select("id,title,description,location,event_date,start_time,end_time,created_at").single();
   elements.eventForm.querySelector('[type="submit"]').disabled = false;
   if (error) {
     if (googleWindow) googleWindow.close();
@@ -761,9 +778,9 @@ async function saveAgendaEvent(event) {
     elements.eventError.hidden = false;
     return;
   }
-  agendaEvents.push(data);
-  closeEventForm();
-  renderAgenda();
+  if (editingAgendaEventId) agendaEvents = agendaEvents.map(item => item.id === editingAgendaEventId ? data : item);
+  else agendaEvents.push(data);
+  closeEventForm(); renderAgenda();
   if (googleWindow) googleWindow.location.href = buildGoogleCalendarUrl(data);
 }
 async function deleteAgendaEvent(id) {
@@ -812,27 +829,50 @@ function updateVolleyFormFields() {
 function openVolleyForm(match = null) {
   editingVolleyMatchId = match?.id ?? null;
   elements.volleyForm.reset();
-  elements.volleyFormTitle.textContent = match ? "Renseigner le résultat du match" : "Ajouter un ancien résultat";
+  elements.volleyFormTitle.textContent = match ? (match.status === "scheduled" ? "Renseigner le résultat du match" : "Modifier le résultat") : "Ajouter un ancien résultat";
   elements.volleyCategory.value = activeVolleyCategory === "all" ? "Adulte M" : activeVolleyCategory;
   elements.volleyDate.value = match?.match_date ?? new Date().toLocaleDateString("en-CA");
   elements.volleyCompetition.value = match?.competition || "Championnat";
   if (match) {
     elements.volleyCategory.value = match.category;
-    if (match.category === "Cadet") elements.volleyTournament.value = match.tournament_name || "";
-    else { elements.volleyTeam.value = match.team_name || ""; elements.volleyOpponent.value = match.opponent || ""; }
+    if (match.category === "Cadet") {
+      elements.volleyTournament.value = match.tournament_name || "";
+      elements.volleyPlacement.value = match.placement ?? "";
+      elements.volleyTeamsCount.value = match.teams_count ?? "";
+    } else {
+      elements.volleyTeam.value = match.team_name || "";
+      elements.volleyOpponent.value = match.opponent || "";
+      elements.volleyResult.value = match.my_result || "win";
+      elements.volleySetsFor.value = match.sets_for ?? 3;
+      elements.volleySetsAgainst.value = match.sets_against ?? 0;
+    }
   }
   elements.volleyError.hidden = true;
   updateVolleyFormFields();
+  elements.volleyForm.querySelector('[type="submit"]').textContent = match ? "Enregistrer les modifications" : "Enregistrer le résultat";
   elements.volleyDialog.showModal();
   elements.volleyCategory.focus();
 }
-function openVolleyScheduleForm() {
+function openVolleyScheduleForm(match = null) {
+  editingVolleyScheduleId = match?.id ?? null;
   elements.volleyScheduleForm.reset();
-  elements.volleyScheduleDate.value = new Date().toLocaleDateString("en-CA");
+  elements.volleyScheduleDate.value = match?.match_date ?? new Date().toLocaleDateString("en-CA");
+  elements.volleyScheduleCategory.value = match?.category ?? "Cadet";
+  elements.volleyScheduleCompetition.value = match?.competition ?? "Championnat";
+  elements.volleyScheduleTime.value = match?.scheduled_time?.slice(0, 5) ?? "";
+  elements.volleyScheduleVenue.value = match?.venue ?? "Domicile";
+  elements.volleyScheduleTeam.value = match?.category === "Cadet" ? (match?.tournament_name ?? "") : (match?.team_name ?? "");
+  elements.volleyScheduleOpponent.value = match?.opponent ?? "";
+  elements.volleyScheduleDialog.querySelector("#volley-schedule-title").textContent = match ? "Modifier le match programmé" : "Programmer un match";
+  elements.volleyScheduleForm.querySelector('[type="submit"]').textContent = match ? "Enregistrer les modifications" : "Enregistrer le match";
   elements.volleyScheduleError.hidden = true;
   elements.volleyScheduleDialog.showModal();
 }
-function closeVolleyScheduleForm() { elements.volleyScheduleDialog.close(); }
+function closeVolleyScheduleForm() {
+  elements.volleyScheduleDialog.close();
+  editingVolleyScheduleId = null;
+  elements.volleyScheduleForm.querySelector('[type="submit"]').textContent = "Enregistrer le match";
+}
 async function saveScheduledVolleyMatch(event) {
   event.preventDefault();
   elements.volleyScheduleError.hidden = true;
@@ -842,10 +882,15 @@ async function saveScheduledVolleyMatch(event) {
   const competition = elements.volleyScheduleCompetition.value;
   const payload = { user_id: currentUser.id, category, competition, match_date: elements.volleyScheduleDate.value, scheduled_time: elements.volleyScheduleTime.value, venue: elements.volleyScheduleVenue.value, team_name: category === "Cadet" ? null : team, opponent: category === "Cadet" ? null : (elements.volleyScheduleOpponent.value.trim() || "À définir"), tournament_name: category === "Cadet" ? team : null, status: "scheduled" };
   const submit = elements.volleyScheduleForm.querySelector('[type="submit"]'); submit.disabled = true;
-  const { data, error } = await supabaseClient.from("volley_matches").insert(payload).select("id,category,competition,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at").single();
+  const request = editingVolleyScheduleId
+    ? supabaseClient.from("volley_matches").update(payload).eq("id", editingVolleyScheduleId).eq("user_id", currentUser.id)
+    : supabaseClient.from("volley_matches").insert(payload);
+  const { data, error } = await request.select("id,category,competition,match_date,scheduled_time,venue,status,team_name,opponent,winner,loser,my_result,sets_for,sets_against,tournament_name,placement,teams_count,created_at").single();
   submit.disabled = false;
-  if (error) { elements.volleyScheduleError.textContent = "Impossible de programmer ce match : " + error.message; elements.volleyScheduleError.hidden = false; return; }
-  volleyMatches.push(data); closeVolleyScheduleForm(); renderVolley(); renderAgenda();
+  if (error) { elements.volleyScheduleError.textContent = "Impossible d'enregistrer ce match : " + error.message; elements.volleyScheduleError.hidden = false; return; }
+  if (editingVolleyScheduleId) volleyMatches = volleyMatches.map(item => item.id === editingVolleyScheduleId ? data : item);
+  else volleyMatches.push(data);
+  closeVolleyScheduleForm(); renderVolley(); renderAgenda();
 }
 function closeVolleyForm() {
   elements.volleyDialog.close();
@@ -901,8 +946,9 @@ function renderVolleyMatches() {
       details.append(fixture);
       const actions = document.createElement("div"); actions.className = "volley-card-actions";
       const resultButton = document.createElement("button"); resultButton.className = "secondary-button"; resultButton.type = "button"; resultButton.textContent = "Renseigner le résultat"; resultButton.addEventListener("click", () => openVolleyForm(item));
+      const edit = document.createElement("button"); edit.className = "edit-item"; edit.type = "button"; edit.textContent = "✎"; edit.title = "Modifier ce match programmé"; edit.setAttribute("aria-label", "Modifier ce match programmé"); edit.addEventListener("click", () => openVolleyScheduleForm(item));
       const remove = document.createElement("button"); remove.className = "delete-task"; remove.type = "button"; remove.textContent = "Supprimer"; remove.addEventListener("click", () => deleteVolleyMatch(item.id));
-      actions.append(resultButton, remove); card.append(details, actions); elements.volleyMatchList.append(card); continue;
+      actions.append(resultButton, edit, remove); card.append(details, actions); elements.volleyMatchList.append(card); continue;
     }
     const result = document.createElement("p");
     result.className = "volley-match-result";
@@ -920,13 +966,18 @@ function renderVolleyMatches() {
       }
     }
     details.append(result);
+    const actions = document.createElement("div");
+    actions.className = "volley-card-actions";
+    const edit = document.createElement("button");
+    edit.className = "edit-item"; edit.type = "button"; edit.textContent = "✎";
+    edit.title = "Modifier ce résultat"; edit.setAttribute("aria-label", "Modifier ce résultat");
+    edit.addEventListener("click", () => openVolleyForm(item));
     const remove = document.createElement("button");
-    remove.className = "delete-task";
-    remove.type = "button";
-    remove.textContent = "Supprimer";
+    remove.className = "delete-task"; remove.type = "button"; remove.textContent = "Supprimer";
     remove.setAttribute("aria-label", "Supprimer ce résultat");
     remove.addEventListener("click", () => deleteVolleyMatch(item.id));
-    card.append(details, remove);
+    actions.append(edit, remove);
+    card.append(details, actions);
     elements.volleyMatchList.append(card);
   }
 }
@@ -1114,7 +1165,10 @@ function renderGrades() {
     actions.className = "grade-actions";
     const edit = document.createElement("button");
     edit.type = "button";
-    edit.textContent = "Modifier";
+    edit.className = "edit-item";
+    edit.textContent = "✎";
+    edit.title = "Modifier cette note";
+    edit.setAttribute("aria-label", "Modifier la note « " + item.title + " »");
     edit.addEventListener("click", () => openGradeForm(item));
     const remove = document.createElement("button");
     remove.type = "button";
@@ -1419,7 +1473,14 @@ function renderAssignments() {
     deleteButton.setAttribute("aria-label", `Supprimer le devoir « ${assignment.title} »`);
     deleteButton.addEventListener("click", () => deleteAssignment(assignment.id));
 
-    controls.append(date, completionLabel, deleteButton);
+    const editButton = document.createElement("button");
+    editButton.className = "edit-item";
+    editButton.type = "button";
+    editButton.textContent = "✎";
+    editButton.title = "Modifier ce devoir";
+    editButton.setAttribute("aria-label", "Modifier le devoir « " + assignment.title + " »");
+    editButton.addEventListener("click", () => openForm(assignment));
+    controls.append(date, completionLabel, editButton, deleteButton);
     card.append(details, controls);
     elements.taskList.append(card);
   }
@@ -1723,17 +1784,26 @@ function formatShortDate(date) {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(date);
 }
 
-function openForm() {
+function openForm(assignment = null) {
+  editingAssignmentId = assignment?.id ?? null;
   elements.formError.hidden = true;
   elements.assignmentForm.reset();
   elements.newSubjectRow.hidden = true;
-  elements.assignmentDate.value = "";
+  elements.assignmentDate.value = assignment?.dueDate ?? "";
+  elements.assignmentTitle.value = assignment?.title ?? "";
+  elements.assignmentSubject.value = assignment?.subject ?? DEFAULT_SUBJECTS[0];
+  document.querySelector("#assignment-evaluation").checked = assignment?.isEvaluation ?? false;
+  elements.assignmentForm.querySelector('[type="submit"]').textContent = assignment ? "Enregistrer les modifications" : "Enregistrer le devoir";
+  elements.assignmentDialog.querySelector(".eyebrow").textContent = assignment ? "Modifier la tâche" : "Nouvelle tâche";
+  elements.assignmentDialog.querySelector("#form-title").textContent = assignment ? "Modifier un devoir" : "Ajouter un devoir";
   elements.assignmentDialog.showModal();
   elements.assignmentTitle.focus();
 }
 
 function closeForm() {
   elements.assignmentDialog.close();
+  editingAssignmentId = null;
+  elements.assignmentForm.querySelector('[type="submit"]').textContent = "Enregistrer le devoir";
   renderSubjects();
 }
 
@@ -1767,58 +1837,35 @@ function addSubject() {
 
 async function saveAssignment(event) {
   event.preventDefault();
-
-  const assignment = {
-    id: crypto.randomUUID(),
+  const values = {
     title: elements.assignmentTitle.value.trim(),
-    dueDate: elements.assignmentDate.value,
     subject: elements.assignmentSubject.value,
-    isEvaluation: document.querySelector("#assignment-evaluation").checked,
-    completed: false,
-    plannedDates: [],
+    due_date: elements.assignmentDate.value,
+    is_evaluation: document.querySelector("#assignment-evaluation").checked,
   };
-
-  if (!assignment.title || !assignment.dueDate || !assignment.subject) {
+  if (!values.title || !values.due_date || !values.subject) {
     elements.formError.textContent = "Renseigne le devoir, la date et la matière.";
     elements.formError.hidden = false;
     return;
   }
-
-  const { data, error } = await supabaseClient
-    .from("assignments")
-    .insert({
-      id: assignment.id,
-      user_id: currentUser.id,
-      title: assignment.title,
-      subject: assignment.subject,
-      due_date: assignment.dueDate,
-      is_evaluation: assignment.isEvaluation,
-      completed: false,
-      planned_dates: [],
-    })
-    .select("id,title,subject,due_date,is_evaluation,completed,planned_dates")
-    .single();
-
+  const submit = elements.assignmentForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  const request = editingAssignmentId
+    ? supabaseClient.from("assignments").update(values).eq("id", editingAssignmentId).eq("user_id", currentUser.id)
+    : supabaseClient.from("assignments").insert({ ...values, user_id: currentUser.id, completed: false, planned_dates: [] });
+  const { data, error } = await request.select("id,title,subject,due_date,is_evaluation,completed,planned_dates").single();
+  submit.disabled = false;
   if (error) {
     elements.formError.textContent = "Le devoir n’a pas pu être enregistré. " + error.message;
     elements.formError.hidden = false;
     console.error(error);
     return;
   }
-
-  assignments = [...assignments, {
-    id: data.id,
-    title: data.title,
-    subject: data.subject,
-    dueDate: data.due_date,
-    isEvaluation: data.is_evaluation,
-    completed: data.completed === true,
-    plannedDates: data.planned_dates ?? [],
-  }];
-  renderAssignments();
-  renderGradeSubjects();
-  renderGrades();
-  closeForm();
+  const saved = { id:data.id, title:data.title, subject:data.subject, dueDate:data.due_date,
+    isEvaluation:data.is_evaluation, completed:data.completed === true, plannedDates:data.planned_dates ?? [] };
+  if (editingAssignmentId) assignments = assignments.map(item => item.id === editingAssignmentId ? saved : item);
+  else assignments = [...assignments, saved];
+  renderAssignments(); renderGradeSubjects(); renderGrades(); closeForm();
 }
 
 async function setAssignmentCompleted(assignmentId, completed) {
