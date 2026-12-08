@@ -55,13 +55,77 @@
       </dialog>
       <main id="app-main" hidden>
         <nav class="tabs" aria-label="Navigation principale">
-          <button class="tab is-active" type="button" data-main-tab="devoirs" aria-current="page">Devoirs</button>
+          <button class="tab is-active" type="button" data-main-tab="accueil" aria-current="page">Accueil</button>
+          <button class="tab" type="button" data-main-tab="devoirs" aria-current="false">Devoirs</button>
           <button class="tab" type="button" data-main-tab="notes" aria-current="false">Notes</button>
           <button class="tab" type="button" data-main-tab="agenda" aria-current="false">Agenda</button>
           <button class="tab" type="button" data-main-tab="volley" aria-current="false">Volley</button>
         </nav>
 
-        <section class="content" id="devoirs" aria-labelledby="page-title">
+        <section class="content dashboard-content" id="dashboard-section" aria-labelledby="dashboard-title">
+          <div class="page-heading dashboard-heading">
+            <div>
+              <p class="eyebrow">Ton espace personnel</p>
+              <h1 id="dashboard-title">Bonjour !<span class="heading-dot">.</span></h1>
+              <p class="intro" id="dashboard-date">Voici ce qui t’attend aujourd’hui.</p>
+            </div>
+            <div class="dashboard-quick-actions">
+              <button class="primary-button" id="dashboard-add-assignment" type="button">＋ Devoir</button>
+              <button class="secondary-button" id="dashboard-add-grade" type="button">＋ Note</button>
+              <button class="secondary-button" id="dashboard-add-event" type="button">＋ Événement</button>
+              <button class="secondary-button" id="dashboard-add-match" type="button">＋ Match</button>
+            </div>
+          </div>
+
+          <section class="dashboard-stats" aria-label="Résumé">
+            <article class="dashboard-stat-card">
+              <span class="stat-label">Devoirs à faire</span>
+              <strong class="dashboard-stat-value" id="dashboard-task-total">0</strong>
+              <span class="dashboard-stat-note" id="dashboard-task-note">Aucun devoir en attente</span>
+            </article>
+            <article class="dashboard-stat-card">
+              <span class="stat-label">En retard</span>
+              <strong class="dashboard-stat-value" id="dashboard-overdue-total">0</strong>
+              <span class="dashboard-stat-note">À traiter en priorité</span>
+            </article>
+            <article class="dashboard-stat-card dashboard-average-card">
+              <span class="stat-label">Moyenne générale</span>
+              <strong class="dashboard-stat-value" id="dashboard-average">—</strong>
+              <span class="dashboard-stat-note">Sur 20 · coefficients pris en compte</span>
+            </article>
+            <article class="dashboard-stat-card">
+              <span class="stat-label">Matchs à venir</span>
+              <strong class="dashboard-stat-value" id="dashboard-match-total">0</strong>
+              <span class="dashboard-stat-note">Rencontres programmées</span>
+            </article>
+          </section>
+
+          <div class="dashboard-panels">
+            <section class="dashboard-panel" aria-labelledby="dashboard-tasks-title">
+              <div class="dashboard-panel-heading">
+                <div><p class="eyebrow">Scolarité</p><h2 id="dashboard-tasks-title">À faire aujourd’hui</h2></div>
+                <button class="text-button dashboard-link" type="button" data-dashboard-open="devoirs">Voir les devoirs →</button>
+              </div>
+              <div class="dashboard-item-list" id="dashboard-tasks"></div>
+            </section>
+            <section class="dashboard-panel" aria-labelledby="dashboard-events-title">
+              <div class="dashboard-panel-heading">
+                <div><p class="eyebrow">Organisation</p><h2 id="dashboard-events-title">Prochains événements</h2></div>
+                <button class="text-button dashboard-link" type="button" data-dashboard-open="agenda">Ouvrir l’agenda →</button>
+              </div>
+              <div class="dashboard-item-list" id="dashboard-events"></div>
+            </section>
+            <section class="dashboard-panel dashboard-results-panel" aria-labelledby="dashboard-results-title">
+              <div class="dashboard-panel-heading">
+                <div><p class="eyebrow">Sport</p><h2 id="dashboard-results-title">Derniers résultats</h2></div>
+                <button class="text-button dashboard-link" type="button" data-dashboard-open="volley">Voir le volley →</button>
+              </div>
+              <div class="dashboard-item-list" id="dashboard-results"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="content" id="devoirs" aria-labelledby="page-title" hidden>
           <div class="page-heading">
             <div>
               <p class="eyebrow">Mon organisation</p>
