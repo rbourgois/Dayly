@@ -1985,3 +1985,59 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
   .agenda-calendar-navigation { width: 100%; gap: 6px; }
   .agenda-calendar-navigation h2 { margin-left: auto; font-size: 15px; }
 }
+
+
+/* Volley — couleurs des compétitions */
+.volley-competition-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .035em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.volley-match-card.competition-championnat { border-left: 3px solid #3976c6; }
+.volley-competition-badge.competition-championnat {
+  color: #285d9f;
+  border-color: #cfe0f5;
+  background: #eaf2fc;
+}
+.volley-match-card.competition-coupe-de-france { border-left: 3px solid #d97732; }
+.volley-competition-badge.competition-coupe-de-france {
+  color: #a64e16;
+  border-color: #f2d5bf;
+  background: #fff1e6;
+}
+.volley-match-card.competition-coupe-du-nord { border-left: 3px solid #7961bd; }
+.volley-competition-badge.competition-coupe-du-nord {
+  color: #5e499e;
+  border-color: #ded5f5;
+  background: #f1edfc;
+}
+.agenda-positioned-event.competition-championnat {
+  border-color: #cfe0f5;
+  border-left-color: #3976c6;
+  background: #eaf2fc;
+}
+.agenda-positioned-event.competition-championnat .agenda-event-time { color: #285d9f; }
+.agenda-positioned-event.competition-coupe-de-france {
+  border-color: #f2d5bf;
+  border-left-color: #d97732;
+  background: #fff1e6;
+}
+.agenda-positioned-event.competition-coupe-de-france .agenda-event-time { color: #a64e16; }
+.agenda-positioned-event.competition-coupe-du-nord {
+  border-color: #ded5f5;
+  border-left-color: #7961bd;
+  background: #f1edfc;
+}
+.agenda-positioned-event.competition-coupe-du-nord .agenda-event-time { color: #5e499e; }
+@media (max-width: 600px) {
+  .volley-match-heading { gap: 6px; }
+  .volley-competition-badge { font-size: 8px; padding: 4px 7px; }
+}
