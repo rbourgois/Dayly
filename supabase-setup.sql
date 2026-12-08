@@ -347,3 +347,5 @@ ALTER TABLE public.volley_matches
 ALTER TABLE public.volley_matches
   ADD CONSTRAINT volley_matches_competition_check
   CHECK (competition IN ('Championnat', 'Coupe de France', 'Coupe du Nord'));
+
+NOTIFY pgrst, 'reload schema';
