@@ -226,7 +226,7 @@ renderAssignments();
 initializeAuthentication();
 
 elements.authForm.addEventListener("submit", handleAuthentication);
-elements.dashboardAddAssignment.addEventListener("click", openForm);
+elements.dashboardAddAssignment.addEventListener("click", () => openForm());
 elements.dashboardAddGrade.addEventListener("click", () => openGradeForm());
 elements.dashboardAddEvent.addEventListener("click", () => openEventForm());
 elements.dashboardAddMatch.addEventListener("click", openVolleyScheduleForm);
@@ -310,7 +310,7 @@ elements.signOut.addEventListener("click", async () => {
 });
 
 for (const button of elements.addButtons) {
-  button.addEventListener("click", openForm);
+  button.addEventListener("click", () => openForm());
 }
 
 elements.closeForm.addEventListener("click", closeForm);
