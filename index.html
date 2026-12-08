@@ -83,10 +83,36 @@
 
           <section class="view-panel" id="assignments-panel" aria-label="Liste des devoirs">
             <div class="list-heading">
-              <h2>À venir</h2>
+              <h2>Mes devoirs</h2>
               <span class="task-count" id="task-count">0 devoir</span>
             </div>
-
+            <div class="homework-tools" aria-label="Rechercher, filtrer et trier les devoirs">
+              <label class="homework-search-wrap">
+                <span>Rechercher</span>
+                <input id="homework-search" type="search" placeholder="Titre du devoir…" autocomplete="off">
+              </label>
+              <label>
+                <span>Matière</span>
+                <select id="homework-subject-filter"><option value="all">Toutes</option></select>
+              </label>
+              <label>
+                <span>Afficher</span>
+                <select id="homework-status-filter">
+                  <option value="all">Tous les devoirs</option>
+                  <option value="todo">À faire</option>
+                  <option value="completed">Terminés</option>
+                  <option value="evaluation">Évaluations</option>
+                </select>
+              </label>
+              <label>
+                <span>Trier par</span>
+                <select id="homework-sort">
+                  <option value="date-asc">Échéance la plus proche</option>
+                  <option value="date-desc">Échéance la plus lointaine</option>
+                  <option value="subject">Matière (A–Z)</option>
+                </select>
+              </label>
+            </div>
             <div class="task-list" id="task-list" aria-live="polite"></div>
             <div class="empty-state" id="empty-state">
               <span class="empty-icon" aria-hidden="true">✳</span>
@@ -154,6 +180,10 @@
                 <span class="stat-label">Évaluations</span>
                 <strong class="stat-value" id="stats-evaluations">0</strong>
               </article>
+              <article class="stat-card stat-card-overdue">
+                <span class="stat-label">En retard</span>
+                <strong class="stat-value" id="stats-overdue">0</strong>
+              </article>
             </div>
 
             <section class="stats-section" aria-labelledby="progress-title">
@@ -199,12 +229,12 @@
             </div>
             <button class="primary-button" id="open-event-form" type="button"><span aria-hidden="true">＋</span> Ajouter un événement</button>
           </div>
-          <section class="agenda-calendar-panel" aria-label="Agenda hebdomadaire">
+          <section class="agenda-calendar-panel" aria-label="Agenda journalier">
             <div class="agenda-calendar-toolbar">
               <div class="agenda-calendar-navigation">
-                <button class="secondary-button agenda-nav-button" id="agenda-previous-week" type="button" aria-label="Semaine précédente">‹</button>
+                <button class="secondary-button agenda-nav-button" id="agenda-previous-week" type="button" aria-label="Jour précédent">‹</button>
                 <button class="secondary-button agenda-today-button" id="agenda-today" type="button">Aujourd'hui</button>
-                <button class="secondary-button agenda-nav-button" id="agenda-next-week" type="button" aria-label="Semaine suivante">›</button>
+                <button class="secondary-button agenda-nav-button" id="agenda-next-week" type="button" aria-label="Jour suivant">›</button>
                 <h2 id="agenda-week-label">Aujourd’hui</h2>
               </div>
               <span class="task-count" id="event-count">0 événement</span>
