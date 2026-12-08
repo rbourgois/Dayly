@@ -46,6 +46,20 @@ const elements = {
   planningError: document.querySelector("#planning-error"),
   planningPanel: document.querySelector("#planning-panel"),
   statisticsPanel: document.querySelector("#statistics-panel"),
+  dashboardSection: document.querySelector("#dashboard-section"),
+  dashboardDate: document.querySelector("#dashboard-date"),
+  dashboardTaskTotal: document.querySelector("#dashboard-task-total"),
+  dashboardTaskNote: document.querySelector("#dashboard-task-note"),
+  dashboardOverdueTotal: document.querySelector("#dashboard-overdue-total"),
+  dashboardAverage: document.querySelector("#dashboard-average"),
+  dashboardMatchTotal: document.querySelector("#dashboard-match-total"),
+  dashboardTasks: document.querySelector("#dashboard-tasks"),
+  dashboardEvents: document.querySelector("#dashboard-events"),
+  dashboardResults: document.querySelector("#dashboard-results"),
+  dashboardAddAssignment: document.querySelector("#dashboard-add-assignment"),
+  dashboardAddGrade: document.querySelector("#dashboard-add-grade"),
+  dashboardAddEvent: document.querySelector("#dashboard-add-event"),
+  dashboardAddMatch: document.querySelector("#dashboard-add-match"),
   notesSection: document.querySelector("#notes-section"),
   agendaSection: document.querySelector("#agenda-section"),
   volleySection: document.querySelector("#volley-section"),
@@ -214,6 +228,13 @@ renderAssignments();
 initializeAuthentication();
 
 elements.authForm.addEventListener("submit", handleAuthentication);
+elements.dashboardAddAssignment.addEventListener("click", openForm);
+elements.dashboardAddGrade.addEventListener("click", () => openGradeForm());
+elements.dashboardAddEvent.addEventListener("click", () => openEventForm());
+elements.dashboardAddMatch.addEventListener("click", openVolleyScheduleForm);
+for (const button of document.querySelectorAll("[data-dashboard-open]")) {
+  button.addEventListener("click", () => setMainSection(button.dataset.dashboardOpen));
+}
 elements.openGradeForm.addEventListener("click", () => openGradeForm());
 elements.closeGradeForm.addEventListener("click", closeGradeForm);
 elements.cancelGradeForm.addEventListener("click", closeGradeForm);
@@ -414,6 +435,7 @@ async function showGuestWorkspace(data) {
   elements.accountEmail.textContent = "Consultation invitée";
   elements.openSharing.hidden = true;
   elements.appMain.classList.add("is-view-only");
+  setMainSection("accueil");
   renderAssignments();
   renderGradeSubjects();
   renderGrades();
@@ -470,11 +492,130 @@ function renderGradeSubjects() {
     elements.gradeSubject.value = selectedSubject;
   }
 }
+
+function renderDashboard() {
+  if (!elements.dashboardSection) return;
+  const today = toIsoDate(new Date());
+  const todayDate = new Date();
+  elements.dashboardDate.textContent = new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long", day: "numeric", month: "long"
+  }).format(todayDate).replace(/^./, letter => letter.toLocaleUpperCase("fr")) + " · Voici ce qui t’attend.";
+
+  const pending = assignments.filter(item => !item.completed);
+  const overdue = pending.filter(item => item.dueDate < today);
+  const dueToday = pending.filter(item => item.dueDate === today);
+  elements.dashboardTaskTotal.textContent = String(pending.length);
+  elements.dashboardTaskNote.textContent = pending.length
+    ? dueToday.length + " à rendre aujourd’hui · " + overdue.length + " en retard"
+    : "Tous tes devoirs sont terminés";
+  elements.dashboardOverdueTotal.textContent = String(overdue.length);
+  elements.dashboardAverage.textContent = formatAverage(weightedAverage(grades));
+
+  const scheduledMatches = volleyMatches.filter(item => item.status === "scheduled" && item.match_date >= today);
+  elements.dashboardMatchTotal.textContent = String(scheduledMatches.length);
+
+  const taskItems = [...pending]
+    .filter(item => item.dueDate <= toIsoDate(new Date(Date.now() + 7 * 86400000)))
+    .sort((a,b) => a.dueDate.localeCompare(b.dueDate))
+    .slice(0,5);
+  elements.dashboardTasks.replaceChildren();
+  if (!taskItems.length) {
+    appendDashboardEmpty(elements.dashboardTasks, "Aucun devoir urgent cette semaine.");
+  } else {
+    for (const item of taskItems) {
+      const row = createDashboardRow(item.isEvaluation ? "Évaluation · " + item.subject : item.subject,
+        item.title, item.dueDate < today ? "En retard · " + formatDate(item.dueDate) :
+          item.dueDate === today ? "À rendre aujourd’hui" : "Pour le " + formatDate(item.dueDate),
+        item.dueDate < today ? "is-overdue" : item.dueDate === today ? "is-today" : "");
+      elements.dashboardTasks.append(row);
+    }
+  }
+
+  const scheduledVolley = scheduledMatches.map(item => ({
+    source: "volley", title: item.category === "Cadet"
+      ? (item.tournament_name || "Tournoi cadet")
+      : (item.team_name || "Mon équipe") + " vs " + (item.opponent || "Adversaire à définir"),
+    subtitle: item.category + " · " + (item.competition || "Championnat"),
+    date: item.match_date, time: item.scheduled_time
+  }));
+  const personalEvents = agendaEvents.map(item => ({
+    source: "agenda", title: item.title,
+    subtitle: item.location || item.description || "Événement personnel",
+    date: item.event_date, time: item.start_time
+  }));
+  const upcomingEvents = [...scheduledVolley, ...personalEvents]
+    .filter(item => item.date >= today)
+    .sort((a,b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || ""))
+    .slice(0,5);
+  elements.dashboardEvents.replaceChildren();
+  if (!upcomingEvents.length) {
+    appendDashboardEmpty(elements.dashboardEvents, "Aucun événement ou match programmé.");
+  } else {
+    for (const item of upcomingEvents) {
+      const dateLabel = formatDate(item.date) + (item.time ? " · " + item.time.slice(0,5) : "");
+      const row = createDashboardRow(item.source === "volley" ? "🏐 " + item.subtitle : "Agenda",
+        item.title, dateLabel, item.source === "volley" ? "is-volley" : "");
+      elements.dashboardEvents.append(row);
+    }
+  }
+
+  const recentResults = volleyMatches
+    .filter(item => item.status !== "scheduled" && item.match_date <= today)
+    .sort((a,b) => b.match_date.localeCompare(a.match_date))
+    .slice(0,4);
+  elements.dashboardResults.replaceChildren();
+  if (!recentResults.length) {
+    appendDashboardEmpty(elements.dashboardResults, "Tes résultats de volley apparaîtront ici.");
+  } else {
+    for (const item of recentResults) {
+      const title = item.category === "Cadet"
+        ? (item.tournament_name || "Tournoi cadet")
+        : (item.winner || "Résultat") + " · " + (item.sets_for ?? "—") + "–" + (item.sets_against ?? "—") + " · " + (item.loser || "");
+      const subtitle = item.category + " · " + (item.competition || "Championnat");
+      const resultLabel = item.category === "Cadet"
+        ? (item.placement ? item.placement + (Number(item.placement) === 1 ? "er" : "e") + " / " + item.teams_count + " équipes" : "Tournoi terminé")
+        : (item.my_result === "win" ? "Victoire" : item.my_result === "loss" ? "Défaite" : "Résultat enregistré");
+      const row = createDashboardRow(subtitle, title, formatDate(item.match_date) + " · " + resultLabel,
+        item.my_result === "win" ? "is-win" : item.my_result === "loss" ? "is-loss" : "");
+      elements.dashboardResults.append(row);
+    }
+  }
+}
+
+function createDashboardRow(label, titleText, detailText, stateClass = "") {
+  const row = document.createElement("article");
+  row.className = "dashboard-item " + stateClass;
+  const content = document.createElement("div");
+  content.className = "dashboard-item-content";
+  const labelNode = document.createElement("span");
+  labelNode.className = "dashboard-item-label";
+  labelNode.textContent = label;
+  const titleNode = document.createElement("strong");
+  titleNode.className = "dashboard-item-title";
+  titleNode.textContent = titleText;
+  const detailNode = document.createElement("span");
+  detailNode.className = "dashboard-item-detail";
+  detailNode.textContent = detailText;
+  content.append(labelNode, titleNode, detailNode);
+  row.append(content);
+  return row;
+}
+
+function appendDashboardEmpty(container, message) {
+  const empty = document.createElement("p");
+  empty.className = "dashboard-empty";
+  empty.textContent = message;
+  container.append(empty);
+}
+
 function setMainSection(section) {
+  const dashboard = section === "accueil";
+  const devoirs = section === "devoirs";
   const notes = section === "notes";
   const agenda = section === "agenda";
   const volley = section === "volley";
-  document.querySelector("#devoirs").hidden = notes || agenda || volley;
+  elements.dashboardSection.hidden = !dashboard;
+  document.querySelector("#devoirs").hidden = !devoirs;
   elements.notesSection.hidden = !notes;
   elements.agendaSection.hidden = !agenda;
   elements.volleySection.hidden = !volley;
@@ -483,6 +624,7 @@ function setMainSection(section) {
     tab.classList.toggle("is-active", active);
     tab.setAttribute("aria-current", String(active));
   }
+  if (dashboard) renderDashboard();
   if (notes) renderGrades();
   if (agenda) renderAgenda();
   if (volley) renderVolley();
@@ -558,6 +700,7 @@ function renderAgenda() {
     container.append(createAgendaDaySection(date, dayEvents, true));
   }
   elements.eventList.append(container);
+  renderDashboard();
 }
 
 function createAgendaDaySection(date, dayEvents, showHeading) {
@@ -917,6 +1060,7 @@ async function loadVolleyMatches() {
 function renderVolley() {
   renderVolleyMatches();
   renderVolleyStatistics();
+  renderDashboard();
 }
 function renderVolleyMatches() {
   elements.volleyMatchList.replaceChildren();
@@ -1322,6 +1466,7 @@ function renderGrades() {
     elements.subjectAverages.append(card);
   }
   renderGradeChart();
+  renderDashboard();
   for (const item of grades) {
     const card = document.createElement("article");
     card.className = "grade-card";
@@ -1464,6 +1609,7 @@ async function handleSession(session) {
   elements.openSharing.hidden = !currentUser;
   elements.appMain.classList.remove("is-view-only");
   if (currentUser) {
+    setMainSection("accueil");
     const { data: ownerId, error: accessError } = await supabaseClient.rpc("get_dayly_view_owner");
     if (!accessError) viewOnlyOwnerId = ownerId;
     else console.warn("Consultation access lookup:", accessError.message);
@@ -1711,6 +1857,7 @@ function renderAssignments() {
 
   renderPlanning();
   renderStatistics();
+  renderDashboard();
 }
 function renderStatistics() {
   const total = assignments.length;
