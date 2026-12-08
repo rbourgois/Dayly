@@ -1443,3 +1443,310 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
 .pool-list::-webkit-scrollbar { width: 7px; }
 .pool-list::-webkit-scrollbar-thumb { background: #c9d2c8; border-radius: 99px; }
 .pool-list::-webkit-scrollbar-track { background: transparent; }
+
+
+/* Refonte professionnelle de la rubrique Volley */
+.volley-content {
+  --volley-navy: #20364d;
+  --volley-blue: #456b8c;
+  --volley-soft: #f3f6f8;
+  --volley-border: #e2e8ed;
+  min-height: 55vh;
+}
+.volley-content .page-heading {
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.volley-content .eyebrow {
+  color: var(--volley-blue);
+  letter-spacing: .12em;
+  font-size: 10px;
+  font-weight: 800;
+}
+.volley-content #volley-title {
+  color: var(--volley-navy);
+  letter-spacing: -.045em;
+}
+.volley-content .intro {
+  max-width: 520px;
+  line-height: 1.6;
+}
+.volley-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 9px;
+}
+.volley-header-actions button {
+  min-height: 42px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.volley-content > .view-tabs {
+  display: flex;
+  width: fit-content;
+  min-width: 250px;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 22px;
+  border: 1px solid var(--volley-border);
+  border-radius: 11px;
+  background: #f5f7f9;
+}
+.volley-content > .view-tabs .view-tab {
+  flex: 1;
+  min-height: 37px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #647384;
+  font-size: 12px;
+  font-weight: 650;
+}
+.volley-content > .view-tabs .view-tab.is-active {
+  background: #fff;
+  color: var(--volley-navy);
+  box-shadow: 0 1px 4px #20364d18;
+}
+.volley-panel {
+  margin-top: 0;
+  padding: 22px;
+  border: 1px solid var(--volley-border);
+  border-radius: 14px;
+  background: #fff;
+}
+.volley-category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf0f3;
+}
+.volley-category-tabs .view-tab {
+  min-height: 33px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #687787;
+  font-size: 11px;
+  font-weight: 650;
+}
+.volley-category-tabs .view-tab.is-active {
+  border-color: #d7e1e9;
+  background: #edf3f7;
+  color: var(--volley-navy);
+}
+.volley-panel .list-heading {
+  align-items: center;
+  margin-bottom: 8px;
+}
+.volley-panel .list-heading h2 {
+  color: var(--volley-navy);
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+.volley-panel .task-count {
+  padding: 5px 9px;
+  border: 1px solid var(--volley-border);
+  border-radius: 20px;
+  background: #f8fafb;
+  color: #687787;
+  font-size: 10px;
+  font-weight: 700;
+}
+.volley-match-list {
+  display: grid;
+  gap: 10px;
+}
+.volley-match-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 17px 18px;
+  border: 1px solid var(--volley-border);
+  border-radius: 11px;
+  background: #fff;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.volley-match-card:hover {
+  border-color: #cbd8e2;
+  box-shadow: 0 5px 18px #20364d0b;
+  transform: translateY(-1px);
+}
+.volley-match-card:has(.volley-card-actions) {
+  border-left: 3px solid #6688a5;
+  background: linear-gradient(90deg, #f8fafc 0, #fff 34%);
+}
+.volley-match-details {
+  min-width: 0;
+}
+.volley-match-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.volley-match-heading h3 {
+  margin: 0;
+  color: #263b50;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -.015em;
+}
+.volley-category-label {
+  padding: 4px 8px;
+  border: 1px solid #e1e8ed;
+  border-radius: 5px;
+  background: #f4f7f9;
+  color: #607286;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.volley-match-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 7px 0 0;
+  color: #788694;
+  font-size: 11px;
+}
+.volley-match-result {
+  margin: 11px 0 0;
+  color: #2d4053;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.volley-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.volley-card-actions .secondary-button {
+  min-height: 35px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.volley-outcome {
+  display: inline-flex;
+  align-items: center;
+  margin: 8px 0 0 8px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.volley-outcome.is-win {
+  background: #eaf3ed;
+  color: #39704e;
+}
+.volley-outcome.is-loss {
+  background: #f8eeee;
+  color: #a05252;
+}
+.volley-stat-group {
+  margin: 0 0 26px;
+  padding: 20px;
+  border: 1px solid var(--volley-border);
+  border-radius: 12px;
+  background: #fff;
+}
+.volley-stat-group:last-child {
+  margin-bottom: 0;
+}
+.volley-stat-group h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
+  color: var(--volley-navy);
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -.01em;
+}
+.volley-stat-group .statistics-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.volley-stat-group .stat-card {
+  min-height: 100px;
+  padding: 15px;
+  border: 1px solid #e8edf1;
+  border-radius: 9px;
+  background: #f8fafb;
+  box-shadow: none;
+}
+.volley-stat-group .stat-label {
+  color: #778594;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.volley-stat-group .stat-value {
+  display: block;
+  margin-top: 10px;
+  color: var(--volley-navy);
+  font-size: 26px;
+  font-weight: 780;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.volley-content .empty-state {
+  margin-top: 12px;
+  padding: 42px 20px;
+  border: 1px dashed #d9e1e7;
+  border-radius: 11px;
+  background: #fafcfd;
+}
+.volley-content .empty-state h3 {
+  color: var(--volley-navy);
+  font-size: 15px;
+}
+#volley-form input:not([type="checkbox"]),
+#volley-form select {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 15px;
+  padding: 11px 12px;
+  border: 1px solid #dce3e9;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+}
+#volley-form [hidden] { display: none !important; }
+@media (max-width: 800px) {
+  .volley-content .page-heading { align-items: flex-start; flex-direction: column; }
+  .volley-header-actions { width: 100%; justify-content: flex-start; }
+  .volley-stat-group .statistics-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .volley-panel { padding: 14px; }
+  .volley-content > .view-tabs { width: 100%; }
+  .volley-category-tabs { gap: 4px; }
+  .volley-category-tabs .view-tab { padding: 0 10px; }
+  .volley-match-card { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 15px; }
+  .volley-card-actions { justify-content: flex-start; }
+  .volley-match-card > .delete-task { justify-self: start; }
+  .volley-stat-group { padding: 14px; }
+  .volley-stat-group .stat-card { min-height: 88px; padding: 12px; }
+  .volley-stat-group .stat-value { font-size: 23px; }
+}
