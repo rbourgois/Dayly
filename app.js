@@ -533,12 +533,12 @@ function renderAgenda() {
   const weekStrings = weekDates.map(toIsoDate);
   const weekEvents = allEvents.filter(item => weekStrings.includes(item.event_date));
   const timedEvents = weekEvents.filter(item => item.start_time);
-  const startHour = Math.min(6, ...timedEvents.map(item => Number(item.start_time.slice(0, 2))));
-  const endHour = Math.max(23, ...timedEvents.map(item => {
+  const startHour = Math.min(7, ...timedEvents.map(item => Number(item.start_time.slice(0, 2))));
+  const endHour = Math.max(22, ...timedEvents.map(item => {
     const end = item.end_time || addMinutesToTime(item.start_time, 60);
     return Math.min(24, Math.ceil(Number(end.slice(0, 2)) + Number(end.slice(3, 5)) / 60));
   }));
-  const pxPerHour = 30;
+  const pxPerHour = 26;
   const timelineHeight = (endHour - startHour) * pxPerHour;
 
   const corner = document.createElement("div");
