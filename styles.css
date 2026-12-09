@@ -4478,20 +4478,21 @@ nav.tabs[hidden] {
   background: currentColor;
   opacity: .055;
 }
+/* Solde en violet, revenus en vert, dépenses en corail */
 #budget-section .budget-summary-card:nth-child(1) {
+  color: #6254b8;
+  background: linear-gradient(135deg, #f4f1ff 0%, #e9e5ff 100%);
+  border-color: #e3ddff;
+}
+#budget-section .budget-summary-card:nth-child(2) {
   color: #27865b;
   background: linear-gradient(135deg, #effaf3 0%, #e1f4e8 100%);
   border-color: #d6eddf;
 }
-#budget-section .budget-summary-card:nth-child(2) {
+#budget-section .budget-summary-card:nth-child(3) {
   color: #c45c4d;
   background: linear-gradient(135deg, #fff4f0 0%, #fce6df 100%);
   border-color: #f5ded6;
-}
-#budget-section .budget-balance-card {
-  color: #6254b8;
-  background: linear-gradient(135deg, #f4f1ff 0%, #e9e5ff 100%);
-  border-color: #e3ddff;
 }
 #budget-section .budget-summary-card > span,
 #budget-section .budget-summary-card small { color: currentColor; opacity: .78; }
