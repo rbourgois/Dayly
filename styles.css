@@ -3439,3 +3439,60 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
 .is-view-only #open-personal-note,
 .is-view-only #empty-personal-note,
 .is-view-only .personal-note-actions { display:none !important; }
+
+
+/* Confort mobile : empêcher le débordement horizontal et le zoom des champs */
+@media (max-width: 700px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+
+  .page-shell,
+  .content,
+  .dashboard-content,
+  #devoirs,
+  #agenda-section,
+  #notes-section,
+  #volley-section,
+  .personal-notes-content {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Les rubriques restent accessibles sans élargir toute la page. */
+  .tabs {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* iOS ne déclenche plus son zoom automatique à la sélection d'un champ. */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Les zones volontairement défilantes gardent leur propre défilement. */
+  .week-calendar-scroll,
+  .homework-heatmap-scroll {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
