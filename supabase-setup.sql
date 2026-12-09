@@ -665,9 +665,10 @@ BEGIN
   UPDATE public.budget_goals
     SET saved_amount = saved_amount + ROUND(p_amount, 2)
     WHERE id = p_goal_id AND user_id = auth.uid()
+      AND saved_amount + ROUND(p_amount, 2) <= target_amount
     RETURNING * INTO updated_goal;
   IF updated_goal.id IS NULL THEN
-    RAISE EXCEPTION 'Objectif introuvable';
+    RAISE EXCEPTION 'Objectif introuvable ou montant supérieur au reste à économiser';
   END IF;
   INSERT INTO public.budget_goal_contributions(user_id, goal_id, amount)
     VALUES (auth.uid(), p_goal_id, ROUND(p_amount, 2))
