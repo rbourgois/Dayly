@@ -345,6 +345,8 @@ elements.budgetType.addEventListener("change", updateBudgetCategories);
 elements.budgetForm.addEventListener("submit", saveBudgetEntry);
 elements.budgetFilter.addEventListener("change", renderBudgetTransactions);
 elements.budgetCategoryFilter.addEventListener("change", renderBudgetTransactions);
+elements.budgetSearch.addEventListener("input", renderBudgetTransactions);
+elements.budgetSort.addEventListener("change", renderBudgetTransactions);
 for (const tab of elements.budgetViewTabs) tab.addEventListener("click", () => setBudgetView(tab.dataset.budgetView));
 elements.budgetAddCategory.addEventListener("click", () => openBudgetCategoryForm());
 elements.budgetCategoryCancel.addEventListener("click", closeBudgetCategoryForm);
@@ -717,6 +719,13 @@ async function saveBudgetEntry(event) {
   else budgetEntries.unshift(result.data);
   closeBudgetForm(); renderBudget();
 }
+async function duplicateBudgetEntry(entry){
+  if(!currentUser||viewOnlyOwnerId)return;
+  const payload={user_id:currentUser.id,type:entry.type,category:entry.category,amount:entry.amount,description:entry.description||"",entry_date:toIsoDate(new Date())};
+  const {data,error}=await supabaseClient.from("budget_entries").insert(payload).select("id,type,category,amount,description,entry_date,created_at").single();
+  if(error){showStorageError("Impossible de dupliquer cette opération : "+error.message);return;}
+  budgetEntries.unshift(data);renderBudget();
+}
 async function deleteBudgetEntry(id) {
   const entry = budgetEntries.find(item => item.id === id);
   if (!entry || !window.confirm("Supprimer cette opération ?")) return;
@@ -764,6 +773,7 @@ function renderBudgetTransactions() {
     if(currentUser&&!viewOnlyOwnerId) {
       const edit=document.createElement("button"); edit.type="button"; edit.className="edit-item"; edit.textContent="✎"; edit.setAttribute("aria-label","Modifier l'opération");
       edit.addEventListener("click",()=>openBudgetForm(entry));
+      const duplicate=document.createElement("button"); duplicate.type="button"; duplicate.className="duplicate-item"; duplicate.textContent="⧉"; duplicate.setAttribute("aria-label","Dupliquer l’opération"); duplicate.addEventListener("click",()=>duplicateBudgetEntry(entry));
       const duplicate=document.createElement("button"); duplicate.type="button"; duplicate.className="duplicate-item"; duplicate.textContent="⧉"; duplicate.setAttribute("aria-label","Dupliquer l’opération"); duplicate.addEventListener("click",()=>duplicateBudgetEntry(entry));
       const remove=document.createElement("button"); remove.type="button"; remove.className="delete-item"; remove.setAttribute("aria-label","Supprimer l'opération");
       remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';
@@ -828,7 +838,9 @@ function renderBudgetCategories() {
       const name=document.createElement("strong");name.textContent=category.name;
       const total=budgetEntries.filter(e=>e.type===type&&e.category===category.name).reduce((s,e)=>s+Number(e.amount),0);
       const sub=document.createElement("span");sub.textContent=budgetEntries.filter(e=>e.type===type&&e.category===category.name).length+" opération(s) · "+formatEuro(total);
-      label.append(name,sub);
+      const icon=document.createElement("span");icon.className="budget-category-icon";icon.textContent=category.icon||"●";icon.style.background=(category.color||"#8da77b")+"22";icon.style.color=category.color||"#8da77b";
+       const shareTotal=budgetEntries.filter(e=>e.type===type).reduce((sum,e)=>sum+Number(e.amount),0);const pct=shareTotal?Math.round(total/shareTotal*100):0;const shareText=document.createElement("span");shareText.className="budget-category-share";shareText.textContent=pct+" % du total";
+       label.append(icon,name,sub,shareText);
       const actions=document.createElement("div");actions.className="budget-category-actions";
       const view=document.createElement("button");view.type="button";view.className="budget-category-view";view.textContent="Voir les opérations";
       view.addEventListener("click",()=>{elements.budgetFilter.value=type;elements.budgetCategoryFilter.value=category.name;setBudgetView("operations");renderBudgetTransactions();});
@@ -836,7 +848,7 @@ function renderBudgetCategories() {
       if(currentUser&&!viewOnlyOwnerId){
         const edit=document.createElement("button");edit.type="button";edit.className="edit-item";edit.textContent="✎";edit.setAttribute("aria-label","Modifier "+category.name);edit.addEventListener("click",()=>openBudgetCategoryForm(category));
         const remove=document.createElement("button");remove.type="button";remove.className="delete-item";remove.setAttribute("aria-label","Supprimer "+category.name);remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';remove.addEventListener("click",()=>deleteBudgetCategory(category.id));
-        actions.append(edit,remove);
+        actions.append(edit,duplicate,remove);
       }
       row.append(label,actions);container.append(row);
     }
@@ -874,8 +886,9 @@ function renderBudgetStatistics() {
   const byCategory=new Map();for(const e of selected.filter(x=>x.type==="expense"))byCategory.set(e.category,(byCategory.get(e.category)||0)+Number(e.amount));
   elements.budgetStatCategoryList.replaceChildren();
   const cats=[...byCategory.entries()].sort((a,b)=>b[1]-a[1]);
+   const expenseTotal=selected.filter(e=>e.type==="expense").reduce((sum,e)=>sum+Number(e.amount),0);
   if(!cats.length){const empty=document.createElement("p");empty.className="budget-category-empty";empty.textContent="Aucune dépense sur cette période.";elements.budgetStatCategoryList.append(empty);}
-  for(const [name,total] of cats){const row=document.createElement("div");row.className="budget-stat-category-row";const label=document.createElement("span");label.textContent=name;const amount=document.createElement("strong");amount.textContent=formatEuro(total);row.append(label,amount);elements.budgetStatCategoryList.append(row);}
+  for(const [name,total] of cats){const row=document.createElement("div");row.className="budget-stat-category-row";const label=document.createElement("span");label.textContent=name+" · "+(expenseTotal?Math.round(total/expenseTotal*100):0)+" %";const amount=document.createElement("strong");amount.textContent=formatEuro(total);row.append(label,amount);elements.budgetStatCategoryList.append(row);}
 }
 
 function openBudgetGoalForm(goal=null){
@@ -903,34 +916,41 @@ async function deleteBudgetGoal(id){
   budgetGoals=budgetGoals.filter(g=>g.id!==id);renderBudgetGoals();
 }
 function renderBudgetGoals(){
-  if(!elements.budgetGoalsList)return;elements.budgetGoalsList.replaceChildren();
-  elements.budgetGoalsEmpty.hidden=budgetGoals.length>0;
+  if(!elements.budgetGoalsList)return;
+  elements.budgetGoalsList.replaceChildren();elements.budgetGoalsEmpty.hidden=budgetGoals.length>0;
+  const today=new Date();today.setHours(0,0,0,0);
   for(const goal of budgetGoals){
     const card=document.createElement("article");card.className="budget-goal-card";
     const head=document.createElement("div");head.className="budget-goal-head";
     const name=document.createElement("h3");name.textContent=goal.name;
+    const remaining=Math.max(0,Number(goal.target_amount)-Number(goal.saved_amount));
     const percent=Math.min(100,Math.round(Number(goal.saved_amount)/Number(goal.target_amount)*100));
-    const amount=document.createElement("strong");amount.textContent=percent+" %";
-    head.append(name,amount);
+    const amount=document.createElement("strong");amount.textContent=percent+" %";head.append(name,amount);
     const track=document.createElement("div");track.className="budget-goal-track";
     const fill=document.createElement("span");fill.style.width=percent+"%";track.append(fill);
-    const detail=document.createElement("p");detail.textContent=formatEuro(goal.saved_amount)+" économisés sur "+formatEuro(goal.target_amount)+(goal.target_date?" · objectif pour le "+formatDate(goal.target_date):"");
+    const detail=document.createElement("p");detail.textContent=formatEuro(goal.saved_amount)+" économisés sur "+formatEuro(goal.target_amount)+(goal.target_date?" · échéance "+formatDate(goal.target_date):"");
+    const remainingLine=document.createElement("p");remainingLine.className="budget-goal-remaining";remainingLine.textContent=remaining>0?"Encore "+formatEuro(remaining)+" à économiser":"Objectif atteint !";
+    const status=document.createElement("span");status.className="budget-goal-status";let statusText="En cours",statusClass="in-progress";
+    if(remaining<=0){statusText="Atteint";statusClass="achieved";}else if(goal.target_date&&new Date(goal.target_date+"T00:00:00")<today){statusText="En retard";statusClass="late";}
+    status.textContent=statusText;status.classList.add(statusClass);
+    const estimate=document.createElement("p");estimate.className="budget-goal-estimate";
+    if(remaining>0&&goal.target_date){const days=Math.max(0,Math.ceil((new Date(goal.target_date+"T00:00:00")-today)/86400000));const months=Math.max(1,Math.ceil(days/30));estimate.textContent="À mettre de côté : environ "+formatEuro(remaining/months)+" / mois";}
+    else if(remaining<=0)estimate.textContent="Tu as atteint ton objectif.";else estimate.textContent="Ajoute une date cible pour estimer l'effort mensuel.";
     const actions=document.createElement("div");actions.className="budget-goal-actions";
     if(currentUser&&!viewOnlyOwnerId){
-      const addMoney=document.createElement("button");addMoney.type="button";addMoney.className="budget-goal-add-money";addMoney.textContent="+ Ajouter de l'argent";addMoney.addEventListener("click",()=>{amountForm.hidden=!amountForm.hidden;if(!amountForm.hidden)amountInput.focus();});
+      const addMoney=document.createElement("button");addMoney.type="button";addMoney.className="budget-goal-add-money";addMoney.textContent="+ Ajouter de l'argent";addMoney.disabled=remaining<=0;addMoney.addEventListener("click",()=>{amountForm.hidden=!amountForm.hidden;if(!amountForm.hidden)amountInput.focus();});
       const edit=document.createElement("button");edit.type="button";edit.className="edit-item";edit.textContent="✎";edit.setAttribute("aria-label","Modifier "+goal.name);edit.addEventListener("click",()=>openBudgetGoalForm(goal));
       const remove=document.createElement("button");remove.type="button";remove.className="delete-item";remove.setAttribute("aria-label","Supprimer "+goal.name);remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';remove.addEventListener("click",()=>deleteBudgetGoal(goal.id));actions.append(addMoney,edit,remove);
     }
     const amountForm=document.createElement("form");amountForm.className="budget-goal-contribution";amountForm.hidden=true;
-    const amountInput=document.createElement("input");amountInput.type="number";amountInput.min="0.01";amountInput.step="0.01";amountInput.placeholder="Montant en €";amountInput.setAttribute("aria-label","Somme à ajouter pour "+goal.name);amountInput.required=true;
-    const amountSubmit=document.createElement("button");amountSubmit.type="submit";amountSubmit.className="primary-button";amountSubmit.textContent="Valider";
-    amountForm.append(amountInput,amountSubmit);
-    amountForm.addEventListener("submit",async event=>{event.preventDefault();const addition=Number(amountInput.value);if(!Number.isFinite(addition)||addition<=0)return;amountSubmit.disabled=true;const newSaved=Math.round((Number(goal.saved_amount)+addition)*100)/100;const {data,error}=await supabaseClient.from("budget_goals").update({saved_amount:newSaved}).eq("id",goal.id).eq("user_id",currentUser.id).select("id,name,target_amount,saved_amount,target_date,created_at").single();amountSubmit.disabled=false;if(error){showStorageError("Impossible d'ajouter cette somme : "+error.message);return;}budgetGoals=budgetGoals.map(item=>item.id===goal.id?data:item);renderBudgetGoals();});
-    card.append(head,track,detail,actions,amountForm);elements.budgetGoalsList.append(card);
+    const amountInput=document.createElement("input");amountInput.type="number";amountInput.min="0.01";amountInput.step="0.01";amountInput.max=String(remaining);amountInput.placeholder="Montant en €";amountInput.setAttribute("aria-label","Somme à ajouter pour "+goal.name);amountInput.required=true;
+    const amountSubmit=document.createElement("button");amountSubmit.type="submit";amountSubmit.className="primary-button";amountSubmit.textContent="Valider";amountForm.append(amountInput,amountSubmit);
+    amountForm.addEventListener("submit",async event=>{event.preventDefault();const addition=Math.round(Number(amountInput.value)*100)/100;if(!Number.isFinite(addition)||addition<=0||addition>remaining){amountInput.setCustomValidity("Le montant doit être positif et ne pas dépasser le montant restant.");amountInput.reportValidity();return;}amountInput.setCustomValidity("");amountSubmit.disabled=true;const {data,error}=await supabaseClient.rpc("add_budget_goal_contribution",{p_goal_id:goal.id,p_amount:addition});amountSubmit.disabled=false;if(error){showStorageError("Impossible d'ajouter cette somme : "+error.message+" Vérifie que la migration Budget a été exécutée.");return;}if(data?.goal)budgetGoals=budgetGoals.map(item=>item.id===goal.id?data.goal:item);if(data?.contribution)budgetGoalContributions.unshift(data.contribution);renderBudgetGoals();});
+    card.append(head,status,track,detail,remainingLine,estimate,actions,amountForm);elements.budgetGoalsList.append(card);
   }
+  if(elements.budgetGoalHistory){elements.budgetGoalHistory.replaceChildren();const history=budgetGoalContributions.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));if(!history.length){const empty=document.createElement("p");empty.className="budget-category-empty";empty.textContent="Aucune contribution enregistrée pour le moment.";elements.budgetGoalHistory.append(empty);}for(const item of history.slice(0,30)){const row=document.createElement("div");row.className="budget-goal-history-row";const goal=budgetGoals.find(g=>g.id===item.goal_id);const label=document.createElement("span");label.textContent=(goal?.name??"Objectif supprimé")+" · "+new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(item.created_at));const value=document.createElement("strong");value.textContent="+"+formatEuro(item.amount);row.append(label,value);elements.budgetGoalHistory.append(row);}}
   if(viewOnlyOwnerId){elements.budgetAddGoal.hidden=true;elements.budgetEmptyGoalAdd.hidden=true;}
 }
-
 async function loadPersonalNotes() {
   const { data, error } = await supabaseClient.from("personal_notes")
     .select("id,title,content,color,created_at,updated_at")
