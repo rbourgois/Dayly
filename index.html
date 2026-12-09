@@ -64,6 +64,7 @@
           <button class="tab" type="button" data-module="volley" data-main-tab="volley" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 5.3c3.5 1.2 6.2 4.2 7 8M18.8 7.5c-3.1 1.5-5.1 4.7-5.3 8.2M5.2 17.5c3.2-1.7 7-1.8 10.1-.1"/></svg><span class="mobile-tab-label">Volley</span></button>
         </nav>
 
+          <button class="tab" type="button" data-module="budget" data-main-tab="budget" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M8 6V4m8 2V4m-9 9h3m-3 3h7"/></svg><span class="mobile-tab-label">Budget</span></button>
         <section class="content settings-content" id="settings-section" aria-labelledby="settings-title" hidden>
           <div class="page-heading settings-page-heading">
             <button class="settings-close-button" id="close-settings" type="button" aria-label="Retour à l’accueil" title="Retour à l’accueil"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
@@ -97,6 +98,7 @@
                 <label class="module-preference"><span><strong>Mémos</strong><small>Notes personnelles et idées</small></span><input type="checkbox" id="module-bloc-notes" checked></label>
                 <label class="module-preference"><span><strong>Agenda</strong><small>Événements et calendrier</small></span><input type="checkbox" id="module-agenda" checked></label>
                 <label class="module-preference"><span><strong>Sport</strong><small>Matchs et statistiques sportives</small></span><input type="checkbox" id="module-volley" checked></label>
+                <label class="module-preference"><span><strong>Budget</strong><small>Revenus, dépenses et suivi de ton solde</small></span><input type="checkbox" id="module-budget"></label>
               </div>
             </section>
             <div class="settings-actions">
@@ -361,6 +363,42 @@
               <p>Ajoute un rendez-vous ou un événement pour commencer à remplir ton agenda.</p>
               <button class="text-button" id="empty-event-add" type="button">＋ Ajouter un événement</button>
             </div>
+          </section>
+        </section>
+
+        <section class="content budget-content" id="budget-section" data-module="budget" aria-labelledby="budget-title" hidden>
+          <div class="page-heading budget-heading">
+            <div>
+              <p class="eyebrow">Mon organisation financière</p>
+              <h1 id="budget-title">Budget<span class="heading-dot">.</span></h1>
+              <p class="intro">Suis simplement tes revenus et tes dépenses.</p>
+            </div>
+            <button class="primary-button" id="budget-toggle-form" type="button">＋ Ajouter une opération</button>
+          </div>
+
+          <section class="budget-summary" aria-label="Résumé du budget">
+            <article class="budget-summary-card budget-balance-card"><span>Solde</span><strong id="budget-balance">0,00 €</strong><small>Revenus moins dépenses</small></article>
+            <article class="budget-summary-card"><span>Revenus</span><strong id="budget-income-total">0,00 €</strong><small>Total enregistré</small></article>
+            <article class="budget-summary-card"><span>Dépenses</span><strong id="budget-expense-total">0,00 €</strong><small>Total enregistré</small></article>
+          </section>
+
+          <form id="budget-form" class="budget-form-card" hidden>
+            <div class="budget-form-heading"><div><p class="eyebrow">Nouvelle opération</p><h2 id="budget-form-title">Ajouter une opération</h2></div><button class="text-button" id="budget-cancel" type="button">Annuler</button></div>
+            <div class="budget-form-grid">
+              <label>Type<select id="budget-type" required><option value="expense">Dépense</option><option value="income">Revenu</option></select></label>
+              <label>Montant (€)<input id="budget-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex. 24,90" required></label>
+              <label>Catégorie<select id="budget-category" required></select></label>
+              <label>Date<input id="budget-date" type="date" required></label>
+              <label class="budget-description-field">Description<input id="budget-description" type="text" maxlength="100" placeholder="Ex. Courses, abonnement…"></label>
+            </div>
+            <p class="form-error" id="budget-error" role="alert" hidden></p>
+            <div class="budget-form-actions"><button class="primary-button" id="budget-submit" type="submit">Enregistrer</button></div>
+          </form>
+
+          <section class="budget-transactions-panel">
+            <div class="budget-list-heading"><div><h2>Historique</h2><p id="budget-entry-count">0 opération</p></div><label class="budget-filter-label">Afficher<select id="budget-filter"><option value="all">Tout</option><option value="expense">Dépenses</option><option value="income">Revenus</option></select></label></div>
+            <div id="budget-transactions" class="budget-transactions"></div>
+            <div id="budget-empty" class="empty-state" hidden><span class="empty-state-icon" aria-hidden="true">€</span><h3>Aucune opération</h3><p>Ajoute un revenu ou une dépense pour commencer ton suivi.</p><button class="text-button" id="budget-empty-add" type="button">＋ Ajouter une opération</button></div>
           </section>
         </section>
 
