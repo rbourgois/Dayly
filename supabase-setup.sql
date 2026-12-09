@@ -414,3 +414,33 @@ NOTIFY pgrst, 'reload schema';
 -- générer automatiquement l'identifiant de chaque nouveau devoir.
 ALTER TABLE public.assignments
   ALTER COLUMN id SET DEFAULT gen_random_uuid();
+
+
+-- Budget personnel : revenus et dépenses propres à chaque utilisateur.
+CREATE TABLE IF NOT EXISTS public.budget_entries (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL CHECK (type IN ('income', 'expense')),
+  category TEXT NOT NULL,
+  amount NUMERIC(12,2) NOT NULL CHECK (amount > 0),
+  description TEXT NOT NULL DEFAULT '',
+  entry_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS budget_entries_user_date_idx
+  ON public.budget_entries (user_id, entry_date DESC, created_at DESC);
+ALTER TABLE public.budget_entries ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Users can view their own budget entries" ON public.budget_entries;
+CREATE POLICY "Users can view their own budget entries" ON public.budget_entries
+  FOR SELECT TO authenticated USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can insert their own budget entries" ON public.budget_entries;
+CREATE POLICY "Users can insert their own budget entries" ON public.budget_entries
+  FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can update their own budget entries" ON public.budget_entries;
+CREATE POLICY "Users can update their own budget entries" ON public.budget_entries
+  FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can delete their own budget entries" ON public.budget_entries;
+CREATE POLICY "Users can delete their own budget entries" ON public.budget_entries
+  FOR DELETE TO authenticated USING (auth.uid() = user_id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.budget_entries TO authenticated;
+NOTIFY pgrst, 'reload schema';
