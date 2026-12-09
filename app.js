@@ -254,7 +254,16 @@ initializeAuthentication();
 
 elements.authForm.addEventListener("submit", handleAuthentication);
 elements.openSettings.addEventListener("click", () => setMainSection("parametres"));
-elements.closeSettings.addEventListener("click", () => setMainSection("accueil"));
+elements.closeSettings.addEventListener("click", (event) => {
+  event.preventDefault();
+  setMainSection("accueil");
+});
+document.addEventListener("click", (event) => {
+  const closeButton = event.target.closest("#close-settings");
+  if (!closeButton) return;
+  event.preventDefault();
+  setMainSection("accueil");
+});
 elements.preferencesForm.addEventListener("submit", saveUserPreferences);
 elements.dashboardAddAssignment.addEventListener("click", () => openForm());
 elements.dashboardAddGrade.addEventListener("click", () => openGradeForm());
@@ -755,7 +764,11 @@ function setMainSection(section) {
   elements.personalNotesSection.hidden = !blocNotes;
   elements.agendaSection.hidden = !agenda;
   elements.volleySection.hidden = !volley;
-  document.querySelector(".tabs").hidden = settings;
+  const mainNavigation = document.querySelector(".tabs");
+  if (mainNavigation) {
+    mainNavigation.hidden = settings;
+    mainNavigation.setAttribute("aria-hidden", String(settings));
+  }
   for (const tab of elements.mainTabs) {
     const active = tab.dataset.mainTab === section;
     tab.classList.toggle("is-active", active);
