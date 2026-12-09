@@ -883,6 +883,12 @@ function renderBudgetStatistics() {
     for(const [kind,value] of [["income",point.income],["expense",point.expense]]){const bar=document.createElement("span");bar.className="budget-stat-bar "+kind;bar.style.height=Math.max(value?3:0,value/max*100)+"%";bar.title=(kind==="income"?"Revenus":"Dépenses")+" : "+formatEuro(value);bars.append(bar);}
     const label=document.createElement("small");label.textContent=point.label;group.append(bars,label);elements.budgetStatChart.append(group);
   }
+  if(elements.budgetStatBalanceChart){
+    elements.budgetStatBalanceChart.replaceChildren();
+    let running=0;const balances=points.map(point=>(running+=point.income-point.expense));
+    const balanceMax=Math.max(1,...balances.map(value=>Math.abs(value)));
+    balances.forEach((value,index)=>{const group=document.createElement("div");group.className="budget-balance-point";const bar=document.createElement("span");bar.className=value>=0?"positive":"negative";bar.style.height=Math.max(Math.abs(value)?3:0,Math.abs(value)/balanceMax*100)+"%";bar.title=points[index].label+" · "+formatEuro(value);const label=document.createElement("small");label.textContent=points[index].label;group.append(bar,label);elements.budgetStatBalanceChart.append(group);});
+  }
   const byCategory=new Map();for(const e of selected.filter(x=>x.type==="expense"))byCategory.set(e.category,(byCategory.get(e.category)||0)+Number(e.amount));
   elements.budgetStatCategoryList.replaceChildren();
   const cats=[...byCategory.entries()].sort((a,b)=>b[1]-a[1]);
