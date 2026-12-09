@@ -141,6 +141,13 @@ const elements = {
   closeEventForm: document.querySelector("#close-event-form"),
   cancelEventForm: document.querySelector("#cancel-event-form"),
   mainTabs: [...document.querySelectorAll("[data-main-tab]")],
+  settingsSection: document.querySelector("#settings-section"),
+  openSettings: document.querySelector("#open-settings"),
+  preferencesForm: document.querySelector("#preferences-form"),
+  profileType: document.querySelector("#profile-type"),
+  preferenceModules: Object.fromEntries(["devoirs","notes","bloc-notes","agenda","volley"].map(name => [name, document.querySelector("#module-" + name)])),
+  preferencesFeedback: document.querySelector("#preferences-feedback"),
+  savePreferences: document.querySelector("#save-preferences"),
   openGradeForm: document.querySelector("#open-grade-form"),
   gradeDialog: document.querySelector("#grade-dialog"),
   gradeForm: document.querySelector("#grade-form"),
@@ -245,6 +252,8 @@ renderAssignments();
 initializeAuthentication();
 
 elements.authForm.addEventListener("submit", handleAuthentication);
+elements.openSettings.addEventListener("click", () => setMainSection("parametres"));
+elements.preferencesForm.addEventListener("submit", saveUserPreferences);
 elements.dashboardAddAssignment.addEventListener("click", () => openForm());
 elements.dashboardAddGrade.addEventListener("click", () => openGradeForm());
 elements.dashboardAddEvent.addEventListener("click", () => openEventForm());
@@ -458,6 +467,7 @@ async function showGuestWorkspace(data) {
   elements.signOut.textContent = "Quitter l'accès invité";
   elements.accountEmail.textContent = "Consultation invitée";
   elements.openSharing.hidden = true;
+  elements.openSettings.hidden = true;
   elements.appMain.classList.add("is-view-only");
   setMainSection("accueil");
   renderAssignments();
@@ -730,11 +740,13 @@ function appendDashboardEmpty(container, message) {
 
 function setMainSection(section) {
   const dashboard = section === "accueil";
+  const settings = section === "parametres";
   const devoirs = section === "devoirs";
   const notes = section === "notes";
   const blocNotes = section === "bloc-notes";
   const agenda = section === "agenda";
   const volley = section === "volley";
+  elements.settingsSection.hidden = !settings;
   elements.dashboardSection.hidden = !dashboard;
   document.querySelector("#devoirs").hidden = !devoirs;
   elements.notesSection.hidden = !notes;
@@ -1687,6 +1699,60 @@ async function deleteGrade(id) {
   renderGrades();
 }
 
+
+const DEFAULT_DAYLY_PREFERENCES = {
+  profile: "multi",
+  modules: { devoirs: true, notes: true, "bloc-notes": true, agenda: true, volley: true }
+};
+let daylyPreferences = structuredClone(DEFAULT_DAYLY_PREFERENCES);
+
+function loadPreferencesFromUser() {
+  const saved = currentUser?.user_metadata?.dayly_preferences ?? {};
+  daylyPreferences = {
+    profile: ["multi","student","sport","work","personal"].includes(saved.profile) ? saved.profile : "multi",
+    modules: { ...DEFAULT_DAYLY_PREFERENCES.modules, ...(saved.modules ?? {}) }
+  };
+  if (!elements.preferencesForm) return;
+  elements.profileType.value = daylyPreferences.profile;
+  for (const [name, input] of Object.entries(elements.preferenceModules)) {
+    if (input) input.checked = daylyPreferences.modules[name] !== false;
+  }
+  applyModulePreferences();
+}
+
+function applyModulePreferences() {
+  for (const node of document.querySelectorAll("[data-module]")) {
+    const enabled = daylyPreferences.modules[node.dataset.module] !== false;
+    node.hidden = !enabled;
+  }
+  const activeTab = elements.mainTabs.find(tab => tab.classList.contains("is-active"));
+  if (activeTab && daylyPreferences.modules[activeTab.dataset.mainTab] === false) {
+    setMainSection("accueil");
+  }
+}
+
+async function saveUserPreferences(event) {
+  event.preventDefault();
+  if (!currentUser || viewOnlyOwnerId) return;
+  const next = {
+    profile: elements.profileType.value,
+    modules: Object.fromEntries(Object.entries(elements.preferenceModules).map(([name,input]) => [name, Boolean(input?.checked)]))
+  };
+  elements.savePreferences.disabled = true;
+  elements.preferencesFeedback.textContent = "Enregistrement…";
+  const { data, error } = await supabaseClient.auth.updateUser({ data: { dayly_preferences: next } });
+  elements.savePreferences.disabled = false;
+  if (error) {
+    elements.preferencesFeedback.textContent = "Impossible d'enregistrer tes préférences. Réessaie.";
+    console.error("Dayly preferences:", error);
+    return;
+  }
+  currentUser = data.user ?? currentUser;
+  daylyPreferences = next;
+  applyModulePreferences();
+  elements.preferencesFeedback.textContent = "Préférences enregistrées sur ton compte.";
+}
+
 function renderAuthenticationMode() {
   const isSignup = authMode === "signup";
   elements.authTitle.textContent = isSignup ? "Créer mon compte" : "Connexion";
@@ -1723,6 +1789,7 @@ async function initializeAuthentication() {
 
 async function handleSession(session) {
   currentUser = session?.user ?? null;
+  loadPreferencesFromUser();
   elements.authPanel.hidden = Boolean(currentUser);
   elements.appMain.hidden = !currentUser;
   elements.signOut.hidden = !currentUser;
@@ -1730,6 +1797,7 @@ async function handleSession(session) {
   viewOnlyOwnerId = null;
   activeDataOwnerId = currentUser?.id ?? null;
   elements.openSharing.hidden = !currentUser;
+  elements.openSettings.hidden = !currentUser;
   elements.appMain.classList.remove("is-view-only");
   if (currentUser) {
     setMainSection("accueil");
@@ -1739,6 +1807,8 @@ async function handleSession(session) {
     activeDataOwnerId = viewOnlyOwnerId || currentUser.id;
     elements.appMain.classList.toggle("is-view-only", Boolean(viewOnlyOwnerId));
     elements.openSharing.textContent = viewOnlyOwnerId ? "Accès consultation" : "Accès / partage";
+    elements.openSettings.hidden = Boolean(viewOnlyOwnerId);
+    applyModulePreferences();
   }
   if (!currentUser) {
     assignments = [];
