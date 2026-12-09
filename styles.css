@@ -4648,3 +4648,9 @@ nav.tabs[hidden] {
   .budget-category-actions { justify-content:flex-end; }
   .budget-category-progress { max-width:none; }
 }
+
+
+/* Rubriques Budget : une liste unique d'enveloppes, sans séparation revenus/dépenses. */
+#budget-categories-panel .budget-category-groups { grid-template-columns:minmax(0,1fr); }
+#budget-categories-panel .budget-category-panel { padding:0; border:0; background:transparent; }
+#budget-categories-panel .budget-category-row { background:var(--white); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:10px; }
