@@ -4600,3 +4600,37 @@ nav.tabs[hidden] {
   .budget-goal-history-card { padding: 15px; }
   .budget-goal-history-row { align-items: flex-start; }
 }
+
+
+/* Budget : palette distincte et stable pour les trois indicateurs principaux. */
+#budget-section .budget-summary-card:nth-child(1) {
+  background: linear-gradient(135deg, #f0edff, #faf9ff);
+  border-color: #ded8fb;
+}
+#budget-section .budget-summary-card:nth-child(1) strong { color: #6956b5; }
+#budget-section .budget-summary-card:nth-child(2) {
+  background: linear-gradient(135deg, #eaf6ed, #f8fcf8);
+  border-color: #d3ead9;
+}
+#budget-section .budget-summary-card:nth-child(2) strong { color: #398451; }
+#budget-section .budget-summary-card:nth-child(3) {
+  background: linear-gradient(135deg, #fff0ed, #fff9f7);
+  border-color: #f2d9d2;
+}
+#budget-section .budget-summary-card:nth-child(3) strong { color: #bd6557; }
+
+/* Icône de duplication nette, sans caractère typographique ambigu. */
+#budget-section .duplicate-item {
+  display: inline-grid;
+  place-items: center;
+  padding: 7px;
+}
+#budget-section .duplicate-item svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
