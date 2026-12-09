@@ -182,3 +182,5 @@ NOTIFY pgrst, 'reload schema';
 -- depuis les opérations existantes : aucun historique n'est supprimé.
 ALTER TABLE public.budget_categories
   ADD COLUMN IF NOT EXISTS budget_amount NUMERIC(12,2) NOT NULL DEFAULT 0;
+
+NOTIFY pgrst, 'reload schema';
