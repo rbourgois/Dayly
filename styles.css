@@ -4153,3 +4153,27 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
     font-size: 12px;
   }
 }
+
+/* Taille et rendu définitifs des icônes de navigation mobile */
+@media (max-width: 700px) {
+  .tabs .tab > svg.mobile-tab-icon {
+    display: block !important;
+    width: 19px !important;
+    min-width: 19px !important;
+    max-width: 19px !important;
+    height: 19px !important;
+    min-height: 19px !important;
+    max-height: 19px !important;
+    flex: 0 0 19px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: visible;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.55 !important;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: inherit;
+    transform: none !important;
+  }
+}
