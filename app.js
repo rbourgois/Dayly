@@ -611,29 +611,35 @@ const formatEuro = value => new Intl.NumberFormat("fr-FR", { style: "currency", 
 const budgetDateParts = value => { const [y,m,d] = value.split("-").map(Number); return { year:y, month:m, day:d }; };
 
 async function loadBudgetData() {
-  const [entryResult, categoryResult, goalResult, contributionResult] = await Promise.all([
+  // Les opérations et catégories sont le cœur du Budget : les objectifs ne doivent
+  // jamais empêcher leur affichage si leur migration facultative est absente.
+  const [entryResult, categoryResult] = await Promise.all([
     supabaseClient.from("budget_entries").select("id,type,category,amount,description,entry_date,created_at").eq("user_id", activeDataOwnerId).order("entry_date", { ascending: false }).order("created_at", { ascending: false }),
-    supabaseClient.from("budget_categories").select("id,type,name,color,icon,created_at").eq("user_id", activeDataOwnerId).order("name"),
-    supabaseClient.from("budget_goals").select("id,name,target_amount,saved_amount,target_date,created_at").eq("user_id", activeDataOwnerId).order("created_at", { ascending: false }),
-    supabaseClient.from("budget_goal_contributions").select("id,goal_id,amount,created_at").eq("user_id", activeDataOwnerId).order("created_at", { ascending: false })
+    supabaseClient.from("budget_categories").select("id,type,name,color,icon,created_at").eq("user_id", activeDataOwnerId).order("name")
   ]);
-  const failedBudgetQuery = [
-    { label: "opérations (budget_entries)", result: entryResult },
-    { label: "catégories (budget_categories)", result: categoryResult },
-    { label: "objectifs (budget_goals)", result: goalResult },
-    { label: "historique des versements (budget_goal_contributions)", result: contributionResult }
-  ].find(item => item.result.error);
-  if (failedBudgetQuery) {
-    const error = failedBudgetQuery.result.error;
-    showStorageError("Chargement du Budget impossible — " + failedBudgetQuery.label + " : " + error.message);
-    console.error("Dayly Budget loading error:", failedBudgetQuery.label, error);
+  if (entryResult.error || categoryResult.error) {
+    const failed = entryResult.error
+      ? { label: "opérations (budget_entries)", error: entryResult.error }
+      : { label: "catégories (budget_categories)", error: categoryResult.error };
+    showStorageError("Chargement du Budget impossible — " + failed.label + " : " + failed.error.message);
+    console.error("Dayly Budget loading error:", failed.label, failed.error);
     return;
   }
   budgetEntries = entryResult.data ?? [];
   budgetCategories = categoryResult.data ?? [];
-  budgetGoals = goalResult.data ?? [];
-  budgetGoalContributions = contributionResult.data ?? [];
-  // Importer les catégories déjà utilisées avant la mise à jour, sans perdre les anciennes opérations.
+
+  // Les objectifs et leur historique sont chargés indépendamment.
+  const [goalResult, contributionResult] = await Promise.all([
+    supabaseClient.from("budget_goals").select("id,name,target_amount,saved_amount,target_date,created_at").eq("user_id", activeDataOwnerId).order("created_at", { ascending: false }),
+    supabaseClient.from("budget_goal_contributions").select("id,goal_id,amount,created_at").eq("user_id", activeDataOwnerId).order("created_at", { ascending: false })
+  ]);
+  budgetGoals = goalResult.error ? [] : (goalResult.data ?? []);
+  budgetGoalContributions = contributionResult.error ? [] : (contributionResult.data ?? []);
+  if (goalResult.error || contributionResult.error) {
+    console.warn("Dayly Budget: objectifs ou historique indisponibles.", goalResult.error || contributionResult.error);
+  }
+
+  // Recréer les catégories manquantes uniquement pour les opérations déjà existantes.
   const known = new Set(budgetCategories.map(item => item.type + "|" + item.name.toLocaleLowerCase("fr")));
   const toCreate = [];
   for (const item of budgetEntries.map(entry => ({type:entry.type,name:entry.category}))) {
@@ -642,8 +648,10 @@ async function loadBudgetData() {
   }
   if (toCreate.length) {
     const { data, error } = await supabaseClient.from("budget_categories").insert(toCreate).select("id,type,name,color,icon,created_at");
-    if (error) { showStorageError("Impossible de créer les catégories de départ : " + error.message); return; }
-    budgetCategories = [...budgetCategories, ...(data ?? [])];
+    if (error) {
+      showStorageError("Les opérations sont chargées, mais certaines catégories n'ont pas pu être recréées : " + error.message);
+      console.error("Dayly Budget category recovery error:", error);
+    } else budgetCategories = [...budgetCategories, ...(data ?? [])];
   }
   renderBudget();
 }
@@ -780,7 +788,7 @@ function renderBudgetTransactions() {
     if(currentUser&&!viewOnlyOwnerId) {
       const edit=document.createElement("button"); edit.type="button"; edit.className="edit-item"; edit.textContent="✎"; edit.setAttribute("aria-label","Modifier l'opération");
       edit.addEventListener("click",()=>openBudgetForm(entry));
-      const duplicate=document.createElement("button"); duplicate.type="button"; duplicate.className="duplicate-item"; duplicate.textContent="⧉"; duplicate.setAttribute("aria-label","Dupliquer l’opération"); duplicate.addEventListener("click",()=>duplicateBudgetEntry(entry));
+      const duplicate=document.createElement("button"); duplicate.type="button"; duplicate.className="duplicate-item"; duplicate.setAttribute("aria-label","Dupliquer l’opération"); duplicate.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg>'; duplicate.addEventListener("click",()=>duplicateBudgetEntry(entry));
       const remove=document.createElement("button"); remove.type="button"; remove.className="delete-item"; remove.setAttribute("aria-label","Supprimer l'opération");
       remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';
       remove.addEventListener("click",()=>deleteBudgetEntry(entry.id)); actions.append(edit,duplicate,remove);
