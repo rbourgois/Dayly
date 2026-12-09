@@ -825,6 +825,9 @@ function renderBudgetCategories() {
       const sub=document.createElement("span");sub.textContent=budgetEntries.filter(e=>e.type===type&&e.category===category.name).length+" opération(s) · "+formatEuro(total);
       label.append(name,sub);
       const actions=document.createElement("div");actions.className="budget-category-actions";
+      const view=document.createElement("button");view.type="button";view.className="budget-category-view";view.textContent="Voir les opérations";
+      view.addEventListener("click",()=>{elements.budgetFilter.value=type;elements.budgetCategoryFilter.value=category.name;setBudgetView("operations");renderBudgetTransactions();});
+      actions.append(view);
       if(currentUser&&!viewOnlyOwnerId){
         const edit=document.createElement("button");edit.type="button";edit.className="edit-item";edit.textContent="✎";edit.setAttribute("aria-label","Modifier "+category.name);edit.addEventListener("click",()=>openBudgetCategoryForm(category));
         const remove=document.createElement("button");remove.type="button";remove.className="delete-item";remove.setAttribute("aria-label","Supprimer "+category.name);remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';remove.addEventListener("click",()=>deleteBudgetCategory(category.id));
