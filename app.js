@@ -3034,37 +3034,3 @@ async function removeFromPlanning(assignmentId, plannedDate) {
   );
   renderAssignments();
 }
-
-
-/* Aides contextuelles Dayly */
-const DAYLY_HELP = {
-  home: { title: "Accueil", text: "L’accueil rassemble les informations importantes de tes modules : devoirs à venir, événements, moyenne et résultats sportifs. Les raccourcis permettent d’ajouter rapidement un élément sans chercher dans les rubriques." },
-  homework: { title: "Mes devoirs", text: "Ajoute chaque travail à faire avec un titre, une matière et une date limite. Tu peux marquer un devoir comme terminé, le rechercher et filtrer la liste. Dans Planning, répartis tes devoirs sur les jours de la semaine ; dans Statistiques, consulte ton activité et ton évolution." },
-  memos: { title: "Bloc-notes", text: "Enregistre ici tes idées, rappels et informations personnelles. Tu peux créer une note, la modifier, choisir sa couleur et la supprimer. Tes notes sont synchronisées avec ton compte Dayly." },
-  agenda: { title: "Agenda", text: "Ajoute tes rendez-vous, sorties et événements avec leur date et leurs horaires. Utilise les flèches pour naviguer dans les jours et retrouver ce qui est prévu. Les événements sont enregistrés sur ton compte." },
-  budget: { title: "Budget", text: "Opérations : enregistre tes revenus et dépenses. Catégories : crée tes propres catégories et consulte les opérations associées. Statistiques : compare tes revenus, dépenses et ton solde par mois ou par année. Objectifs : fixe une somme à atteindre et ajoute progressivement de l’argent à ton épargne." },
-  volley: { title: "Volley", text: "Programme les prochains matchs ou ajoute un résultat déjà joué. Classe-les par catégorie et compétition, puis consulte les statistiques pour suivre les résultats de l’équipe." },
-  grades: { title: "Notes", text: "Ajoute une note en indiquant son titre, sa matière, son résultat et son coefficient. Dayly calcule les moyennes par matière et la moyenne générale en tenant compte des coefficients. Les graphiques permettent de visualiser les résultats." }
-};
-function openDaylyHelp(key) {
-  const help = DAYLY_HELP[key];
-  if (!help) return;
-  let dialog = document.getElementById("dayly-help-dialog");
-  if (!dialog) {
-    dialog = document.createElement("dialog");
-    dialog.id = "dayly-help-dialog";
-    dialog.className = "form-dialog help-dialog";
-    dialog.innerHTML = '<div class="dialog-heading"><div><p class="eyebrow">Centre d’aide</p><h2 id="dayly-help-title"></h2></div><button class="icon-button" type="button" data-help-close aria-label="Fermer">×</button></div><p class="help-dialog-text" id="dayly-help-text"></p><div class="dialog-actions"><button class="primary-button" type="button" data-help-close>Compris</button></div>';
-    document.body.append(dialog);
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog || event.target.closest("[data-help-close]")) dialog.close();
-    });
-  }
-  dialog.querySelector("#dayly-help-title").textContent = help.title;
-  dialog.querySelector("#dayly-help-text").textContent = help.text;
-  if (!dialog.open) dialog.showModal();
-}
-document.addEventListener("click", (event) => {
-  const trigger = event.target.closest("[data-help]");
-  if (trigger) openDaylyHelp(trigger.dataset.help);
-});
