@@ -3983,3 +3983,173 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
     padding-bottom: 10px;
   }
 }
+
+/* Ajustements mobiles : icônes vectorielles et planning lisible */
+@media (max-width: 700px) {
+  .mobile-tab-icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tab {
+    gap: 4px;
+    min-height: 55px;
+    font-size: 9px;
+  }
+
+  /* La liste des devoirs à placer devient un ruban horizontal de cartes complètes. */
+  .planning-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+  }
+
+  .assignment-pool {
+    width: 100%;
+    min-width: 0;
+    padding: 13px;
+  }
+
+  .pool-instruction {
+    margin-bottom: 9px;
+    line-height: 1.4;
+  }
+
+  .pool-list {
+    display: flex;
+    width: 100%;
+    max-height: none;
+    gap: 9px;
+    padding: 2px 2px 9px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .assignment-pool-card {
+    flex: 0 0 min(76vw, 260px);
+    width: min(76vw, 260px);
+    min-height: 88px;
+    align-content: start;
+    gap: 5px;
+    padding: 12px;
+    scroll-snap-align: start;
+    white-space: normal;
+  }
+
+  .assignment-pool-card strong {
+    display: block;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .pool-subject,
+  .pool-due-date {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+  }
+
+  .pool-list::-webkit-scrollbar,
+  .week-calendar-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Une journée par carte large : on fait défiler les jours horizontalement. */
+  .week-calendar-scroll {
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 5px;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .week-calendar {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    width: max-content;
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .week-day {
+    width: min(76vw, 290px);
+    min-width: min(76vw, 290px);
+    min-height: 205px;
+    scroll-snap-align: start;
+    border-radius: 13px;
+  }
+
+  .week-day-heading {
+    min-height: 62px;
+    grid-template-columns: 1fr auto;
+    justify-items: start;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    text-align: left;
+  }
+
+  .weekday-name {
+    font-size: 13px;
+  }
+
+  .weekday-date {
+    font-size: 12px;
+  }
+
+  .week-day-sessions {
+    min-height: 135px;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .planned-session {
+    gap: 5px;
+    padding: 10px 30px 10px 11px;
+    border-radius: 9px;
+  }
+
+  .planned-session h4 {
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .planned-session-subject {
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .remove-session {
+    top: 5px;
+    right: 5px;
+    width: 25px;
+    height: 25px;
+    font-size: 18px;
+  }
+
+  .day-drop-hint {
+    padding: 14px 0;
+    font-size: 12px;
+  }
+}
