@@ -176,3 +176,9 @@ REVOKE ALL ON FUNCTION public.get_dayly_guest_data(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_dayly_guest_data(TEXT) TO anon, authenticated;
 
 NOTIFY pgrst, 'reload schema';
+
+
+-- Budget initial attribué à chaque catégorie. Les mouvements restent calculés
+-- depuis les opérations existantes : aucun historique n'est supprimé.
+ALTER TABLE public.budget_categories
+  ADD COLUMN IF NOT EXISTS budget_amount NUMERIC(12,2) NOT NULL DEFAULT 0;
