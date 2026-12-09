@@ -4445,3 +4445,7 @@ nav.tabs[hidden] {
  .budget-category-row { align-items:flex-start; }
  .budget-stat-chart { min-width:520px; }
 }
+
+.budget-category-view { border:0; background:transparent; color:var(--accent, #527b5a); padding:6px 4px; font:inherit; font-size:12px; font-weight:650; cursor:pointer; white-space:nowrap; }
+.budget-category-view:hover { text-decoration:underline; }
+@media(max-width:700px) { .budget-category-view { white-space:normal; text-align:right; } }
