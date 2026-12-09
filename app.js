@@ -92,6 +92,8 @@ const elements = {
   budgetSubmit: document.querySelector("#budget-submit"),
   budgetFilter: document.querySelector("#budget-filter"),
   budgetCategoryFilter: document.querySelector("#budget-category-filter"),
+  budgetSearch: document.querySelector("#budget-search"),
+  budgetSort: document.querySelector("#budget-sort"),
   budgetTransactions: document.querySelector("#budget-transactions"),
   budgetEntryCount: document.querySelector("#budget-entry-count"),
   budgetEmpty: document.querySelector("#budget-empty"),
@@ -108,6 +110,8 @@ const elements = {
   budgetCategoryForm: document.querySelector("#budget-category-form"),
   budgetCategoryFormTitle: document.querySelector("#budget-category-form-title"),
   budgetCategoryName: document.querySelector("#budget-category-name"),
+  budgetCategoryColor: document.querySelector("#budget-category-color"),
+  budgetCategoryIcon: document.querySelector("#budget-category-icon"),
   budgetCategoryType: document.querySelector("#budget-category-type"),
   budgetCategoryError: document.querySelector("#budget-category-error"),
   budgetCategoryCancel: document.querySelector("#budget-category-cancel"),
@@ -123,6 +127,7 @@ const elements = {
   budgetStatBalance: document.querySelector("#budget-stat-balance"),
   budgetStatChartTitle: document.querySelector("#budget-stat-chart-title"),
   budgetStatChart: document.querySelector("#budget-stat-chart"),
+  budgetStatBalanceChart: document.querySelector("#budget-stat-balance-chart"),
   budgetStatCategoryList: document.querySelector("#budget-stat-category-list"),
   budgetAddGoal: document.querySelector("#budget-add-goal"),
   budgetGoalForm: document.querySelector("#budget-goal-form"),
@@ -135,6 +140,7 @@ const elements = {
   budgetGoalCancel: document.querySelector("#budget-goal-cancel"),
   budgetGoalSubmit: document.querySelector("#budget-goal-submit"),
   budgetGoalsList: document.querySelector("#budget-goals-list"),
+  budgetGoalHistory: document.querySelector("#budget-goal-history"),
   budgetGoalsEmpty: document.querySelector("#budget-goals-empty"),
   budgetEmptyGoalAdd: document.querySelector("#budget-empty-goal-add"),
   openVolleyForm: document.querySelector("#open-volley-form"),
@@ -295,6 +301,7 @@ let personalNotes = [];
 let budgetEntries = [];
 let budgetCategories = [];
 let budgetGoals = [];
+let budgetGoalContributions = [];
 let editingBudgetCategoryId = null;
 let editingBudgetGoalId = null;
 let activeBudgetView = "operations";
@@ -559,6 +566,7 @@ async function showGuestWorkspace(data) {
   budgetEntries = data.budget_entries ?? [];
   budgetCategories = data.budget_categories ?? [];
   budgetGoals = data.budget_goals ?? [];
+  budgetGoalContributions = data.budget_goal_contributions ?? [];
   renderBudget();
   elements.authPanel.hidden = true;
   elements.appMain.hidden = false;
@@ -601,19 +609,21 @@ const formatEuro = value => new Intl.NumberFormat("fr-FR", { style: "currency", 
 const budgetDateParts = value => { const [y,m,d] = value.split("-").map(Number); return { year:y, month:m, day:d }; };
 
 async function loadBudgetData() {
-  const [entryResult, categoryResult, goalResult] = await Promise.all([
+  const [entryResult, categoryResult, goalResult, contributionResult] = await Promise.all([
     supabaseClient.from("budget_entries").select("id,type,category,amount,description,entry_date,created_at").eq("user_id", activeDataOwnerId).order("entry_date", { ascending: false }).order("created_at", { ascending: false }),
-    supabaseClient.from("budget_categories").select("id,type,name,created_at").eq("user_id", activeDataOwnerId).order("name"),
-    supabaseClient.from("budget_goals").select("id,name,target_amount,saved_amount,target_date,created_at").eq("user_id", activeDataOwnerId).order("created_at", { ascending: false })
+    supabaseClient.from("budget_categories").select("id,type,name,color,icon,created_at").eq("user_id", activeDataOwnerId).order("name"),
+    supabaseClient.from("budget_goals").select("id,name,target_amount,saved_amount,target_date,created_at").eq("user_id", activeDataOwnerId).order("created_at", { ascending: false }),
+    supabaseClient.from("budget_goal_contributions").select("id,goal_id,amount,created_at").eq("user_id", activeDataOwnerId).order("created_at", { ascending: false })
   ]);
-  if (entryResult.error || categoryResult.error || goalResult.error) {
+  if (entryResult.error || categoryResult.error || goalResult.error || contributionResult.error) {
     showStorageError("Impossible de charger toutes les données du budget. Vérifie la nouvelle migration SQL du Budget.");
-    console.error(entryResult.error || categoryResult.error || goalResult.error);
+    console.error(entryResult.error || categoryResult.error || goalResult.error || contributionResult.error);
     return;
   }
   budgetEntries = entryResult.data ?? [];
   budgetCategories = categoryResult.data ?? [];
   budgetGoals = goalResult.data ?? [];
+  budgetGoalContributions = contributionResult.data ?? [];
   // Importer les catégories déjà utilisées avant la mise à jour, sans perdre les anciennes opérations.
   const known = new Set(budgetCategories.map(item => item.type + "|" + item.name.toLocaleLowerCase("fr")));
   const toCreate = [];
@@ -622,7 +632,7 @@ async function loadBudgetData() {
     if (!known.has(key)) { known.add(key); toCreate.push({ user_id: currentUser.id, type:item.type, name:item.name }); }
   }
   if (toCreate.length) {
-    const { data, error } = await supabaseClient.from("budget_categories").insert(toCreate).select("id,type,name,created_at");
+    const { data, error } = await supabaseClient.from("budget_categories").insert(toCreate).select("id,type,name,color,icon,created_at");
     if (error) { showStorageError("Impossible de créer les catégories de départ : " + error.message); return; }
     budgetCategories = [...budgetCategories, ...(data ?? [])];
   }
@@ -735,13 +745,17 @@ function renderBudgetCategoryFilter() {
 }
 function renderBudgetTransactions() {
   const typeFilter=elements.budgetFilter.value, categoryFilter=elements.budgetCategoryFilter.value;
-  const entries=budgetEntries.filter(item=>(typeFilter==="all"||item.type===typeFilter)&&(categoryFilter==="all"||item.category===categoryFilter));
+  const search=(elements.budgetSearch?.value??"").trim().toLocaleLowerCase("fr");
+  const entries=budgetEntries.filter(item=>(typeFilter==="all"||item.type===typeFilter)&&(categoryFilter==="all"||item.category===categoryFilter)&&(!search||[item.description,item.category].some(value=>(value??"").toLocaleLowerCase("fr").includes(search))));
+  const sort=elements.budgetSort?.value??"newest";
+  entries.sort((a,b)=>sort==="oldest"?a.entry_date.localeCompare(b.entry_date):sort==="amount-desc"?Number(b.amount)-Number(a.amount):sort==="amount-asc"?Number(a.amount)-Number(b.amount):b.entry_date.localeCompare(a.entry_date)||String(b.created_at??"").localeCompare(String(a.created_at??"")));
   elements.budgetTransactions.replaceChildren();
   elements.budgetEntryCount.textContent=entries.length+(entries.length===1?" opération":" opérations");
   elements.budgetEmpty.hidden=entries.length>0;
   for (const entry of entries) {
     const row=document.createElement("article"); row.className="budget-entry "+(entry.type==="income"?"is-income":"is-expense");
     const marker=document.createElement("span"); marker.className="budget-entry-marker"; marker.textContent=entry.type==="income"?"+":"−";
+    const categoryStyle=budgetCategories.find(c=>c.type===entry.type&&c.name===entry.category); if(categoryStyle?.color)marker.style.background=categoryStyle.color+"22"; if(categoryStyle?.color)marker.style.color=categoryStyle.color;
     const details=document.createElement("div"); details.className="budget-entry-details";
     const title=document.createElement("strong"); title.textContent=entry.description||entry.category;
     const meta=document.createElement("span"); meta.textContent=entry.category+" · "+formatDate(entry.entry_date); details.append(title,meta);
@@ -750,9 +764,10 @@ function renderBudgetTransactions() {
     if(currentUser&&!viewOnlyOwnerId) {
       const edit=document.createElement("button"); edit.type="button"; edit.className="edit-item"; edit.textContent="✎"; edit.setAttribute("aria-label","Modifier l'opération");
       edit.addEventListener("click",()=>openBudgetForm(entry));
+      const duplicate=document.createElement("button"); duplicate.type="button"; duplicate.className="duplicate-item"; duplicate.textContent="⧉"; duplicate.setAttribute("aria-label","Dupliquer l’opération"); duplicate.addEventListener("click",()=>duplicateBudgetEntry(entry));
       const remove=document.createElement("button"); remove.type="button"; remove.className="delete-item"; remove.setAttribute("aria-label","Supprimer l'opération");
       remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';
-      remove.addEventListener("click",()=>deleteBudgetEntry(entry.id)); actions.append(edit,remove);
+      remove.addEventListener("click",()=>deleteBudgetEntry(entry.id)); actions.append(edit,duplicate,remove);
     }
     row.append(marker,details,amount,actions); elements.budgetTransactions.append(row);
   }
@@ -764,21 +779,22 @@ function openBudgetCategoryForm(category=null) {
   editingBudgetCategoryId=category?.id??null; elements.budgetCategoryForm.reset();
   elements.budgetCategoryFormTitle.textContent=category?"Modifier la catégorie":"Nouvelle catégorie";
   elements.budgetCategoryName.value=category?.name??""; elements.budgetCategoryType.value=category?.type??"expense";
+  elements.budgetCategoryColor.value=category?.color??"#8da77b"; elements.budgetCategoryIcon.value=category?.icon??"●";
   elements.budgetCategoryError.hidden=true; elements.budgetCategoryForm.hidden=false; elements.budgetCategoryName.focus();
 }
 function closeBudgetCategoryForm(){elements.budgetCategoryForm.hidden=true;editingBudgetCategoryId=null;elements.budgetCategoryForm.reset();}
 async function saveBudgetCategory(event) {
   event.preventDefault(); if(!currentUser||viewOnlyOwnerId)return;
-  const name=elements.budgetCategoryName.value.trim(), type=elements.budgetCategoryType.value;
+  const name=elements.budgetCategoryName.value.trim(), type=elements.budgetCategoryType.value, color=elements.budgetCategoryColor.value, icon=elements.budgetCategoryIcon.value;
   if(!name){elements.budgetCategoryError.textContent="Donne un nom à la catégorie.";elements.budgetCategoryError.hidden=false;return;}
   if(budgetCategories.some(c=>c.type===type&&c.name.toLocaleLowerCase("fr")===name.toLocaleLowerCase("fr")&&c.id!==editingBudgetCategoryId)){
     elements.budgetCategoryError.textContent="Cette catégorie existe déjà.";elements.budgetCategoryError.hidden=false;return;
   }
   elements.budgetCategorySubmit.disabled=true;
-  const payload={name,type,user_id:currentUser.id};
+  const payload={name,type,color,icon,user_id:currentUser.id};
   const result=editingBudgetCategoryId
-    ?await supabaseClient.from("budget_categories").update({name,type}).eq("id",editingBudgetCategoryId).eq("user_id",currentUser.id).select("id,type,name,created_at").single()
-    :await supabaseClient.from("budget_categories").insert(payload).select("id,type,name,created_at").single();
+    ?await supabaseClient.from("budget_categories").update({name,type,color,icon}).eq("id",editingBudgetCategoryId).eq("user_id",currentUser.id).select("id,type,name,color,icon,created_at").single()
+    :await supabaseClient.from("budget_categories").insert(payload).select("id,type,name,color,icon,created_at").single();
   elements.budgetCategorySubmit.disabled=false;
   if(result.error){elements.budgetCategoryError.textContent="Impossible d'enregistrer : "+result.error.message;elements.budgetCategoryError.hidden=false;return;}
   if(editingBudgetCategoryId) {
