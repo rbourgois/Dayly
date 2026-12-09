@@ -378,7 +378,7 @@
           </section>
           <div class="view-tabs budget-view-tabs" role="tablist" aria-label="Rubriques du budget">
             <button class="view-tab is-active" type="button" data-budget-view="operations" aria-pressed="true">Opérations</button>
-            <button class="view-tab" type="button" data-budget-view="categories" aria-pressed="false">Catégories</button>
+            <button class="view-tab" type="button" data-budget-view="categories" aria-pressed="false">Rubriques</button>
             <button class="view-tab" type="button" data-budget-view="statistics" aria-pressed="false">Statistiques</button>
             <button class="view-tab" type="button" data-budget-view="goals" aria-pressed="false">Objectifs</button>
           </div>
@@ -389,7 +389,7 @@
               <div class="budget-form-grid">
                 <label>Type<select id="budget-type" required><option value="expense">Dépense</option><option value="income">Revenu</option></select></label>
                 <label>Montant (€)<input id="budget-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex. 24,90" required></label>
-                <label>Catégorie<select id="budget-category" required></select></label>
+                <label>Rubrique<select id="budget-category" required></select></label>
                 <label>Date<input id="budget-date" type="date" required></label>
                 <label class="budget-description-field">Description<input id="budget-description" type="text" maxlength="100" placeholder="Ex. Courses, abonnement…"></label>
               </div>
@@ -404,17 +404,14 @@
           </section>
 
           <section class="budget-view-panel" id="budget-categories-panel" hidden>
-            <div class="budget-list-heading"><div><h2>Mes catégories</h2><p>Crée tes propres catégories de revenus et de dépenses.</p></div><button class="primary-button" id="budget-add-category" type="button">＋ Nouvelle catégorie</button></div>
+            <div class="budget-list-heading"><div><h2>Mes rubriques</h2><p>Crée tes enveloppes et attribue un budget à chacune. Les revenus et dépenses restent des opérations du budget global.</p></div><button class="primary-button" id="budget-add-category" type="button">＋ Nouvelle rubrique</button></div>
             <form id="budget-category-form" class="budget-form-card" hidden>
-              <div class="budget-form-heading"><h2 id="budget-category-form-title">Nouvelle catégorie</h2><button class="text-button" id="budget-category-cancel" type="button">Annuler</button></div>
-              <div class="budget-form-grid"><label>Nom<input id="budget-category-name" type="text" maxlength="40" placeholder="Ex. Restaurants" required></label><label>Type<select id="budget-category-type"><option value="expense">Dépense</option><option value="income">Revenu</option></select></label><label>Budget de départ (€)<input id="budget-category-budget" type="number" min="0" step="0.01" value="0" placeholder="Ex. 150"></label><label>Couleur<input id="budget-category-color" type="color" value="#8da77b"></label><label>Icône<select id="budget-category-icon"><option value="●">● Cercle</option><option value="🛒">🛒 Courses</option><option value="🏠">🏠 Maison</option><option value="🚲">🚲 Transport</option><option value="🎮">🎮 Loisirs</option><option value="🎓">🎓 Études</option><option value="⚽">⚽ Sport</option><option value="💼">💼 Travail</option><option value="🎁">🎁 Cadeaux</option><option value="💰">💰 Épargne</option><option value="🍽️">🍽️ Restaurant</option><option value="❤️">❤️ Santé</option></select></label></div>
+              <div class="budget-form-heading"><h2 id="budget-category-form-title">Nouvelle rubrique</h2><button class="text-button" id="budget-category-cancel" type="button">Annuler</button></div>
+              <div class="budget-form-grid"><label>Nom<input id="budget-category-name" type="text" maxlength="40" placeholder="Ex. Restaurants" required></label><label>Budget attribué (€)<input id="budget-category-budget" type="number" min="0" step="0.01" value="0" placeholder="Ex. 150"></label><label>Couleur<input id="budget-category-color" type="color" value="#8da77b"></label><label>Icône<select id="budget-category-icon"><option value="●">● Cercle</option><option value="🛒">🛒 Courses</option><option value="🏠">🏠 Maison</option><option value="🚲">🚲 Transport</option><option value="🎮">🎮 Loisirs</option><option value="🎓">🎓 Études</option><option value="⚽">⚽ Sport</option><option value="💼">💼 Travail</option><option value="🎁">🎁 Cadeaux</option><option value="💰">💰 Épargne</option><option value="🍽️">🍽️ Restaurant</option><option value="❤️">❤️ Santé</option></select></label></div>
               <p class="form-error" id="budget-category-error" role="alert" hidden></p>
               <div class="budget-form-actions"><button class="primary-button" type="submit" id="budget-category-submit">Enregistrer</button></div>
             </form>
-            <div class="budget-category-groups">
-              <section class="budget-category-panel"><h3>Dépenses</h3><div id="budget-expense-categories" class="budget-category-list"></div></section>
-              <section class="budget-category-panel"><h3>Revenus</h3><div id="budget-income-categories" class="budget-category-list"></div></section>
-            </div>
+            <div class="budget-category-groups"><section class="budget-category-panel"><div id="budget-rubriques-list" class="budget-category-list"></div></section></div>
           </section>
 
           <section class="budget-view-panel" id="budget-statistics-panel" hidden>
@@ -630,7 +627,7 @@
     <dialog class="form-dialog" id="volley-schedule-dialog" aria-labelledby="volley-schedule-title">
       <form id="volley-schedule-form">
         <div class="dialog-heading"><div><p class="eyebrow">Calendrier sportif</p><h2 id="volley-schedule-title">Programmer un match</h2></div><button class="icon-button" id="close-volley-schedule" type="button" aria-label="Fermer">×</button></div>
-        <div class="field-row"><div class="field"><label class="field-label" for="volley-schedule-category">Catégorie</label><select id="volley-schedule-category" required><option value="Cadet">Cadet</option><option value="Adulte M">Adulte M</option><option value="Adulte F">Adulte F</option></select></div><div class="field"><label class="field-label" for="volley-schedule-competition">Compétition</label><select id="volley-schedule-competition" required><option value="Championnat">Championnat</option><option value="Coupe de France">Coupe de France</option><option value="Coupe du Nord">Coupe du Nord</option></select></div></div>
+        <div class="field-row"><div class="field"><label class="field-label" for="volley-schedule-category">Rubrique</label><select id="volley-schedule-category" required><option value="Cadet">Cadet</option><option value="Adulte M">Adulte M</option><option value="Adulte F">Adulte F</option></select></div><div class="field"><label class="field-label" for="volley-schedule-competition">Compétition</label><select id="volley-schedule-competition" required><option value="Championnat">Championnat</option><option value="Coupe de France">Coupe de France</option><option value="Coupe du Nord">Coupe du Nord</option></select></div></div>
         <div class="field-row"><div class="field"><label class="field-label" for="volley-schedule-date">Date</label><input id="volley-schedule-date" type="date" required></div><div class="field"><label class="field-label" for="volley-schedule-time">Heure</label><input id="volley-schedule-time" type="time" required></div></div>
         <div class="field"><label class="field-label" for="volley-schedule-venue">Lieu</label><select id="volley-schedule-venue" required><option value="Domicile">Domicile</option><option value="Extérieur">Extérieur</option></select></div>
         <div class="field"><label class="field-label" for="volley-schedule-team">Mon équipe / tournoi</label><input id="volley-schedule-team" type="text" maxlength="120" placeholder="Nom de mon équipe ou du tournoi" required></div>
@@ -645,7 +642,7 @@
           <div><p class="eyebrow">Résultats sportifs</p><h2 id="volley-form-title">Ajouter un match</h2></div>
           <button class="icon-button" id="close-volley-form" type="button" aria-label="Fermer">×</button>
         </div>
-        <div class="field"><label class="field-label" for="volley-category">Catégorie</label>
+        <div class="field"><label class="field-label" for="volley-category">Rubrique</label>
           <select id="volley-category" required>
             <option value="Cadet">Cadet</option><option value="Adulte M">Adulte M</option><option value="Adulte F">Adulte F</option>
           </select>
