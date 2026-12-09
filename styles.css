@@ -4454,3 +4454,150 @@ nav.tabs[hidden] {
 .budget-goal-contribution { display:flex; gap:8px; margin-top:12px; }
 .budget-goal-contribution input { flex:1; min-width:0; width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--white); color:var(--ink); font:inherit; font-size:14px; }
 .budget-goal-contribution .primary-button { padding:8px 13px; }
+
+/* Budget - identité visuelle plus vivante */
+#budget-section .budget-summary-card {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  box-shadow: 0 8px 24px rgba(31, 41, 55, .045);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+#budget-section .budget-summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(31, 41, 55, .08);
+}
+#budget-section .budget-summary-card::after {
+  content: "";
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  right: -28px;
+  top: -34px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .055;
+}
+#budget-section .budget-summary-card:nth-child(1) {
+  color: #27865b;
+  background: linear-gradient(135deg, #effaf3 0%, #e1f4e8 100%);
+  border-color: #d6eddf;
+}
+#budget-section .budget-summary-card:nth-child(2) {
+  color: #c45c4d;
+  background: linear-gradient(135deg, #fff4f0 0%, #fce6df 100%);
+  border-color: #f5ded6;
+}
+#budget-section .budget-balance-card {
+  color: #6254b8;
+  background: linear-gradient(135deg, #f4f1ff 0%, #e9e5ff 100%);
+  border-color: #e3ddff;
+}
+#budget-section .budget-summary-card > span,
+#budget-section .budget-summary-card small { color: currentColor; opacity: .78; }
+#budget-section .budget-summary-card strong { color: currentColor; }
+
+#budget-section .budget-view-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid #e8e7f0;
+  border-radius: 15px;
+  background: #f7f6fb;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 20px;
+}
+#budget-section .budget-view-tabs .view-tab {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 15px;
+  color: #77758b;
+  background: transparent;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+#budget-section .budget-view-tabs .view-tab.is-active {
+  color: #5143a3;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(65, 53, 130, .12);
+}
+#budget-section .budget-form-card,
+#budget-section .budget-transactions-panel,
+#budget-section .budget-category-panel,
+#budget-section .budget-stat-chart-card,
+#budget-section .budget-stat-categories,
+#budget-section .budget-goal-card {
+  box-shadow: 0 7px 24px rgba(31, 41, 55, .04);
+}
+#budget-section .budget-category-panel:first-child {
+  background: linear-gradient(145deg, #fff8f5 0%, #fff 72%);
+  border-color: #f3e1da;
+}
+#budget-section .budget-category-panel:last-child {
+  background: linear-gradient(145deg, #f1fbf5 0%, #fff 72%);
+  border-color: #dcefe3;
+}
+#budget-section .budget-category-panel:first-child h3 { color: #bd6856; }
+#budget-section .budget-category-panel:last-child h3 { color: #34865c; }
+#budget-section .budget-category-row {
+  border-color: rgba(120, 120, 140, .13);
+}
+#budget-section .budget-category-row:hover {
+  background: rgba(255,255,255,.72);
+  border-radius: 10px;
+  padding-inline: 9px;
+}
+#budget-section .budget-stat-summary article:nth-child(1) {
+  background: linear-gradient(135deg, #effaf3, #e4f5ea);
+  border-color: #d8eddf;
+}
+#budget-section .budget-stat-summary article:nth-child(1) strong { color: #27865b; }
+#budget-section .budget-stat-summary article:nth-child(2) {
+  background: linear-gradient(135deg, #fff4f0, #fce8e1);
+  border-color: #f4dfd8;
+}
+#budget-section .budget-stat-summary article:nth-child(2) strong { color: #c45c4d; }
+#budget-section .budget-stat-summary article:nth-child(3) {
+  background: linear-gradient(135deg, #f4f1ff, #ebe7ff);
+  border-color: #e2dcff;
+}
+#budget-section .budget-stat-summary article:nth-child(3) strong { color: #6254b8; }
+#budget-section .budget-stat-bar.income {
+  background: linear-gradient(180deg, #77c995, #3e9b68);
+}
+#budget-section .budget-stat-bar.expense {
+  background: linear-gradient(180deg, #f2ad98, #dc7865);
+}
+#budget-section .budget-goal-card {
+  background: linear-gradient(145deg, #f6f3ff 0%, #fff 78%);
+  border-color: #e8e1ff;
+}
+#budget-section .budget-goal-head strong { color: #6554bd; }
+#budget-section .budget-goal-track { background: #e9e5f7; }
+#budget-section .budget-goal-track span {
+  background: linear-gradient(90deg, #9383e8, #6554bd);
+}
+#budget-section .budget-goal-add-money {
+  border-color: #ded7ff;
+  background: #f5f2ff;
+  color: #5e4caf;
+}
+#budget-section .budget-entry-marker {
+  background: #fff0ec;
+  color: #c45c4d;
+}
+#budget-section .budget-entry.is-income .budget-entry-marker {
+  background: #e8f7ed;
+  color: #27865b;
+}
+#budget-section .budget-entry-amount { color: #c45c4d; }
+#budget-section .budget-entry.is-income .budget-entry-amount { color: #27865b; }
+#budget-section .budget-category-view { color: #6254b8; }
+#budget-section .budget-form-card {
+  background: linear-gradient(145deg, #faf9ff 0%, #fff 58%);
+  border-color: #e9e5f7;
+}
+@media (max-width: 700px) {
+  #budget-section .budget-view-tabs { width: 100%; }
+  #budget-section .budget-view-tabs .view-tab { flex: 1; padding-inline: 9px; }
+}
