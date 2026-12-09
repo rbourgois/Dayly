@@ -774,7 +774,6 @@ function renderBudgetTransactions() {
       const edit=document.createElement("button"); edit.type="button"; edit.className="edit-item"; edit.textContent="✎"; edit.setAttribute("aria-label","Modifier l'opération");
       edit.addEventListener("click",()=>openBudgetForm(entry));
       const duplicate=document.createElement("button"); duplicate.type="button"; duplicate.className="duplicate-item"; duplicate.textContent="⧉"; duplicate.setAttribute("aria-label","Dupliquer l’opération"); duplicate.addEventListener("click",()=>duplicateBudgetEntry(entry));
-      const duplicate=document.createElement("button"); duplicate.type="button"; duplicate.className="duplicate-item"; duplicate.textContent="⧉"; duplicate.setAttribute("aria-label","Dupliquer l’opération"); duplicate.addEventListener("click",()=>duplicateBudgetEntry(entry));
       const remove=document.createElement("button"); remove.type="button"; remove.className="delete-item"; remove.setAttribute("aria-label","Supprimer l'opération");
       remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';
       remove.addEventListener("click",()=>deleteBudgetEntry(entry.id)); actions.append(edit,duplicate,remove);
@@ -848,7 +847,7 @@ function renderBudgetCategories() {
       if(currentUser&&!viewOnlyOwnerId){
         const edit=document.createElement("button");edit.type="button";edit.className="edit-item";edit.textContent="✎";edit.setAttribute("aria-label","Modifier "+category.name);edit.addEventListener("click",()=>openBudgetCategoryForm(category));
         const remove=document.createElement("button");remove.type="button";remove.className="delete-item";remove.setAttribute("aria-label","Supprimer "+category.name);remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';remove.addEventListener("click",()=>deleteBudgetCategory(category.id));
-        actions.append(edit,duplicate,remove);
+        actions.append(edit,remove);
       }
       row.append(label,actions);container.append(row);
     }
@@ -2288,6 +2287,7 @@ async function handleSession(session) {
     budgetEntries = [];
     budgetCategories = [];
     budgetGoals = [];
+    budgetGoalContributions = [];
     renderBudget();
     agendaEvents = [];
     volleyMatches = [];
