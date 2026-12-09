@@ -3496,3 +3496,490 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+/* Dayly mobile app layout */
+@media (max-width: 700px) {
+  body {
+    min-width: 320px;
+    padding-bottom: 0;
+    background: #f5f6f3;
+  }
+
+  .page-shell {
+    width: min(100% - 28px, 560px);
+    min-height: 100dvh;
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  .site-header {
+    height: 62px;
+    border-bottom-color: #e8ebe6;
+  }
+
+  .brand {
+    gap: 8px;
+    font-size: 15px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+
+  .account-area {
+    gap: 8px;
+  }
+
+  .account-area .header-note {
+    display: none;
+  }
+
+  .account-area #open-sharing {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .account-area #sign-out {
+    min-height: 34px;
+    font-size: 11px;
+  }
+
+  /* Barre d'application fixe en bas, avec prise en compte de l'encoche iPhone. */
+  .tabs {
+    position: fixed;
+    z-index: 1000;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+    overflow: visible;
+    border: 0;
+    border-top: 1px solid #e8ebe6;
+    background: rgba(255, 255, 252, .96);
+    box-shadow: 0 -7px 24px rgba(32, 42, 39, .07);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .tab {
+    display: flex;
+    min-width: 0;
+    min-height: 53px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 1px 3px;
+    border: 0;
+    border-radius: 11px;
+    color: #858d87;
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .tab::after {
+    display: none;
+  }
+
+  .mobile-tab-icon {
+    display: block;
+    font-size: 21px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .mobile-tab-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tab.is-active {
+    background: #edf3ed;
+    color: #355f4b;
+  }
+
+  .tabs:has([data-main-tab="devoirs"].is-active) .tab.is-active { background: #f8efe5; color: #a96d3d; }
+  .tabs:has([data-main-tab="notes"].is-active) .tab.is-active { background: #edf0fa; color: #5c6b9b; }
+  .tabs:has([data-main-tab="bloc-notes"].is-active) .tab.is-active { background: #f4f0e5; color: #8c7650; }
+  .tabs:has([data-main-tab="agenda"].is-active) .tab.is-active { background: #eaf2f8; color: #3e739b; }
+  .tabs:has([data-main-tab="volley"].is-active) .tab.is-active { background: #e9eff6; color: #294f75; }
+
+  #app-main {
+    min-width: 0;
+  }
+
+  .content {
+    padding: 25px 0 24px;
+  }
+
+  .page-heading {
+    gap: 15px;
+    margin-bottom: 23px;
+  }
+
+  .page-heading h1 {
+    font-size: clamp(29px, 8vw, 38px);
+    letter-spacing: -1.5px;
+  }
+
+  .page-heading .intro {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .eyebrow {
+    margin-bottom: 7px;
+    font-size: 9px;
+    letter-spacing: 1.1px;
+  }
+
+  .primary-button,
+  .secondary-button {
+    min-height: 44px;
+    border-radius: 11px;
+    font-size: 12px;
+  }
+
+  /* Accueil : cartes compactes, lisibles et mieux espacées. */
+  .dashboard-content {
+    gap: 14px;
+    padding: 17px;
+    border-radius: 18px;
+  }
+
+  .dashboard-content .dashboard-heading {
+    margin-bottom: 4px;
+  }
+
+  .dashboard-stats {
+    gap: 9px;
+  }
+
+  .dashboard-stat-card {
+    gap: 7px;
+    min-height: 112px;
+    padding: 14px;
+    border-radius: 13px;
+  }
+
+  .dashboard-stat-value {
+    font-size: 27px;
+  }
+
+  .dashboard-stat-note {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .dashboard-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dashboard-quick-actions button {
+    min-width: 0;
+    min-height: 41px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .dashboard-panels {
+    gap: 11px;
+  }
+
+  .dashboard-panel {
+    padding: 15px;
+    border-radius: 13px;
+  }
+
+  .dashboard-panel-heading {
+    align-items: flex-start;
+    margin-bottom: 11px;
+  }
+
+  .dashboard-panel-heading h2 {
+    font-size: 15px;
+  }
+
+  .dashboard-link {
+    font-size: 10px;
+  }
+
+  .dashboard-item {
+    padding: 10px;
+    border-radius: 9px;
+  }
+
+  /* En-têtes de rubrique : éviter les gros bandeaux sur petit écran. */
+  #devoirs .page-heading,
+  #agenda-section .page-heading {
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 17px;
+    border-radius: 15px;
+  }
+
+  #devoirs > .page-heading .primary-button,
+  #agenda-section .page-heading .primary-button,
+  #notes-section .page-heading .primary-button,
+  .personal-notes-content .page-heading .primary-button {
+    width: 100%;
+  }
+
+  #notes-section,
+  #volley-section,
+  .personal-notes-content {
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  #notes-section .page-heading,
+  #volley-section .page-heading,
+  .personal-notes-content .page-heading {
+    margin: -15px -15px 18px;
+    padding: 18px 15px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  #volley-section .page-heading {
+    gap: 14px;
+  }
+
+  #volley-section .volley-header-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  /* Les sous-onglets peuvent défiler, sans faire bouger toute la page. */
+  .view-tabs,
+  .volley-category-tabs {
+    gap: 17px;
+    max-width: 100%;
+    margin-bottom: 19px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .view-tabs::-webkit-scrollbar,
+  .volley-category-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .view-tab {
+    flex: 0 0 auto;
+    min-height: 39px;
+    padding-bottom: 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .list-heading {
+    gap: 8px;
+    padding-bottom: 11px;
+  }
+
+  .list-heading h2 {
+    font-size: 15px;
+  }
+
+  .task-card,
+  .grade-card,
+  .volley-match-card,
+  .agenda-event-card,
+  .personal-note-card {
+    border-radius: 12px;
+  }
+
+  .task-card {
+    padding: 15px 12px;
+  }
+
+  .task-controls {
+    gap: 9px;
+  }
+
+  .homework-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    padding: 12px;
+    border-radius: 13px;
+  }
+
+  .homework-tools .homework-search-wrap {
+    grid-column: 1 / -1;
+  }
+
+  .homework-tools label {
+    min-width: 0;
+  }
+
+  .homework-tools input,
+  .homework-tools select {
+    width: 100%;
+    min-width: 0;
+    font-size: 16px !important;
+  }
+
+  .empty-state {
+    padding: 42px 15px 32px;
+  }
+
+  /* Planning et statistiques : garder des blocs lisibles sans élargir l'écran. */
+  .planning-layout {
+    gap: 12px;
+  }
+
+  .assignment-pool,
+  .stats-section,
+  .stat-card {
+    border-radius: 13px;
+  }
+
+  .pool-list {
+    gap: 7px;
+    max-height: 230px;
+    overflow-y: auto;
+  }
+
+  .week-toolbar {
+    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    gap: 7px;
+  }
+
+  .week-toolbar .current-week {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .week-calendar {
+    min-width: 620px;
+  }
+
+  .statistics-cards {
+    gap: 8px;
+  }
+
+  .stat-card {
+    gap: 8px;
+    padding: 13px;
+  }
+
+  .stat-value {
+    font-size: 25px;
+  }
+
+  .grade-summary {
+    gap: 8px;
+  }
+
+  .grade-average-card {
+    min-width: 0;
+    padding: 14px;
+    border-radius: 13px;
+  }
+
+  .grade-average-card strong {
+    font-size: 24px;
+  }
+
+  .grade-average-main strong {
+    font-size: 30px;
+  }
+
+  .subject-averages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grade-card {
+    padding: 13px;
+  }
+
+  /* Agenda et volley : priorité aux cartes et aux informations essentielles. */
+  #agenda-section .agenda-calendar-panel {
+    padding: 13px;
+    border-radius: 14px;
+  }
+
+  #agenda-section .agenda-calendar-toolbar {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  #agenda-section .agenda-day-view {
+    min-width: 0;
+  }
+
+  #volley-section .volley-match-card {
+    padding: 14px;
+  }
+
+  .personal-notes-toolbar {
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .personal-note-card {
+    min-height: 145px;
+    padding: 15px;
+  }
+
+  /* Les formulaires deviennent des panneaux confortables au-dessus de la barre système. */
+  .form-dialog {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: min(92dvh, 820px);
+    margin: 0;
+    padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -12px 45px rgba(22, 35, 28, .18);
+  }
+
+  .dialog-heading {
+    margin-bottom: 20px;
+  }
+
+  .dialog-heading h2 {
+    font-size: 21px;
+  }
+
+  .field-row {
+    gap: 12px;
+  }
+
+  .dialog-actions {
+    position: sticky;
+    bottom: calc(-22px - env(safe-area-inset-bottom));
+    margin: 20px -18px calc(-22px - env(safe-area-inset-bottom));
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid #eceee9;
+    background: rgba(255, 255, 252, .97);
+  }
+
+  .dialog-actions button {
+    min-height: 45px;
+  }
+
+  .site-footer {
+    padding-bottom: 10px;
+  }
+}
