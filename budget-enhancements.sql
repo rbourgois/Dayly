@@ -1,8 +1,102 @@
--- Améliorations Budget : personnalisation des catégories et historique des contributions.
+-- Migration Budget autonome et idempotente.
+-- Elle crée les tables manquantes sans supprimer ni réinitialiser les données existantes.
+
+CREATE TABLE IF NOT EXISTS public.budget_entries (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL CHECK (type IN ('income','expense')),
+  category TEXT NOT NULL,
+  amount NUMERIC(12,2) NOT NULL CHECK (amount > 0),
+  description TEXT NOT NULL DEFAULT '',
+  entry_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.budget_categories (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL CHECK (type IN ('income','expense')),
+  name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 40),
+  color TEXT NOT NULL DEFAULT '#8da77b',
+  icon TEXT NOT NULL DEFAULT '●',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id,type,name)
+);
+
+CREATE TABLE IF NOT EXISTS public.budget_goals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 70),
+  target_amount NUMERIC(12,2) NOT NULL CHECK (target_amount > 0),
+  saved_amount NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (saved_amount >= 0),
+  target_date DATE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Compléter les anciennes installations sans toucher aux lignes déjà enregistrées.
 ALTER TABLE public.budget_categories
   ADD COLUMN IF NOT EXISTS color TEXT NOT NULL DEFAULT '#8da77b',
   ADD COLUMN IF NOT EXISTS icon TEXT NOT NULL DEFAULT '●';
 
+ALTER TABLE public.budget_entries ALTER COLUMN id SET DEFAULT gen_random_uuid();
+ALTER TABLE public.budget_categories ALTER COLUMN id SET DEFAULT gen_random_uuid();
+ALTER TABLE public.budget_goals ALTER COLUMN id SET DEFAULT gen_random_uuid();
+
+CREATE INDEX IF NOT EXISTS budget_entries_user_date_idx
+  ON public.budget_entries(user_id, entry_date DESC, created_at DESC);
+CREATE INDEX IF NOT EXISTS budget_categories_user_idx
+  ON public.budget_categories(user_id, type, name);
+CREATE INDEX IF NOT EXISTS budget_goals_user_idx
+  ON public.budget_goals(user_id, created_at DESC);
+
+ALTER TABLE public.budget_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.budget_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.budget_goals ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users can view their own budget entries" ON public.budget_entries;
+CREATE POLICY "Users can view their own budget entries" ON public.budget_entries
+  FOR SELECT TO authenticated USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can insert their own budget entries" ON public.budget_entries;
+CREATE POLICY "Users can insert their own budget entries" ON public.budget_entries
+  FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can update their own budget entries" ON public.budget_entries;
+CREATE POLICY "Users can update their own budget entries" ON public.budget_entries
+  FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can delete their own budget entries" ON public.budget_entries;
+CREATE POLICY "Users can delete their own budget entries" ON public.budget_entries
+  FOR DELETE TO authenticated USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can view their own budget categories" ON public.budget_categories;
+CREATE POLICY "Users can view their own budget categories" ON public.budget_categories
+  FOR SELECT TO authenticated USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can insert their own budget categories" ON public.budget_categories;
+CREATE POLICY "Users can insert their own budget categories" ON public.budget_categories
+  FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can update their own budget categories" ON public.budget_categories;
+CREATE POLICY "Users can update their own budget categories" ON public.budget_categories
+  FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can delete their own budget categories" ON public.budget_categories;
+CREATE POLICY "Users can delete their own budget categories" ON public.budget_categories
+  FOR DELETE TO authenticated USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can view their own budget goals" ON public.budget_goals;
+CREATE POLICY "Users can view their own budget goals" ON public.budget_goals
+  FOR SELECT TO authenticated USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can insert their own budget goals" ON public.budget_goals;
+CREATE POLICY "Users can insert their own budget goals" ON public.budget_goals
+  FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can update their own budget goals" ON public.budget_goals;
+CREATE POLICY "Users can update their own budget goals" ON public.budget_goals
+  FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can delete their own budget goals" ON public.budget_goals;
+CREATE POLICY "Users can delete their own budget goals" ON public.budget_goals
+  FOR DELETE TO authenticated USING (auth.uid() = user_id);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.budget_entries TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.budget_categories TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.budget_goals TO authenticated;
+
+-- Historique des versements sur les objectifs.
 CREATE TABLE IF NOT EXISTS public.budget_goal_contributions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -51,7 +145,7 @@ $$;
 REVOKE ALL ON FUNCTION public.add_budget_goal_contribution(UUID, NUMERIC) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.add_budget_goal_contribution(UUID, NUMERIC) TO authenticated;
 
--- Mise à jour des données visibles par les invités en lecture seule.
+-- Données du Budget accessibles en consultation invitée (lecture seule).
 CREATE OR REPLACE FUNCTION public.get_dayly_guest_data(invite_code TEXT)
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -60,7 +154,9 @@ SET search_path = public, pg_temp
 AS $$
 DECLARE target_owner UUID; result JSONB;
 BEGIN
-  SELECT owner_id INTO target_owner FROM public.dayly_view_invites WHERE code = UPPER(TRIM(invite_code));
+  SELECT owner_id INTO target_owner
+  FROM public.dayly_view_invites
+  WHERE code = UPPER(TRIM(invite_code));
   IF target_owner IS NULL THEN RETURN NULL; END IF;
   SELECT jsonb_build_object(
     'assignments', COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM public.assignments x WHERE x.user_id=target_owner),'[]'::jsonb),
@@ -78,4 +174,5 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.get_dayly_guest_data(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_dayly_guest_data(TEXT) TO anon, authenticated;
+
 NOTIFY pgrst, 'reload schema';
