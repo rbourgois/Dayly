@@ -4479,4 +4479,16 @@ nav.tabs[hidden] {
 
 
 /* Accent de la rubrique Budget, dans la continuité des autres rubriques */
+/* Budget : en-tête vert sauge, avec le même bandeau coloré que les autres rubriques */
+#budget-section .page-heading {
+  padding: 23px 25px;
+  border: 1px solid #dce8d5;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #edf4e9, #f8fbf6 70%, #e8f0e3);
+}
+#budget-section .page-heading .eyebrow { color: #66805a; }
 #budget-section .page-heading .heading-dot { color: #8da77b; }
+#budget-section .page-heading .primary-button {
+  background: #66805a;
+  box-shadow: 0 5px 13px rgba(102,128,90,.17);
+}
