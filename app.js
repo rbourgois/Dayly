@@ -909,7 +909,7 @@ function closeBudgetGoalForm(){elements.budgetGoalForm.hidden=true;editingBudget
 async function saveBudgetGoal(event){
   event.preventDefault();if(!currentUser||viewOnlyOwnerId)return;
   const name=elements.budgetGoalName.value.trim(),target=Number(elements.budgetGoalTarget.value),saved=Number(elements.budgetGoalSaved.value),date=elements.budgetGoalDate.value||null;
-  if(!name||!Number.isFinite(target)||target<=0||!Number.isFinite(saved)||saved<0){elements.budgetGoalError.textContent="Vérifie le nom et les montants.";elements.budgetGoalError.hidden=false;return;}
+  if(!name||!Number.isFinite(target)||target<=0||!Number.isFinite(saved)||saved<0||saved>target){elements.budgetGoalError.textContent="Vérifie le nom et les montants : la somme déjà économisée ne peut pas dépasser le montant cible.";elements.budgetGoalError.hidden=false;return;}
   elements.budgetGoalSubmit.disabled=true;const payload={name,target_amount:Math.round(target*100)/100,saved_amount:Math.round(saved*100)/100,target_date:date,user_id:currentUser.id};
   const result=editingBudgetGoalId?await supabaseClient.from("budget_goals").update(payload).eq("id",editingBudgetGoalId).eq("user_id",currentUser.id).select("id,name,target_amount,saved_amount,target_date,created_at").single():await supabaseClient.from("budget_goals").insert(payload).select("id,name,target_amount,saved_amount,target_date,created_at").single();
   elements.budgetGoalSubmit.disabled=false;if(result.error){elements.budgetGoalError.textContent="Impossible d'enregistrer : "+result.error.message;elements.budgetGoalError.hidden=false;return;}
