@@ -143,6 +143,7 @@ const elements = {
   mainTabs: [...document.querySelectorAll("[data-main-tab]")],
   settingsSection: document.querySelector("#settings-section"),
   openSettings: document.querySelector("#open-settings"),
+  closeSettings: document.querySelector("#close-settings"),
   preferencesForm: document.querySelector("#preferences-form"),
   profileType: document.querySelector("#profile-type"),
   preferenceModules: Object.fromEntries(["devoirs","notes","bloc-notes","agenda","volley"].map(name => [name, document.querySelector("#module-" + name)])),
@@ -253,6 +254,7 @@ initializeAuthentication();
 
 elements.authForm.addEventListener("submit", handleAuthentication);
 elements.openSettings.addEventListener("click", () => setMainSection("parametres"));
+elements.closeSettings.addEventListener("click", () => setMainSection("accueil"));
 elements.preferencesForm.addEventListener("submit", saveUserPreferences);
 elements.dashboardAddAssignment.addEventListener("click", () => openForm());
 elements.dashboardAddGrade.addEventListener("click", () => openGradeForm());
@@ -753,6 +755,7 @@ function setMainSection(section) {
   elements.personalNotesSection.hidden = !blocNotes;
   elements.agendaSection.hidden = !agenda;
   elements.volleySection.hidden = !volley;
+  document.querySelector(".tabs").hidden = settings;
   for (const tab of elements.mainTabs) {
     const active = tab.dataset.mainTab === section;
     tab.classList.toggle("is-active", active);
