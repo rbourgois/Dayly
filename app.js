@@ -617,9 +617,16 @@ async function loadBudgetData() {
     supabaseClient.from("budget_goals").select("id,name,target_amount,saved_amount,target_date,created_at").eq("user_id", activeDataOwnerId).order("created_at", { ascending: false }),
     supabaseClient.from("budget_goal_contributions").select("id,goal_id,amount,created_at").eq("user_id", activeDataOwnerId).order("created_at", { ascending: false })
   ]);
-  if (entryResult.error || categoryResult.error || goalResult.error || contributionResult.error) {
-    showStorageError("Impossible de charger toutes les données du budget. Vérifie la nouvelle migration SQL du Budget.");
-    console.error(entryResult.error || categoryResult.error || goalResult.error || contributionResult.error);
+  const failedBudgetQuery = [
+    { label: "opérations (budget_entries)", result: entryResult },
+    { label: "catégories (budget_categories)", result: categoryResult },
+    { label: "objectifs (budget_goals)", result: goalResult },
+    { label: "historique des versements (budget_goal_contributions)", result: contributionResult }
+  ].find(item => item.result.error);
+  if (failedBudgetQuery) {
+    const error = failedBudgetQuery.result.error;
+    showStorageError("Chargement du Budget impossible — " + failedBudgetQuery.label + " : " + error.message);
+    console.error("Dayly Budget loading error:", failedBudgetQuery.label, error);
     return;
   }
   budgetEntries = entryResult.data ?? [];
