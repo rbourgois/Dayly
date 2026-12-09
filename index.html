@@ -18,7 +18,7 @@
         </a>
         <div class="account-area">
           <span class="header-note" id="account-email"></span>
-          <button class="secondary-button settings-icon-button" id="open-settings" type="button" aria-label="Paramètres" title="Paramètres" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.78.62l-.05.07h-3.4l-.05-.07a1.7 1.7 0 0 0-1.78-.62l-.08.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 9.6 15l-.08-.04v-3.4l.08-.04a1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.7-2.94.08.02a1.7 1.7 0 0 0 1.78-.62l.05-.07h3.4l.05.07a1.7 1.7 0 0 0 1.78.62l.08-.02 1.7 2.94-.06.06A1.7 1.7 0 0 0 19.4 12l.08.04v3.4z" transform="translate(-2.2 -1.7) scale(1.18)"/></svg></button>
+          <button class="secondary-button customize-dayly-button" id="open-settings" type="button" hidden>Personnaliser mon Dayly</button>
           <button class="secondary-button" id="open-sharing" type="button" hidden>Accès / partage</button>
           <button class="text-button" id="sign-out" type="button" hidden>Déconnexion</button>
         </div>
@@ -65,13 +65,31 @@
         </nav>
 
         <section class="content settings-content" id="settings-section" aria-labelledby="settings-title" hidden>
-          <div class="page-heading"><div><p class="eyebrow">Personnalisation</p><h1 id="settings-title">Paramètres<span class="heading-dot">.</span></h1><p class="intro">Adapte Dayly à ton quotidien. Tu pourras modifier ces choix à tout moment.</p></div></div>
+          <div class="page-heading settings-page-heading">
+            <div>
+              <p class="eyebrow">Mon espace</p>
+              <h1 id="settings-title">Personnaliser mon Dayly<span class="heading-dot">.</span></h1>
+              <p class="intro">Choisis les espaces que tu souhaites retrouver dans ton application.</p>
+            </div>
+          </div>
           <form id="preferences-form" class="settings-grid">
-            <section class="settings-card"><div class="settings-card-heading"><span class="settings-icon">✦</span><div><h2>Mon utilisation</h2><p>Choisis le profil qui correspond le mieux à tes besoins.</p></div></div>
-              <label class="settings-field" for="profile-type">Profil principal</label>
-              <select id="profile-type"><option value="multi">Un peu de tout</option><option value="student">Études</option><option value="sport">Sport</option><option value="work">Travail</option><option value="personal">Organisation personnelle</option></select>
+            <section class="settings-card settings-profile-card">
+              <div class="settings-card-heading">
+                <div><h2>Ton profil</h2><p>Cette préférence aide Dayly à s'adapter à ton quotidien.</p></div>
+              </div>
+              <label class="settings-field" for="profile-type">J'utilise principalement Dayly pour</label>
+              <select id="profile-type">
+                <option value="multi">Un peu de tout</option>
+                <option value="student">Mes études</option>
+                <option value="sport">Le sport</option>
+                <option value="work">Mon travail</option>
+                <option value="personal">Mon organisation personnelle</option>
+              </select>
             </section>
-            <section class="settings-card"><div class="settings-card-heading"><span class="settings-icon">▦</span><div><h2>Mes rubriques</h2><p>Affiche uniquement les espaces dont tu as besoin. L'accueil reste toujours disponible.</p></div></div>
+            <section class="settings-card settings-modules-card">
+              <div class="settings-card-heading">
+                <div><h2>Mes rubriques</h2><p>Active les espaces dont tu as besoin. Tu pourras changer d'avis à tout moment.</p></div>
+              </div>
               <div class="module-preferences">
                 <label class="module-preference"><span><strong>Devoirs</strong><small>Travaux, échéances et statistiques</small></span><input type="checkbox" id="module-devoirs" checked></label>
                 <label class="module-preference"><span><strong>Notes</strong><small>Résultats et moyennes</small></span><input type="checkbox" id="module-notes" checked></label>
@@ -80,7 +98,10 @@
                 <label class="module-preference"><span><strong>Sport</strong><small>Matchs et statistiques sportives</small></span><input type="checkbox" id="module-volley" checked></label>
               </div>
             </section>
-            <div class="settings-actions"><p id="preferences-feedback" role="status" aria-live="polite">Tes préférences seront enregistrées sur ton compte.</p><button class="primary-button" id="save-preferences" type="submit">Enregistrer mes préférences</button></div>
+            <div class="settings-actions">
+              <p id="preferences-feedback" role="status" aria-live="polite">Tes choix seront enregistrés sur ton compte.</p>
+              <button class="primary-button" id="save-preferences" type="submit">Enregistrer</button>
+            </div>
           </form>
         </section>
 
