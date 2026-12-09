@@ -4449,3 +4449,8 @@ nav.tabs[hidden] {
 .budget-category-view { border:0; background:transparent; color:var(--accent, #527b5a); padding:6px 4px; font:inherit; font-size:12px; font-weight:650; cursor:pointer; white-space:nowrap; }
 .budget-category-view:hover { text-decoration:underline; }
 @media(max-width:700px) { .budget-category-view { white-space:normal; text-align:right; } }
+
+.budget-goal-add-money { border:1px solid var(--line); background:var(--white); color:var(--ink); border-radius:9px; padding:7px 10px; font-size:12px; font-weight:600; cursor:pointer; }
+.budget-goal-contribution { display:flex; gap:8px; margin-top:12px; }
+.budget-goal-contribution input { flex:1; min-width:0; width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--white); color:var(--ink); font:inherit; font-size:14px; }
+.budget-goal-contribution .primary-button { padding:8px 13px; }
