@@ -4397,3 +4397,51 @@ nav.tabs[hidden] {
   .budget-entry-actions { grid-column: 2 / -1; justify-content: flex-end; }
   .budget-list-heading { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Budget - opérations, catégories, statistiques et objectifs */
+.budget-filters { display:flex; flex-wrap:wrap; gap:12px; }
+.budget-category-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.budget-category-panel,.budget-stat-chart-card,.budget-stat-categories,.budget-goal-card { background:var(--white); border:1px solid var(--line); border-radius:15px; padding:19px; }
+.budget-category-panel h3,.budget-stat-chart-card h3,.budget-stat-categories h3 { margin:0 0 14px; font-size:15px; }
+.budget-category-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+.budget-category-label { display:grid; gap:4px; min-width:0; }
+.budget-category-label strong { font-size:14px; color:var(--ink); }
+.budget-category-label span,.budget-category-empty { color:var(--muted); font-size:12px; }
+.budget-category-actions,.budget-goal-actions { display:flex; gap:7px; }
+.budget-category-actions button,.budget-goal-actions button { min-width:34px; min-height:34px; }
+.budget-category-actions .delete-item svg,.budget-entry-actions .delete-item svg,.budget-goal-actions .delete-item svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.budget-stat-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+.budget-stat-summary article { display:grid; gap:7px; background:var(--white); border:1px solid var(--line); border-radius:14px; padding:17px; }
+.budget-stat-summary span { color:var(--muted); font-size:12px; }
+.budget-stat-summary strong { color:var(--ink); font-size:21px; font-variant-numeric:tabular-nums; }
+.budget-stat-chart-card { margin-bottom:16px; overflow:hidden; }
+.budget-stat-chart { display:flex; align-items:stretch; gap:5px; height:190px; padding-top:14px; overflow-x:auto; }
+.budget-stat-bar-group { display:flex; flex:1 0 0; min-width:17px; flex-direction:column; align-items:center; justify-content:flex-end; gap:7px; }
+.budget-stat-bars { display:flex; align-items:flex-end; justify-content:center; gap:3px; width:100%; height:155px; border-bottom:1px solid var(--line); }
+.budget-stat-bar { width:min(38%,14px); min-height:0; border-radius:4px 4px 0 0; }
+.budget-stat-bar.income { background:#65a879; }
+.budget-stat-bar.expense { background:#e39a83; }
+.budget-stat-bar-group small { color:var(--muted); font-size:10px; white-space:nowrap; }
+.budget-stat-category-row { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--line); font-size:13px; }
+.budget-stat-category-row strong { font-variant-numeric:tabular-nums; }
+.budget-goals-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.budget-goal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.budget-goal-head h3 { margin:0; font-size:16px; }
+.budget-goal-head strong { color:#398451; font-size:17px; }
+.budget-goal-track { height:9px; background:#edf0ec; border-radius:99px; overflow:hidden; margin:17px 0 10px; }
+.budget-goal-track span { display:block; height:100%; background:#65a879; border-radius:inherit; }
+.budget-goal-card p { margin:0 0 12px; color:var(--muted); font-size:12px; }
+.budget-view-tabs { overflow-x:auto; }
+@media(max-width:700px) {
+ .budget-category-groups,.budget-goals-list { grid-template-columns:1fr; }
+ .budget-filters { width:100%; flex-direction:column; }
+ .budget-filters .budget-filter-label { width:100%; justify-content:space-between; }
+ .budget-filters select { flex:1; min-width:0; }
+ .budget-stat-summary { grid-template-columns:1fr; }
+ .budget-stat-summary article { padding:13px; }
+ .budget-list-heading { align-items:flex-start; flex-direction:column; }
+ .budget-list-heading > button { width:100%; }
+ .budget-category-row { align-items:flex-start; }
+ .budget-stat-chart { min-width:520px; }
+}
