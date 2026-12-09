@@ -606,3 +606,21 @@ GRANT SELECT,INSERT,UPDATE,DELETE ON public.budget_categories TO authenticated;
 GRANT SELECT,INSERT,UPDATE,DELETE ON public.budget_goals TO authenticated;
 
 NOTIFY pgrst, 'reload schema';
+
+-- Budget : supprimer les catégories préremplies inutilisées.
+-- Les catégories liées à une opération sont conservées pour préserver son classement.
+DELETE FROM public.budget_categories c
+WHERE c.name IN (
+  'Alimentation', 'Logement', 'Transport', 'Santé', 'Loisirs',
+  'Shopping', 'Abonnements', 'Études', 'Sport', 'Cadeaux', 'Autre',
+  'Salaire', 'Argent de poche', 'Bourse', 'Remboursement', 'Vente'
+)
+AND NOT EXISTS (
+  SELECT 1
+  FROM public.budget_entries e
+  WHERE e.user_id = c.user_id
+    AND e.type = c.type
+    AND e.category = c.name
+);
+
+NOTIFY pgrst, 'reload schema';
