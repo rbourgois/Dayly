@@ -4634,3 +4634,17 @@ nav.tabs[hidden] {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+
+/* Budget par catégorie : montant initial, disponible et progression. */
+.budget-category-row { align-items:stretch; }
+.budget-category-label { flex:1; }
+.budget-category-available { color:var(--ink) !important; font-size:13px !important; font-weight:750; font-variant-numeric:tabular-nums; }
+.budget-category-progress { width:100%; max-width:360px; height:7px; overflow:hidden; border-radius:99px; background:#edf0ec; margin:3px 0; }
+.budget-category-progress span { display:block; height:100%; border-radius:inherit; transition:width .2s ease; }
+.budget-category-row:has(.budget-category-available) { padding:16px 0; }
+@media(max-width:700px) {
+  .budget-category-row { flex-direction:column; }
+  .budget-category-actions { justify-content:flex-end; }
+  .budget-category-progress { max-width:none; }
+}
