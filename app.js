@@ -1954,6 +1954,8 @@ async function saveUserPreferences(event) {
   currentUser = data.user ?? currentUser;
   daylyPreferences = next;
   applyModulePreferences();
+  if (next.modules.budget) await loadBudgetEntries();
+  else { budgetEntries = []; renderBudget(); }
   elements.preferencesFeedback.textContent = "Préférences enregistrées sur ton compte.";
 }
 
@@ -2029,7 +2031,9 @@ async function handleSession(session) {
     renderAgenda();
     return;
   }
-  await Promise.all([loadAssignments(), loadGrades(), loadAgendaEvents(), loadVolleyMatches(), loadPersonalNotes(), loadBudgetEntries()]);
+  const workspaceLoads = [loadAssignments(), loadGrades(), loadAgendaEvents(), loadVolleyMatches(), loadPersonalNotes()];
+  if (daylyPreferences.modules.budget) workspaceLoads.push(loadBudgetEntries());
+  await Promise.all(workspaceLoads);
   renderGradeSubjects();
   renderGrades();
 }
