@@ -368,37 +368,72 @@
 
         <section class="content budget-content" id="budget-section" data-module="budget" aria-labelledby="budget-title" hidden>
           <div class="page-heading budget-heading">
-            <div>
-              <p class="eyebrow">Mon organisation financière</p>
-              <h1 id="budget-title">Budget<span class="heading-dot">.</span></h1>
-              <p class="intro">Suis simplement tes revenus et tes dépenses.</p>
-            </div>
+            <div><p class="eyebrow">Mon organisation financière</p><h1 id="budget-title">Budget<span class="heading-dot">.</span></h1><p class="intro">Suis tes revenus, tes dépenses et tes projets.</p></div>
             <button class="primary-button" id="budget-toggle-form" type="button">＋ Ajouter une opération</button>
           </div>
-
           <section class="budget-summary" aria-label="Résumé du budget">
             <article class="budget-summary-card budget-balance-card"><span>Solde</span><strong id="budget-balance">0,00 €</strong><small>Revenus moins dépenses</small></article>
             <article class="budget-summary-card"><span>Revenus</span><strong id="budget-income-total">0,00 €</strong><small>Total enregistré</small></article>
             <article class="budget-summary-card"><span>Dépenses</span><strong id="budget-expense-total">0,00 €</strong><small>Total enregistré</small></article>
           </section>
+          <div class="view-tabs budget-view-tabs" role="tablist" aria-label="Rubriques du budget">
+            <button class="view-tab is-active" type="button" data-budget-view="operations" aria-pressed="true">Opérations</button>
+            <button class="view-tab" type="button" data-budget-view="categories" aria-pressed="false">Catégories</button>
+            <button class="view-tab" type="button" data-budget-view="statistics" aria-pressed="false">Statistiques</button>
+            <button class="view-tab" type="button" data-budget-view="goals" aria-pressed="false">Objectifs</button>
+          </div>
 
-          <form id="budget-form" class="budget-form-card" hidden>
-            <div class="budget-form-heading"><div><p class="eyebrow">Nouvelle opération</p><h2 id="budget-form-title">Ajouter une opération</h2></div><button class="text-button" id="budget-cancel" type="button">Annuler</button></div>
-            <div class="budget-form-grid">
-              <label>Type<select id="budget-type" required><option value="expense">Dépense</option><option value="income">Revenu</option></select></label>
-              <label>Montant (€)<input id="budget-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex. 24,90" required></label>
-              <label>Catégorie<select id="budget-category" required></select></label>
-              <label>Date<input id="budget-date" type="date" required></label>
-              <label class="budget-description-field">Description<input id="budget-description" type="text" maxlength="100" placeholder="Ex. Courses, abonnement…"></label>
+          <section class="budget-view-panel" id="budget-operations-panel">
+            <form id="budget-form" class="budget-form-card" hidden>
+              <div class="budget-form-heading"><div><p class="eyebrow">Nouvelle opération</p><h2 id="budget-form-title">Ajouter une opération</h2></div><button class="text-button" id="budget-cancel" type="button">Annuler</button></div>
+              <div class="budget-form-grid">
+                <label>Type<select id="budget-type" required><option value="expense">Dépense</option><option value="income">Revenu</option></select></label>
+                <label>Montant (€)<input id="budget-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex. 24,90" required></label>
+                <label>Catégorie<select id="budget-category" required></select></label>
+                <label>Date<input id="budget-date" type="date" required></label>
+                <label class="budget-description-field">Description<input id="budget-description" type="text" maxlength="100" placeholder="Ex. Courses, abonnement…"></label>
+              </div>
+              <p class="form-error" id="budget-error" role="alert" hidden></p>
+              <div class="budget-form-actions"><button class="primary-button" id="budget-submit" type="submit">Enregistrer</button></div>
+            </form>
+            <section class="budget-transactions-panel">
+              <div class="budget-list-heading"><div><h2>Historique</h2><p id="budget-entry-count">0 opération</p></div><div class="budget-filters"><label class="budget-filter-label">Type<select id="budget-filter"><option value="all">Tout</option><option value="expense">Dépenses</option><option value="income">Revenus</option></select></label><label class="budget-filter-label">Catégorie<select id="budget-category-filter"><option value="all">Toutes</option></select></label></div></div>
+              <div id="budget-transactions" class="budget-transactions"></div>
+              <div id="budget-empty" class="empty-state" hidden><span class="empty-state-icon" aria-hidden="true">€</span><h3>Aucune opération</h3><p>Ajoute un revenu ou une dépense pour commencer ton suivi.</p><button class="text-button" id="budget-empty-add" type="button">＋ Ajouter une opération</button></div>
+            </section>
+          </section>
+
+          <section class="budget-view-panel" id="budget-categories-panel" hidden>
+            <div class="budget-list-heading"><div><h2>Mes catégories</h2><p>Crée tes propres catégories de revenus et de dépenses.</p></div><button class="primary-button" id="budget-add-category" type="button">＋ Nouvelle catégorie</button></div>
+            <form id="budget-category-form" class="budget-form-card" hidden>
+              <div class="budget-form-heading"><h2 id="budget-category-form-title">Nouvelle catégorie</h2><button class="text-button" id="budget-category-cancel" type="button">Annuler</button></div>
+              <div class="budget-form-grid"><label>Nom<input id="budget-category-name" type="text" maxlength="40" placeholder="Ex. Restaurants" required></label><label>Type<select id="budget-category-type"><option value="expense">Dépense</option><option value="income">Revenu</option></select></label></div>
+              <p class="form-error" id="budget-category-error" role="alert" hidden></p>
+              <div class="budget-form-actions"><button class="primary-button" type="submit" id="budget-category-submit">Enregistrer</button></div>
+            </form>
+            <div class="budget-category-groups">
+              <section class="budget-category-panel"><h3>Dépenses</h3><div id="budget-expense-categories" class="budget-category-list"></div></section>
+              <section class="budget-category-panel"><h3>Revenus</h3><div id="budget-income-categories" class="budget-category-list"></div></section>
             </div>
-            <p class="form-error" id="budget-error" role="alert" hidden></p>
-            <div class="budget-form-actions"><button class="primary-button" id="budget-submit" type="submit">Enregistrer</button></div>
-          </form>
+          </section>
 
-          <section class="budget-transactions-panel">
-            <div class="budget-list-heading"><div><h2>Historique</h2><p id="budget-entry-count">0 opération</p></div><label class="budget-filter-label">Afficher<select id="budget-filter"><option value="all">Tout</option><option value="expense">Dépenses</option><option value="income">Revenus</option></select></label></div>
-            <div id="budget-transactions" class="budget-transactions"></div>
-            <div id="budget-empty" class="empty-state" hidden><span class="empty-state-icon" aria-hidden="true">€</span><h3>Aucune opération</h3><p>Ajoute un revenu ou une dépense pour commencer ton suivi.</p><button class="text-button" id="budget-empty-add" type="button">＋ Ajouter une opération</button></div>
+          <section class="budget-view-panel" id="budget-statistics-panel" hidden>
+            <div class="budget-list-heading"><div><h2>Statistiques</h2><p>Analyse l'évolution de ton budget.</p></div><div class="budget-filters"><label class="budget-filter-label">Période<select id="budget-stat-period"><option value="month">Par mois</option><option value="year">Par année</option></select></label><label class="budget-filter-label">Année<select id="budget-stat-year"></select></label><label class="budget-filter-label" id="budget-stat-month-wrap">Mois<select id="budget-stat-month"></select></label></div></div>
+            <div class="budget-stat-summary"><article><span>Revenus</span><strong id="budget-stat-income">0,00 €</strong></article><article><span>Dépenses</span><strong id="budget-stat-expense">0,00 €</strong></article><article><span>Différence</span><strong id="budget-stat-balance">0,00 €</strong></article></div>
+            <div class="budget-stat-chart-card"><h3 id="budget-stat-chart-title">Évolution mensuelle</h3><div id="budget-stat-chart" class="budget-stat-chart"></div></div>
+            <div class="budget-stat-categories"><h3>Dépenses par catégorie</h3><div id="budget-stat-category-list"></div></div>
+          </section>
+
+          <section class="budget-view-panel" id="budget-goals-panel" hidden>
+            <div class="budget-list-heading"><div><h2>Mes objectifs</h2><p>Prépare tes projets en suivant ta progression.</p></div><button class="primary-button" id="budget-add-goal" type="button">＋ Nouvel objectif</button></div>
+            <form id="budget-goal-form" class="budget-form-card" hidden>
+              <div class="budget-form-heading"><h2 id="budget-goal-form-title">Nouvel objectif</h2><button class="text-button" id="budget-goal-cancel" type="button">Annuler</button></div>
+              <div class="budget-form-grid"><label>Nom de l'objectif<input id="budget-goal-name" type="text" maxlength="70" placeholder="Ex. Nouveau vélo" required></label><label>Montant à atteindre (€)<input id="budget-goal-target" type="number" min="0.01" step="0.01" required></label><label>Déjà économisé (€)<input id="budget-goal-saved" type="number" min="0" step="0.01" value="0" required></label><label>Date souhaitée<input id="budget-goal-date" type="date"></label></div>
+              <p class="form-error" id="budget-goal-error" role="alert" hidden></p>
+              <div class="budget-form-actions"><button class="primary-button" id="budget-goal-submit" type="submit">Enregistrer</button></div>
+            </form>
+            <div id="budget-goals-list" class="budget-goals-list"></div>
+            <div id="budget-goals-empty" class="empty-state" hidden><span class="empty-state-icon" aria-hidden="true">◎</span><h3>Aucun objectif pour le moment</h3><p>Crée un objectif pour suivre une somme à mettre de côté.</p><button class="text-button" id="budget-empty-goal-add" type="button">＋ Créer un objectif</button></div>
           </section>
         </section>
 
