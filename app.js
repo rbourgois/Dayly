@@ -78,6 +78,26 @@ const elements = {
   homeworkHeatmapTotal: document.querySelector("#homework-heatmap-total"),
   agendaSection: document.querySelector("#agenda-section"),
   volleySection: document.querySelector("#volley-section"),
+  budgetSection: document.querySelector("#budget-section"),
+  budgetToggleForm: document.querySelector("#budget-toggle-form"),
+  budgetForm: document.querySelector("#budget-form"),
+  budgetFormTitle: document.querySelector("#budget-form-title"),
+  budgetType: document.querySelector("#budget-type"),
+  budgetAmount: document.querySelector("#budget-amount"),
+  budgetCategory: document.querySelector("#budget-category"),
+  budgetDate: document.querySelector("#budget-date"),
+  budgetDescription: document.querySelector("#budget-description"),
+  budgetError: document.querySelector("#budget-error"),
+  budgetCancel: document.querySelector("#budget-cancel"),
+  budgetSubmit: document.querySelector("#budget-submit"),
+  budgetFilter: document.querySelector("#budget-filter"),
+  budgetTransactions: document.querySelector("#budget-transactions"),
+  budgetEntryCount: document.querySelector("#budget-entry-count"),
+  budgetEmpty: document.querySelector("#budget-empty"),
+  budgetEmptyAdd: document.querySelector("#budget-empty-add"),
+  budgetBalance: document.querySelector("#budget-balance"),
+  budgetIncomeTotal: document.querySelector("#budget-income-total"),
+  budgetExpenseTotal: document.querySelector("#budget-expense-total"),
   openVolleyForm: document.querySelector("#open-volley-form"),
   emptyVolleyAdd: document.querySelector("#empty-volley-add"),
   volleyDialog: document.querySelector("#volley-dialog"),
@@ -146,7 +166,7 @@ const elements = {
   closeSettings: document.querySelector("#close-settings"),
   preferencesForm: document.querySelector("#preferences-form"),
   profileType: document.querySelector("#profile-type"),
-  preferenceModules: Object.fromEntries(["devoirs","notes","bloc-notes","agenda","volley"].map(name => [name, document.querySelector("#module-" + name)])),
+  preferenceModules: Object.fromEntries(["devoirs","notes","bloc-notes","agenda","volley","budget"].map(name => [name, document.querySelector("#module-" + name)])),
   preferencesFeedback: document.querySelector("#preferences-feedback"),
   savePreferences: document.querySelector("#save-preferences"),
   openGradeForm: document.querySelector("#open-grade-form"),
@@ -233,6 +253,8 @@ const elements = {
 let assignments = [];
 let grades = [];
 let personalNotes = [];
+let budgetEntries = [];
+let editingBudgetEntryId = null;
 let editingPersonalNoteId = null;
 let agendaEvents = [];
 let agendaWeekOffset = 0;
@@ -265,6 +287,12 @@ document.addEventListener("click", (event) => {
   setMainSection("accueil");
 });
 elements.preferencesForm.addEventListener("submit", saveUserPreferences);
+elements.budgetToggleForm.addEventListener("click", () => openBudgetForm());
+elements.budgetEmptyAdd.addEventListener("click", () => openBudgetForm());
+elements.budgetCancel.addEventListener("click", closeBudgetForm);
+elements.budgetType.addEventListener("change", updateBudgetCategories);
+elements.budgetForm.addEventListener("submit", saveBudgetEntry);
+elements.budgetFilter.addEventListener("change", renderBudgetTransactions);
 elements.dashboardAddAssignment.addEventListener("click", () => openForm());
 elements.dashboardAddGrade.addEventListener("click", () => openGradeForm());
 elements.dashboardAddEvent.addEventListener("click", () => openEventForm());
@@ -508,6 +536,163 @@ function showStorageError(message) {
   elements.storageNotice.hidden = false;
 }
 
+
+const BUDGET_CATEGORIES = {
+  expense: ["Alimentation", "Logement", "Transport", "Santé", "Loisirs", "Shopping", "Abonnements", "Études", "Sport", "Cadeaux", "Autre"],
+  income: ["Salaire", "Argent de poche", "Bourse", "Remboursement", "Vente", "Cadeau", "Autre"]
+};
+const formatEuro = value => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
+
+async function loadBudgetEntries() {
+  const { data, error } = await supabaseClient.from("budget_entries")
+    .select("id,type,category,amount,description,entry_date,created_at")
+    .eq("user_id", activeDataOwnerId)
+    .order("entry_date", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) {
+    showStorageError("Impossible de charger le budget. Vérifie que tu as exécuté la migration SQL du Budget.");
+    console.error(error);
+    return;
+  }
+  budgetEntries = data ?? [];
+  renderBudget();
+}
+
+function updateBudgetCategories() {
+  const categories = BUDGET_CATEGORIES[elements.budgetType.value] || BUDGET_CATEGORIES.expense;
+  const previous = elements.budgetCategory.value;
+  elements.budgetCategory.replaceChildren();
+  for (const category of categories) {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    elements.budgetCategory.append(option);
+  }
+  if (categories.includes(previous)) elements.budgetCategory.value = previous;
+}
+
+function openBudgetForm(entry = null) {
+  if (viewOnlyOwnerId) return;
+  editingBudgetEntryId = entry?.id ?? null;
+  elements.budgetForm.reset();
+  elements.budgetFormTitle.textContent = entry ? "Modifier l'opération" : "Ajouter une opération";
+  elements.budgetType.value = entry?.type ?? "expense";
+  updateBudgetCategories();
+  elements.budgetCategory.value = entry?.category ?? BUDGET_CATEGORIES[elements.budgetType.value][0];
+  elements.budgetAmount.value = entry?.amount ?? "";
+  elements.budgetDate.value = entry?.entry_date ?? toIsoDate(new Date());
+  elements.budgetDescription.value = entry?.description ?? "";
+  elements.budgetError.hidden = true;
+  elements.budgetForm.hidden = false;
+  elements.budgetToggleForm.hidden = true;
+  elements.budgetAmount.focus();
+}
+
+function closeBudgetForm() {
+  elements.budgetForm.hidden = true;
+  elements.budgetToggleForm.hidden = false;
+  editingBudgetEntryId = null;
+  elements.budgetForm.reset();
+}
+
+async function saveBudgetEntry(event) {
+  event.preventDefault();
+  if (!currentUser || viewOnlyOwnerId) return;
+  const amount = Number(elements.budgetAmount.value);
+  const type = elements.budgetType.value;
+  const category = elements.budgetCategory.value;
+  const entryDate = elements.budgetDate.value;
+  if (!Number.isFinite(amount) || amount <= 0 || !entryDate || !BUDGET_CATEGORIES[type]?.includes(category)) {
+    elements.budgetError.textContent = "Vérifie le montant, la date et la catégorie.";
+    elements.budgetError.hidden = false;
+    return;
+  }
+  elements.budgetSubmit.disabled = true;
+  const payload = {
+    type, category, amount: Math.round(amount * 100) / 100,
+    description: elements.budgetDescription.value.trim(),
+    entry_date: entryDate, user_id: currentUser.id
+  };
+  const result = editingBudgetEntryId
+    ? await supabaseClient.from("budget_entries").update(payload).eq("id", editingBudgetEntryId).eq("user_id", currentUser.id).select("id,type,category,amount,description,entry_date,created_at").single()
+    : await supabaseClient.from("budget_entries").insert(payload).select("id,type,category,amount,description,entry_date,created_at").single();
+  elements.budgetSubmit.disabled = false;
+  if (result.error) {
+    elements.budgetError.textContent = "Impossible d'enregistrer l'opération : " + result.error.message;
+    elements.budgetError.hidden = false;
+    return;
+  }
+  if (editingBudgetEntryId) budgetEntries = budgetEntries.map(item => item.id === editingBudgetEntryId ? result.data : item);
+  else budgetEntries.unshift(result.data);
+  closeBudgetForm();
+  renderBudget();
+}
+
+async function deleteBudgetEntry(id) {
+  const entry = budgetEntries.find(item => item.id === id);
+  if (!entry || !window.confirm("Supprimer cette opération de ton budget ?")) return;
+  const { data, error } = await supabaseClient.from("budget_entries").delete()
+    .eq("id", id).eq("user_id", currentUser.id).select("id");
+  if (error || !data?.length) {
+    showStorageError("La suppression de l'opération a échoué. " + (error?.message ?? ""));
+    return;
+  }
+  budgetEntries = budgetEntries.filter(item => item.id !== id);
+  renderBudget();
+}
+
+function renderBudget() {
+  if (!elements.budgetTransactions) return;
+  const income = budgetEntries.filter(item => item.type === "income").reduce((sum, item) => sum + Number(item.amount), 0);
+  const expense = budgetEntries.filter(item => item.type === "expense").reduce((sum, item) => sum + Number(item.amount), 0);
+  elements.budgetBalance.textContent = formatEuro(income - expense);
+  elements.budgetIncomeTotal.textContent = formatEuro(income);
+  elements.budgetExpenseTotal.textContent = formatEuro(expense);
+  renderBudgetTransactions();
+}
+
+function renderBudgetTransactions() {
+  if (!elements.budgetTransactions) return;
+  const filter = elements.budgetFilter.value;
+  const entries = budgetEntries.filter(item => filter === "all" || item.type === filter);
+  elements.budgetTransactions.replaceChildren();
+  elements.budgetEntryCount.textContent = entries.length + (entries.length === 1 ? " opération" : " opérations");
+  elements.budgetEmpty.hidden = entries.length > 0;
+  for (const entry of entries) {
+    const row = document.createElement("article");
+    row.className = "budget-entry " + (entry.type === "income" ? "is-income" : "is-expense");
+    const marker = document.createElement("span");
+    marker.className = "budget-entry-marker";
+    marker.textContent = entry.type === "income" ? "+" : "−";
+    const details = document.createElement("div");
+    details.className = "budget-entry-details";
+    const title = document.createElement("strong");
+    title.textContent = entry.description || entry.category;
+    const meta = document.createElement("span");
+    meta.textContent = entry.category + " · " + formatDate(entry.entry_date);
+    details.append(title, meta);
+    const amount = document.createElement("strong");
+    amount.className = "budget-entry-amount";
+    amount.textContent = (entry.type === "income" ? "+" : "−") + formatEuro(entry.amount);
+    const actions = document.createElement("div");
+    actions.className = "budget-entry-actions";
+    if (currentUser && !viewOnlyOwnerId) {
+      const edit = document.createElement("button");
+      edit.type = "button"; edit.className = "edit-item"; edit.textContent = "Modifier";
+      edit.addEventListener("click", () => openBudgetForm(entry));
+      const remove = document.createElement("button");
+      remove.type = "button"; remove.className = "delete-item"; remove.textContent = "Supprimer";
+      remove.addEventListener("click", () => deleteBudgetEntry(entry.id));
+      actions.append(edit, remove);
+    }
+    row.append(marker, details, amount, actions);
+    elements.budgetTransactions.append(row);
+  }
+  if (viewOnlyOwnerId) {
+    elements.budgetToggleForm.hidden = true;
+    elements.budgetEmptyAdd.hidden = true;
+  }
+}
 
 async function loadPersonalNotes() {
   const { data, error } = await supabaseClient.from("personal_notes")
@@ -757,6 +942,7 @@ function setMainSection(section) {
   const blocNotes = section === "bloc-notes";
   const agenda = section === "agenda";
   const volley = section === "volley";
+  const budget = section === "budget";
   elements.settingsSection.hidden = !settings;
   elements.dashboardSection.hidden = !dashboard;
   document.querySelector("#devoirs").hidden = !devoirs;
@@ -764,6 +950,7 @@ function setMainSection(section) {
   elements.personalNotesSection.hidden = !blocNotes;
   elements.agendaSection.hidden = !agenda;
   elements.volleySection.hidden = !volley;
+  elements.budgetSection.hidden = !budget;
   const mainNavigation = document.querySelector(".tabs");
   if (mainNavigation) {
     mainNavigation.hidden = settings;
@@ -779,6 +966,7 @@ function setMainSection(section) {
   if (blocNotes) renderPersonalNotes();
   if (agenda) renderAgenda();
   if (volley) renderVolley();
+  if (budget) renderBudget();
 }
 
 async function loadAgendaEvents() {
@@ -1718,7 +1906,7 @@ async function deleteGrade(id) {
 
 const DEFAULT_DAYLY_PREFERENCES = {
   profile: "multi",
-  modules: { devoirs: true, notes: true, "bloc-notes": true, agenda: true, volley: true }
+  modules: { devoirs: true, notes: true, "bloc-notes": true, agenda: true, volley: true, budget: false }
 };
 let daylyPreferences = structuredClone(DEFAULT_DAYLY_PREFERENCES);
 
@@ -1832,6 +2020,8 @@ async function handleSession(session) {
     activeDataOwnerId = null;
     grades = [];
     personalNotes = [];
+    budgetEntries = [];
+    renderBudget();
     agendaEvents = [];
     volleyMatches = [];
     renderVolley();
@@ -1839,7 +2029,7 @@ async function handleSession(session) {
     renderAgenda();
     return;
   }
-  await Promise.all([loadAssignments(), loadGrades(), loadAgendaEvents(), loadVolleyMatches(), loadPersonalNotes()]);
+  await Promise.all([loadAssignments(), loadGrades(), loadAgendaEvents(), loadVolleyMatches(), loadPersonalNotes(), loadBudgetEntries()]);
   renderGradeSubjects();
   renderGrades();
 }
