@@ -4476,3 +4476,7 @@ nav.tabs[hidden] {
   .page-title-with-help { gap:8px; }
   .help-button { width:24px; height:24px; flex-basis:24px; margin-bottom:7px; }
 }
+
+
+/* Accent de la rubrique Budget, dans la continuité des autres rubriques */
+#budget-section .page-heading .heading-dot { color: #8da77b; }
