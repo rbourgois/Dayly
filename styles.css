@@ -3555,7 +3555,7 @@ button.tab { border: 0; background: transparent; cursor: pointer; font-family: i
     bottom: 0;
     left: 0;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 0;
     width: 100%;
     max-width: none;
