@@ -18,6 +18,7 @@
         </a>
         <div class="account-area">
           <span class="header-note" id="account-email"></span>
+          <button class="secondary-button" id="open-settings" type="button" hidden>Paramètres</button>
           <button class="secondary-button" id="open-sharing" type="button" hidden>Accès / partage</button>
           <button class="text-button" id="sign-out" type="button" hidden>Déconnexion</button>
         </div>
@@ -56,12 +57,32 @@
       <main id="app-main" hidden>
         <nav class="tabs" aria-label="Navigation principale">
           <button class="tab is-active" type="button" data-main-tab="accueil" aria-current="page"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.5v-6h-4v6H4.5a1 1 0 0 1-1-1z"/></svg><span class="mobile-tab-label">Accueil</span></button>
-          <button class="tab" type="button" data-main-tab="devoirs" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5h11a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5h3"/><path d="m7.5 12 2.5 2.5 6-6"/></svg><span class="mobile-tab-label">Devoirs</span></button>
-          <button class="tab" type="button" data-main-tab="notes" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h10l4 4V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14.5 3.5v5h5M8 13h8M8 17h8"/></svg><span class="mobile-tab-label">Notes</span></button>
-          <button class="tab" type="button" data-main-tab="bloc-notes" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="mobile-tab-label">Mémos</span></button>
-          <button class="tab" type="button" data-main-tab="agenda" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h2M14 13h2M8 17h2"/></svg><span class="mobile-tab-label">Agenda</span></button>
-          <button class="tab" type="button" data-main-tab="volley" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 5.3c3.5 1.2 6.2 4.2 7 8M18.8 7.5c-3.1 1.5-5.1 4.7-5.3 8.2M5.2 17.5c3.2-1.7 7-1.8 10.1-.1"/></svg><span class="mobile-tab-label">Volley</span></button>
+          <button class="tab" type="button" data-module="devoirs" data-main-tab="devoirs" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5h11a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5h3"/><path d="m7.5 12 2.5 2.5 6-6"/></svg><span class="mobile-tab-label">Devoirs</span></button>
+          <button class="tab" type="button" data-module="notes" data-main-tab="notes" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h10l4 4V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14.5 3.5v5h5M8 13h8M8 17h8"/></svg><span class="mobile-tab-label">Notes</span></button>
+          <button class="tab" type="button" data-module="bloc-notes" data-main-tab="bloc-notes" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="mobile-tab-label">Mémos</span></button>
+          <button class="tab" type="button" data-module="agenda" data-main-tab="agenda" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h2M14 13h2M8 17h2"/></svg><span class="mobile-tab-label">Agenda</span></button>
+          <button class="tab" type="button" data-module="volley" data-main-tab="volley" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 5.3c3.5 1.2 6.2 4.2 7 8M18.8 7.5c-3.1 1.5-5.1 4.7-5.3 8.2M5.2 17.5c3.2-1.7 7-1.8 10.1-.1"/></svg><span class="mobile-tab-label">Volley</span></button>
         </nav>
+
+        <section class="content settings-content" id="settings-section" aria-labelledby="settings-title" hidden>
+          <div class="page-heading"><div><p class="eyebrow">Personnalisation</p><h1 id="settings-title">Paramètres<span class="heading-dot">.</span></h1><p class="intro">Adapte Dayly à ton quotidien. Tu pourras modifier ces choix à tout moment.</p></div></div>
+          <form id="preferences-form" class="settings-grid">
+            <section class="settings-card"><div class="settings-card-heading"><span class="settings-icon">✦</span><div><h2>Mon utilisation</h2><p>Choisis le profil qui correspond le mieux à tes besoins.</p></div></div>
+              <label class="settings-field" for="profile-type">Profil principal</label>
+              <select id="profile-type"><option value="multi">Un peu de tout</option><option value="student">Études</option><option value="sport">Sport</option><option value="work">Travail</option><option value="personal">Organisation personnelle</option></select>
+            </section>
+            <section class="settings-card"><div class="settings-card-heading"><span class="settings-icon">▦</span><div><h2>Mes rubriques</h2><p>Affiche uniquement les espaces dont tu as besoin. L'accueil reste toujours disponible.</p></div></div>
+              <div class="module-preferences">
+                <label class="module-preference"><span><strong>Devoirs</strong><small>Travaux, échéances et statistiques</small></span><input type="checkbox" id="module-devoirs" checked></label>
+                <label class="module-preference"><span><strong>Notes</strong><small>Résultats et moyennes</small></span><input type="checkbox" id="module-notes" checked></label>
+                <label class="module-preference"><span><strong>Mémos</strong><small>Notes personnelles et idées</small></span><input type="checkbox" id="module-bloc-notes" checked></label>
+                <label class="module-preference"><span><strong>Agenda</strong><small>Événements et calendrier</small></span><input type="checkbox" id="module-agenda" checked></label>
+                <label class="module-preference"><span><strong>Sport</strong><small>Matchs et statistiques sportives</small></span><input type="checkbox" id="module-volley" checked></label>
+              </div>
+            </section>
+            <div class="settings-actions"><p id="preferences-feedback" role="status" aria-live="polite">Tes préférences seront enregistrées sur ton compte.</p><button class="primary-button" id="save-preferences" type="submit">Enregistrer mes préférences</button></div>
+          </form>
+        </section>
 
         <section class="content dashboard-content" id="dashboard-section" aria-labelledby="dashboard-title">
           <div class="page-heading dashboard-heading">
@@ -71,10 +92,10 @@
               <p class="intro" id="dashboard-date">Voici ce qui t’attend aujourd’hui.</p>
             </div>
             <div class="dashboard-quick-actions">
-              <button class="primary-button" id="dashboard-add-assignment" type="button">＋ Devoir</button>
-              <button class="secondary-button" id="dashboard-add-grade" type="button">＋ Note</button>
-              <button class="secondary-button" id="dashboard-add-event" type="button">＋ Événement</button>
-              <button class="secondary-button" id="dashboard-add-match" type="button">＋ Match</button>
+              <button class="primary-button" id="dashboard-add-assignment" data-module="devoirs" type="button">＋ Devoir</button>
+              <button class="secondary-button" id="dashboard-add-grade" data-module="notes" type="button">＋ Note</button>
+              <button class="secondary-button" id="dashboard-add-event" data-module="agenda" type="button">＋ Événement</button>
+              <button class="secondary-button" id="dashboard-add-match" data-module="volley" type="button">＋ Match</button>
             </div>
           </div>
 
@@ -92,23 +113,23 @@
           </section>
 
           <div class="dashboard-panels">
-            <section class="dashboard-panel" aria-labelledby="dashboard-tasks-title">
+            <section class="dashboard-panel" aria-labelledby="dashboard-tasks-title" data-module="devoirs">
               <div class="dashboard-panel-heading">
-                <div><p class="eyebrow">Scolarité</p><h2 id="dashboard-tasks-title">Travail pour demain</h2></div>
+                <div><p class="eyebrow">Scolarité</p><h2 id="dashboard-tasks-title" data-module="devoirs">Travail pour demain</h2></div>
                 <button class="text-button dashboard-link" type="button" data-dashboard-open="devoirs">Voir les devoirs →</button>
               </div>
               <div class="dashboard-item-list" id="dashboard-tasks"></div>
             </section>
-            <section class="dashboard-panel" aria-labelledby="dashboard-events-title">
+            <section class="dashboard-panel" aria-labelledby="dashboard-events-title" data-module="agenda">
               <div class="dashboard-panel-heading">
-                <div><p class="eyebrow">Organisation</p><h2 id="dashboard-events-title">Prochains événements</h2></div>
+                <div><p class="eyebrow">Organisation</p><h2 id="dashboard-events-title" data-module="agenda">Prochains événements</h2></div>
                 <button class="text-button dashboard-link" type="button" data-dashboard-open="agenda">Ouvrir l’agenda →</button>
               </div>
               <div class="dashboard-item-list" id="dashboard-events"></div>
             </section>
             <section class="dashboard-panel dashboard-results-panel" aria-labelledby="dashboard-results-title">
               <div class="dashboard-panel-heading">
-                <div><p class="eyebrow">Sport</p><h2 id="dashboard-results-title">Derniers résultats</h2></div>
+                <div><p class="eyebrow">Sport</p><h2 id="dashboard-results-title" data-module="volley">Derniers résultats</h2></div>
                 <button class="text-button dashboard-link" type="button" data-dashboard-open="volley">Voir le volley →</button>
               </div>
               <div class="dashboard-item-list" id="dashboard-results"></div>
@@ -116,7 +137,7 @@
           </div>
         </section>
 
-        <section class="content" id="devoirs" aria-labelledby="page-title" hidden>
+        <section class="content" id="devoirs" data-module="devoirs" aria-labelledby="page-title" hidden>
           <div class="page-heading">
             <div>
               <p class="eyebrow">Mon organisation</p>
@@ -280,7 +301,7 @@
           </section>
         </section>
 
-        <section class="content personal-notes-content" id="bloc-notes-section" aria-labelledby="personal-notes-title" hidden>
+        <section class="content personal-notes-content" id="bloc-notes-section" data-module="bloc-notes" aria-labelledby="personal-notes-title" hidden>
           <div class="page-heading">
             <div><p class="eyebrow">Espace personnel</p><h1 id="personal-notes-title">Mon bloc-notes<span class="heading-dot">.</span></h1><p class="intro">Garde tes idées, mémos et informations importantes au même endroit.</p></div>
             <button class="primary-button" id="open-personal-note" type="button">＋ Nouvelle note</button>
@@ -290,7 +311,7 @@
           <div class="empty-state" id="personal-notes-empty"><span class="empty-icon" aria-hidden="true">▤</span><h3>Ton bloc-notes est vide</h3><p>Ajoute une première note pour conserver tes idées.</p><button class="text-button" id="empty-personal-note" type="button">＋ Écrire une note</button></div>
         </section>
 
-        <section class="content agenda-content" id="agenda-section" aria-labelledby="agenda-title" hidden>
+        <section class="content agenda-content" id="agenda-section" data-module="agenda" aria-labelledby="agenda-title" hidden>
           <div class="page-heading">
             <div>
               <p class="eyebrow">Mon organisation</p>
@@ -321,7 +342,7 @@
           </section>
         </section>
 
-        <section class="content volley-content" id="volley-section" aria-labelledby="volley-title" hidden>
+        <section class="content volley-content" id="volley-section" data-module="volley" aria-labelledby="volley-title" hidden>
           <div class="page-heading">
             <div>
               <p class="eyebrow">Mon suivi sportif</p>
@@ -356,7 +377,7 @@
           </section>
         </section>
 
-        <section class="content notes-content" id="notes-section" aria-labelledby="notes-title" hidden>
+        <section class="content notes-content" id="notes-section" data-module="notes" aria-labelledby="notes-title" hidden>
           <div class="page-heading">
             <div>
               <p class="eyebrow">Mon suivi scolaire</p>
