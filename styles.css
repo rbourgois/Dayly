@@ -4602,3 +4602,22 @@ nav.tabs[hidden] {
   #budget-section .budget-view-tabs { width: 100%; }
   #budget-section .budget-view-tabs .view-tab { flex: 1; padding-inline: 9px; }
 }
+
+
+/* Boutons d'aide contextuelle */
+.page-title-with-help { display:flex; align-items:center; gap:11px; min-width:0; }
+.page-title-with-help h1 { margin-bottom:8px; }
+.help-button {
+  display:inline-grid; place-items:center; flex:0 0 25px; width:25px; height:25px;
+  padding:0; margin:0 0 8px; border:1.5px solid #9a9aa8; border-radius:50%;
+  background:transparent; color:#77758b; font:700 14px/1 "Segoe UI",sans-serif;
+  cursor:pointer; transition:background .16s ease,color .16s ease,border-color .16s ease,transform .16s ease;
+}
+.help-button:hover { background:#f0edff; color:#6254b8; border-color:#8b7cda; transform:translateY(-1px); }
+.help-button:focus-visible { outline:3px solid rgba(98,84,184,.22); outline-offset:3px; }
+.help-dialog { max-width:480px; }
+.help-dialog-text { margin:0; color:var(--muted); font-size:14px; line-height:1.7; }
+@media(max-width:600px) {
+  .page-title-with-help { gap:8px; }
+  .help-button { width:24px; height:24px; flex-basis:24px; margin-bottom:7px; }
+}
