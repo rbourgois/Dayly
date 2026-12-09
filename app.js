@@ -884,7 +884,9 @@ function renderBudgetStatistics() {
   }
   if(elements.budgetStatBalanceChart){
     elements.budgetStatBalanceChart.replaceChildren();
-    let running=0;const balances=points.map(point=>(running+=point.income-point.expense));
+    const periodStart=period==="year"?String(elements.budgetStatYear.value)+"-01-01":String(elements.budgetStatYear.value)+"-"+String(elements.budgetStatMonth.value).padStart(2,"0")+"-01";
+    let running=budgetEntries.filter(entry=>entry.entry_date<periodStart).reduce((sum,entry)=>sum+(entry.type==="income"?1:-1)*Number(entry.amount),0);
+    const balances=points.map(point=>(running+=point.income-point.expense));
     const balanceMax=Math.max(1,...balances.map(value=>Math.abs(value)));
     balances.forEach((value,index)=>{const group=document.createElement("div");group.className="budget-balance-point";const bar=document.createElement("span");bar.className=value>=0?"positive":"negative";bar.style.height=Math.max(Math.abs(value)?3:0,Math.abs(value)/balanceMax*100)+"%";bar.title=points[index].label+" · "+formatEuro(value);const label=document.createElement("small");label.textContent=points[index].label;group.append(bar,label);elements.budgetStatBalanceChart.append(group);});
   }
