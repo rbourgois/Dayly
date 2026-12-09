@@ -911,8 +911,17 @@ function renderBudgetGoals(){
     const fill=document.createElement("span");fill.style.width=percent+"%";track.append(fill);
     const detail=document.createElement("p");detail.textContent=formatEuro(goal.saved_amount)+" économisés sur "+formatEuro(goal.target_amount)+(goal.target_date?" · objectif pour le "+formatDate(goal.target_date):"");
     const actions=document.createElement("div");actions.className="budget-goal-actions";
-    if(currentUser&&!viewOnlyOwnerId){const edit=document.createElement("button");edit.type="button";edit.className="edit-item";edit.textContent="✎";edit.setAttribute("aria-label","Modifier "+goal.name);edit.addEventListener("click",()=>openBudgetGoalForm(goal));const remove=document.createElement("button");remove.type="button";remove.className="delete-item";remove.setAttribute("aria-label","Supprimer "+goal.name);remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';remove.addEventListener("click",()=>deleteBudgetGoal(goal.id));actions.append(edit,remove);}
-    card.append(head,track,detail,actions);elements.budgetGoalsList.append(card);
+    if(currentUser&&!viewOnlyOwnerId){
+      const addMoney=document.createElement("button");addMoney.type="button";addMoney.className="budget-goal-add-money";addMoney.textContent="+ Ajouter de l'argent";addMoney.addEventListener("click",()=>{amountForm.hidden=!amountForm.hidden;if(!amountForm.hidden)amountInput.focus();});
+      const edit=document.createElement("button");edit.type="button";edit.className="edit-item";edit.textContent="✎";edit.setAttribute("aria-label","Modifier "+goal.name);edit.addEventListener("click",()=>openBudgetGoalForm(goal));
+      const remove=document.createElement("button");remove.type="button";remove.className="delete-item";remove.setAttribute("aria-label","Supprimer "+goal.name);remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';remove.addEventListener("click",()=>deleteBudgetGoal(goal.id));actions.append(addMoney,edit,remove);
+    }
+    const amountForm=document.createElement("form");amountForm.className="budget-goal-contribution";amountForm.hidden=true;
+    const amountInput=document.createElement("input");amountInput.type="number";amountInput.min="0.01";amountInput.step="0.01";amountInput.placeholder="Montant en €";amountInput.setAttribute("aria-label","Somme à ajouter pour "+goal.name);amountInput.required=true;
+    const amountSubmit=document.createElement("button");amountSubmit.type="submit";amountSubmit.className="primary-button";amountSubmit.textContent="Valider";
+    amountForm.append(amountInput,amountSubmit);
+    amountForm.addEventListener("submit",async event=>{event.preventDefault();const addition=Number(amountInput.value);if(!Number.isFinite(addition)||addition<=0)return;amountSubmit.disabled=true;const newSaved=Math.round((Number(goal.saved_amount)+addition)*100)/100;const {data,error}=await supabaseClient.from("budget_goals").update({saved_amount:newSaved}).eq("id",goal.id).eq("user_id",currentUser.id).select("id,name,target_amount,saved_amount,target_date,created_at").single();amountSubmit.disabled=false;if(error){showStorageError("Impossible d'ajouter cette somme : "+error.message);return;}budgetGoals=budgetGoals.map(item=>item.id===goal.id?data:item);renderBudgetGoals();});
+    card.append(head,track,detail,actions,amountForm);elements.budgetGoalsList.append(card);
   }
   if(viewOnlyOwnerId){elements.budgetAddGoal.hidden=true;elements.budgetEmptyGoalAdd.hidden=true;}
 }
