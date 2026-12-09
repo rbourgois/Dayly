@@ -597,17 +597,6 @@ function showStorageError(message) {
 }
 
 
-const DEFAULT_BUDGET_CATEGORIES = [
-  { type: "expense", name: "Alimentation" }, { type: "expense", name: "Logement" },
-  { type: "expense", name: "Transport" }, { type: "expense", name: "Santé" },
-  { type: "expense", name: "Loisirs" }, { type: "expense", name: "Shopping" },
-  { type: "expense", name: "Abonnements" }, { type: "expense", name: "Études" },
-  { type: "expense", name: "Sport" }, { type: "expense", name: "Cadeaux" },
-  { type: "expense", name: "Autre" }, { type: "income", name: "Salaire" },
-  { type: "income", name: "Argent de poche" }, { type: "income", name: "Bourse" },
-  { type: "income", name: "Remboursement" }, { type: "income", name: "Vente" },
-  { type: "income", name: "Cadeau" }, { type: "income", name: "Autre" }
-];
 const formatEuro = value => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
 const budgetDateParts = value => { const [y,m,d] = value.split("-").map(Number); return { year:y, month:m, day:d }; };
 
@@ -628,7 +617,7 @@ async function loadBudgetData() {
   // Importer les catégories déjà utilisées avant la mise à jour, sans perdre les anciennes opérations.
   const known = new Set(budgetCategories.map(item => item.type + "|" + item.name.toLocaleLowerCase("fr")));
   const toCreate = [];
-  for (const item of [...DEFAULT_BUDGET_CATEGORIES, ...budgetEntries.map(entry => ({type:entry.type,name:entry.category}))]) {
+  for (const item of budgetEntries.map(entry => ({type:entry.type,name:entry.category}))) {
     const key = item.type + "|" + item.name.toLocaleLowerCase("fr");
     if (!known.has(key)) { known.add(key); toCreate.push({ user_id: currentUser.id, type:item.type, name:item.name }); }
   }
