@@ -2186,7 +2186,7 @@ async function saveUserPreferences(event) {
   currentUser = data.user ?? currentUser;
   daylyPreferences = next;
   applyModulePreferences();
-  if (next.modules.budget) await loadBudgetEntries();
+  if (next.modules.budget) await loadBudgetData();
   else { budgetEntries = []; renderBudget(); }
   elements.preferencesFeedback.textContent = "Préférences enregistrées sur ton compte.";
 }
