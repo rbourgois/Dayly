@@ -818,19 +818,26 @@ async function saveBudgetCategory(event) {
   }
   elements.budgetCategorySubmit.disabled=true;
   const payload={name,type:"expense",color,icon,budget_amount:Math.round(budgetAmount*100)/100,user_id:currentUser.id};
-  const result=editingBudgetCategoryId
-    ?await supabaseClient.from("budget_categories").update({name,color,icon,budget_amount:payload.budget_amount}).eq("id",editingBudgetCategoryId).eq("user_id",currentUser.id).select("id,type,name,color,icon,budget_amount,created_at").single()
-    :await supabaseClient.from("budget_categories").insert(payload).select("id,type,name,color,icon,budget_amount,created_at").single();
+  let result;
+  if(editingBudgetCategoryId) {
+    result=await supabaseClient.rpc("rename_budget_rubric",{
+      p_rubric_id:String(editingBudgetCategoryId),
+      p_new_name:name,
+      p_color:color,
+      p_icon:icon,
+      p_budget_amount:payload.budget_amount
+    });
+  } else {
+    result=await supabaseClient.from("budget_categories").insert(payload).select("id,type,name,color,icon,budget_amount,created_at").single();
+  }
   elements.budgetCategorySubmit.disabled=false;
   if(result.error){elements.budgetCategoryError.textContent="Impossible d'enregistrer : "+result.error.message;elements.budgetCategoryError.hidden=false;return;}
   if(editingBudgetCategoryId) {
     const old=budgetCategories.find(c=>c.id===editingBudgetCategoryId);
-    budgetCategories=budgetCategories.map(c=>c.id===editingBudgetCategoryId?result.data:c);
-    if(old&&old.name!==name){
-      const {error}=await supabaseClient.from("budget_entries").update({category:name}).eq("user_id",currentUser.id).eq("category",old.name);
-      if(error){showStorageError("Rubrique modifiée, mais certaines opérations n'ont pas pu être mises à jour : "+error.message);}
-      else budgetEntries=budgetEntries.map(e=>e.category===old.name?{...e,category:name}:e);
-    }
+    const updated=Array.isArray(result.data)?result.data[0]:result.data;
+    if(!updated){elements.budgetCategoryError.textContent="La rubrique n'a pas été renvoyée par la base de données. Recharge la page avant de réessayer.";elements.budgetCategoryError.hidden=false;return;}
+    budgetCategories=budgetCategories.map(c=>c.id===editingBudgetCategoryId?updated:c);
+    if(old&&old.name!==name)budgetEntries=budgetEntries.map(e=>e.category===old.name?{...e,category:name}:e);
   } else budgetCategories.push(result.data);
   closeBudgetCategoryForm();renderBudget();
 }
@@ -862,7 +869,7 @@ function renderBudgetCategories() {
     const spent=expenses.reduce((sum,e)=>sum+Number(e.amount),0);
     const received=income.reduce((sum,e)=>sum+Number(e.amount),0);
     const opening=Number(category.budget_amount)||0;
-    const available=opening-spent;
+    const available=opening+received-spent;
     const sub=document.createElement("span");
     sub.textContent=expenses.length+" dépense(s) · "+formatEuro(spent)+" dépensés"+(income.length?" · "+formatEuro(received)+" de revenus liés":"");
     const icon=document.createElement("span");icon.className="budget-category-icon";icon.textContent=category.icon||"●";icon.style.background=(category.color||"#8da77b")+"22";icon.style.color=category.color||"#8da77b";
