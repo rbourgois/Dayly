@@ -311,6 +311,14 @@ const elements = {
   revokeViewCodes: document.querySelector("#revoke-view-codes"),
 };
 
+// Délégation du clic : le formulaire reste accessible même si le bouton est recréé.
+document.addEventListener("click", (event) => {
+  const trigger = event.target.closest("#open-project-form, #projects-empty-add");
+  if (!trigger) return;
+  event.preventDefault();
+  openProjectForm();
+}, true);
+
 let assignments = [];
 let grades = [];
 let personalNotes = [];
@@ -358,12 +366,10 @@ document.addEventListener("click", (event) => {
   setMainSection("accueil");
 });
 elements.preferencesForm.addEventListener("submit", saveUserPreferences);
-elements.openProjectForm.addEventListener("click", () => openProjectForm());
 elements.projectCancel.addEventListener("click", closeProjectForm);
 elements.projectForm.addEventListener("submit", saveProject);
 elements.projectFilter.addEventListener("change", () => { activeProjectFilter = elements.projectFilter.value; renderProjects(); });
 document.querySelector("#project-cancel-secondary")?.addEventListener("click", closeProjectForm);
-document.querySelector("#projects-empty-add")?.addEventListener("click", () => openProjectForm());
 elements.budgetToggleForm.addEventListener("click", () => openBudgetForm());
 elements.budgetEmptyAdd.addEventListener("click", () => openBudgetForm());
 elements.budgetCancel.addEventListener("click", closeBudgetForm);
