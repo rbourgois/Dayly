@@ -78,6 +78,21 @@ const elements = {
   homeworkHeatmapTotal: document.querySelector("#homework-heatmap-total"),
   agendaSection: document.querySelector("#agenda-section"),
   volleySection: document.querySelector("#volley-section"),
+  projectsSection: document.querySelector("#projects-section"),
+  projectsList: document.querySelector("#projects-list"),
+  projectsEmpty: document.querySelector("#projects-empty"),
+  projectsCount: document.querySelector("#projects-count"),
+  projectFilter: document.querySelector("#project-filter"),
+  openProjectForm: document.querySelector("#open-project-form"),
+  projectDialog: document.querySelector("#project-dialog"),
+  projectForm: document.querySelector("#project-form"),
+  projectFormTitle: document.querySelector("#project-form-title"),
+  projectName: document.querySelector("#project-name"),
+  projectDescription: document.querySelector("#project-description"),
+  projectDueDate: document.querySelector("#project-due-date"),
+  projectColor: document.querySelector("#project-color"),
+  projectError: document.querySelector("#project-error"),
+  projectCancel: document.querySelector("#project-cancel"),
   budgetSection: document.querySelector("#budget-section"),
   budgetToggleForm: document.querySelector("#budget-toggle-form"),
   budgetForm: document.querySelector("#budget-form"),
@@ -211,7 +226,7 @@ const elements = {
   closeSettings: document.querySelector("#close-settings"),
   preferencesForm: document.querySelector("#preferences-form"),
   profileType: document.querySelector("#profile-type"),
-  preferenceModules: Object.fromEntries(["devoirs","notes","bloc-notes","agenda","volley"].map(name => [name, document.querySelector("#module-" + name)])),
+  preferenceModules: Object.fromEntries(["devoirs","notes","bloc-notes","agenda","volley","projects"].map(name => [name, document.querySelector("#module-" + name)])),
   preferencesFeedback: document.querySelector("#preferences-feedback"),
   savePreferences: document.querySelector("#save-preferences"),
   openGradeForm: document.querySelector("#open-grade-form"),
@@ -310,6 +325,10 @@ let editingPersonalNoteId = null;
 let agendaEvents = [];
 let agendaWeekOffset = 0;
 let volleyMatches = [];
+let projects = [];
+let projectTasks = [];
+let editingProjectId = null;
+let activeProjectFilter = "all";
 let activeVolleyView = "matches";
 let activeVolleyCategory = "all";
 let editingVolleyMatchId = null;
@@ -338,6 +357,12 @@ document.addEventListener("click", (event) => {
   setMainSection("accueil");
 });
 elements.preferencesForm.addEventListener("submit", saveUserPreferences);
+elements.openProjectForm.addEventListener("click", () => openProjectForm());
+elements.projectCancel.addEventListener("click", closeProjectForm);
+elements.projectForm.addEventListener("submit", saveProject);
+elements.projectFilter.addEventListener("change", () => { activeProjectFilter = elements.projectFilter.value; renderProjects(); });
+document.querySelector("#project-cancel-secondary")?.addEventListener("click", closeProjectForm);
+document.querySelector("#projects-empty-add")?.addEventListener("click", () => openProjectForm());
 elements.budgetToggleForm.addEventListener("click", () => openBudgetForm());
 elements.budgetEmptyAdd.addEventListener("click", () => openBudgetForm());
 elements.budgetCancel.addEventListener("click", closeBudgetForm);
@@ -565,6 +590,8 @@ async function showGuestWorkspace(data) {
   personalNotes = data.personal_notes ?? [];
   agendaEvents = data.agenda_events ?? [];
   volleyMatches = data.volley_matches ?? [];
+  projects = data.projects ?? [];
+  projectTasks = data.project_tasks ?? [];
   budgetEntries = data.budget_entries ?? [];
   budgetCategories = data.budget_categories ?? [];
   budgetGoals = data.budget_goals ?? [];
@@ -584,6 +611,7 @@ async function showGuestWorkspace(data) {
   renderPersonalNotes();
   renderAgenda();
   renderVolley();
+  renderProjects();
 }
 async function refreshGuestWorkspace() {
   const { data, error } = await supabaseClient.rpc("get_dayly_guest_data", { invite_code: guestAccessCode });
@@ -1249,6 +1277,8 @@ function setMainSection(section) {
   elements.personalNotesSection.hidden = !blocNotes;
   elements.agendaSection.hidden = !agenda;
   elements.volleySection.hidden = !volley;
+  const projectsPage = section === "projects";
+  elements.projectsSection.hidden = !projectsPage;
   elements.budgetSection.hidden = true;
   const mainNavigation = document.querySelector(".tabs");
   if (mainNavigation) {
@@ -1264,7 +1294,165 @@ function setMainSection(section) {
   if (notes) renderGrades();
   if (blocNotes) renderPersonalNotes();
   if (agenda) renderAgenda();
-  if (volley) renderVolley();
+
+  if (projectsPage) renderProjects();
+}
+
+async function loadProjects() {
+  const { data: projectRows, error: projectError } = await supabaseClient.from("projects")
+    .select("id,title,description,status,due_date,color,created_at,updated_at")
+    .eq("user_id", activeDataOwnerId).order("created_at", { ascending: false });
+  if (projectError) {
+    showStorageError("Impossible de charger les projets. Vérifie que tu as exécuté le SQL de la rubrique Projets.");
+    console.error("Dayly projects:", projectError);
+    return;
+  }
+  const { data: taskRows, error: taskError } = await supabaseClient.from("project_tasks")
+    .select("id,project_id,user_id,title,due_date,is_completed,position,created_at,completed_at")
+    .eq("user_id", activeDataOwnerId).order("position", { ascending: true }).order("created_at", { ascending: true });
+  if (taskError) {
+    showStorageError("Les projets sont chargés, mais leurs étapes n'ont pas pu être récupérées. Vérifie le SQL de Projets.");
+    console.error("Dayly project tasks:", taskError);
+    return;
+  }
+  projects = projectRows ?? [];
+  projectTasks = taskRows ?? [];
+  renderProjects();
+}
+
+function renderProjects() {
+  if (!elements.projectsList) return;
+  elements.projectsList.replaceChildren();
+  const filtered = projects.filter(project => activeProjectFilter === "all" || project.status === activeProjectFilter);
+  elements.projectsCount.textContent = filtered.length + (filtered.length === 1 ? " projet" : " projets");
+  if (projects.length && !filtered.length) {
+    const note = document.createElement("p"); note.className = "projects-filter-empty";
+    note.textContent = "Aucun projet dans cette vue.";
+    elements.projectsList.append(note);
+  }
+  for (const project of filtered) {
+    const tasks = projectTasks.filter(task => task.project_id === project.id);
+    const done = tasks.filter(task => task.is_completed).length;
+    const progress = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+    const card = document.createElement("article"); card.className = "project-card";
+    card.style.setProperty("--project-accent", project.color || "#668b75");
+    const head = document.createElement("div"); head.className = "project-card-heading";
+    const headingText = document.createElement("div"); headingText.className = "project-card-title-wrap";
+    const title = document.createElement("h2"); title.textContent = project.title;
+    const status = document.createElement("span"); status.className = "project-status project-status-" + project.status;
+    status.textContent = project.status === "completed" ? "Terminé" : project.status === "archived" ? "Archivé" : "En cours";
+    headingText.append(title, status); head.append(headingText);
+    const actions = document.createElement("div"); actions.className = "project-card-actions";
+    if (currentUser && !viewOnlyOwnerId) {
+      const edit = document.createElement("button"); edit.type = "button"; edit.className = "edit-item"; edit.textContent = "✎"; edit.title = "Modifier le projet"; edit.setAttribute("aria-label", "Modifier " + project.title); edit.addEventListener("click", () => openProjectForm(project));
+      const remove = document.createElement("button"); remove.type = "button"; remove.className = "delete-item"; remove.setAttribute("aria-label", "Supprimer " + project.title); remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>'; remove.addEventListener("click", () => deleteProject(project.id));
+      actions.append(edit, remove);
+    }
+    head.append(actions); card.append(head);
+    if (project.description) { const description = document.createElement("p"); description.className = "project-description"; description.textContent = project.description; card.append(description); }
+    const meta = document.createElement("div"); meta.className = "project-meta";
+    const due = document.createElement("span"); due.textContent = project.due_date ? "Échéance · " + formatDate(project.due_date) : "Sans date limite";
+    const count = document.createElement("span"); count.textContent = done + " / " + tasks.length + " étape" + (tasks.length > 1 ? "s" : "") + " terminée" + (done > 1 ? "s" : "");
+    meta.append(due, count); card.append(meta);
+    const progressTrack = document.createElement("div"); progressTrack.className = "project-progress-track"; progressTrack.setAttribute("role", "progressbar"); progressTrack.setAttribute("aria-valuenow", String(progress)); progressTrack.setAttribute("aria-valuemin", "0"); progressTrack.setAttribute("aria-valuemax", "100"); progressTrack.setAttribute("aria-label", "Avancement de " + project.title);
+    const progressFill = document.createElement("span"); progressFill.style.width = progress + "%"; progressTrack.append(progressFill); card.append(progressTrack);
+    if (currentUser && !viewOnlyOwnerId) {
+      const statusWrap = document.createElement("label"); statusWrap.className = "project-status-control"; statusWrap.append(document.createTextNode("État"));
+      const statusSelect = document.createElement("select");
+      for (const [value,label] of [["active","En cours"],["completed","Terminé"],["archived","Archivé"]]) { const option = document.createElement("option"); option.value = value; option.textContent = label; statusSelect.append(option); }
+      statusSelect.value = project.status; statusSelect.addEventListener("change", () => updateProject(project.id, { status: statusSelect.value })); statusWrap.append(statusSelect); card.append(statusWrap);
+    }
+    const taskHeading = document.createElement("div"); taskHeading.className = "project-task-heading";
+    const taskTitle = document.createElement("h3"); taskTitle.textContent = "Étapes";
+    const taskTotal = document.createElement("span"); taskTotal.textContent = tasks.length + (tasks.length === 1 ? " étape" : " étapes"); taskHeading.append(taskTitle, taskTotal); card.append(taskHeading);
+    const taskList = document.createElement("div"); taskList.className = "project-task-list";
+    if (!tasks.length) { const empty = document.createElement("p"); empty.className = "project-task-empty"; empty.textContent = "Ajoute une première étape pour structurer ce projet."; taskList.append(empty); }
+    for (const task of tasks) {
+      const row = document.createElement("div"); row.className = "project-task-row" + (task.is_completed ? " is-completed" : "");
+      const label = document.createElement("label"); label.className = "project-task-label";
+      const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.checked = task.is_completed; checkbox.disabled = !currentUser || Boolean(viewOnlyOwnerId); checkbox.addEventListener("change", () => toggleProjectTask(task.id, checkbox.checked));
+      const taskText = document.createElement("span"); taskText.textContent = task.title; label.append(checkbox, taskText); row.append(label);
+      if (task.due_date) { const taskDate = document.createElement("time"); taskDate.textContent = formatDate(task.due_date); row.append(taskDate); }
+      if (currentUser && !viewOnlyOwnerId) { const removeTask = document.createElement("button"); removeTask.type = "button"; removeTask.className = "project-task-delete"; removeTask.textContent = "×"; removeTask.title = "Supprimer cette étape"; removeTask.setAttribute("aria-label", "Supprimer l'étape " + task.title); removeTask.addEventListener("click", () => deleteProjectTask(task.id)); row.append(removeTask); }
+      taskList.append(row);
+    }
+    card.append(taskList);
+    if (currentUser && !viewOnlyOwnerId) {
+      const taskForm = document.createElement("form"); taskForm.className = "project-task-form";
+      const taskInput = document.createElement("input"); taskInput.type = "text"; taskInput.maxLength = 140; taskInput.placeholder = "Ajouter une étape…"; taskInput.setAttribute("aria-label", "Nouvelle étape pour " + project.title); taskInput.required = true;
+      const taskDate = document.createElement("input"); taskDate.type = "date"; taskDate.setAttribute("aria-label", "Date de l'étape");
+      const add = document.createElement("button"); add.type = "submit"; add.className = "secondary-button"; add.textContent = "Ajouter";
+      taskForm.append(taskInput, taskDate, add); taskForm.addEventListener("submit", event => { event.preventDefault(); void addProjectTask(project.id, taskInput.value, taskDate.value); }); card.append(taskForm);
+    }
+    elements.projectsList.append(card);
+  }
+  elements.projectsEmpty.hidden = projects.length > 0;
+  if (viewOnlyOwnerId) elements.openProjectForm.hidden = true;
+  else elements.openProjectForm.hidden = false;
+}
+
+function openProjectForm(project = null) {
+  if (!currentUser || viewOnlyOwnerId) return;
+  editingProjectId = project?.id ?? null;
+  elements.projectForm.reset();
+  elements.projectFormTitle.textContent = project ? "Modifier le projet" : "Nouveau projet";
+  elements.projectName.value = project?.title ?? "";
+  elements.projectDescription.value = project?.description ?? "";
+  elements.projectDueDate.value = project?.due_date ?? "";
+  elements.projectColor.value = project?.color ?? "#668b75";
+  elements.projectError.hidden = true;
+  elements.projectDialog.showModal();
+  elements.projectName.focus();
+}
+function closeProjectForm() { elements.projectDialog.close(); editingProjectId = null; }
+async function saveProject(event) {
+  event.preventDefault();
+  if (!currentUser || viewOnlyOwnerId) return;
+  const title = elements.projectName.value.trim();
+  if (!title) { elements.projectError.textContent = "Donne un nom à ton projet."; elements.projectError.hidden = false; return; }
+  const payload = { title, description: elements.projectDescription.value.trim(), due_date: elements.projectDueDate.value || null, color: elements.projectColor.value, updated_at: new Date().toISOString() };
+  const submit = elements.projectForm.querySelector('[type="submit"]'); submit.disabled = true;
+  const result = editingProjectId
+    ? await supabaseClient.from("projects").update(payload).eq("id", editingProjectId).eq("user_id", currentUser.id).select("id,title,description,status,due_date,color,created_at,updated_at").single()
+    : await supabaseClient.from("projects").insert({ ...payload, user_id: currentUser.id }).select("id,title,description,status,due_date,color,created_at,updated_at").single();
+  submit.disabled = false;
+  if (result.error) { elements.projectError.textContent = "Impossible d'enregistrer le projet : " + result.error.message; elements.projectError.hidden = false; return; }
+  if (editingProjectId) projects = projects.map(item => item.id === editingProjectId ? result.data : item);
+  else projects = [result.data, ...projects];
+  closeProjectForm(); renderProjects();
+}
+async function updateProject(id, changes) {
+  if (!currentUser || viewOnlyOwnerId) return;
+  const { data, error } = await supabaseClient.from("projects").update({ ...changes, updated_at: new Date().toISOString() }).eq("id", id).eq("user_id", currentUser.id).select("id,title,description,status,due_date,color,created_at,updated_at").single();
+  if (error) { showStorageError("Impossible de modifier le projet : " + error.message); await loadProjects(); return; }
+  projects = projects.map(item => item.id === id ? data : item); renderProjects();
+}
+async function deleteProject(id) {
+  const project = projects.find(item => item.id === id);
+  if (!project || !currentUser || viewOnlyOwnerId || !window.confirm("Supprimer le projet « " + project.title + " » et toutes ses étapes ?")) return;
+  const { error } = await supabaseClient.from("projects").delete().eq("id", id).eq("user_id", currentUser.id);
+  if (error) { showStorageError("Impossible de supprimer le projet : " + error.message); return; }
+  projects = projects.filter(item => item.id !== id); projectTasks = projectTasks.filter(task => task.project_id !== id); renderProjects();
+}
+async function addProjectTask(projectId, rawTitle, dueDate) {
+  if (!currentUser || viewOnlyOwnerId) return;
+  const title = rawTitle.trim(); if (!title) return;
+  const siblings = projectTasks.filter(task => task.project_id === projectId);
+  const { data, error } = await supabaseClient.from("project_tasks").insert({ project_id: projectId, user_id: currentUser.id, title, due_date: dueDate || null, position: siblings.length }).select("id,project_id,user_id,title,due_date,is_completed,position,created_at,completed_at").single();
+  if (error) { showStorageError("Impossible d'ajouter cette étape : " + error.message); return; }
+  projectTasks = [...projectTasks, data]; renderProjects();
+}
+async function toggleProjectTask(id, completed) {
+  if (!currentUser || viewOnlyOwnerId) return;
+  const { data, error } = await supabaseClient.from("project_tasks").update({ is_completed: completed, completed_at: completed ? new Date().toISOString() : null }).eq("id", id).eq("user_id", currentUser.id).select("id,project_id,user_id,title,due_date,is_completed,position,created_at,completed_at").single();
+  if (error) { showStorageError("Impossible de mettre à jour cette étape : " + error.message); await loadProjects(); return; }
+  projectTasks = projectTasks.map(item => item.id === id ? data : item); renderProjects();
+}
+async function deleteProjectTask(id) {
+  if (!currentUser || viewOnlyOwnerId) return;
+  const { error } = await supabaseClient.from("project_tasks").delete().eq("id", id).eq("user_id", currentUser.id);
+  if (error) { showStorageError("Impossible de supprimer cette étape : " + error.message); return; }
+  projectTasks = projectTasks.filter(item => item.id !== id); renderProjects();
 }
 
 async function loadAgendaEvents() {
@@ -2204,7 +2392,7 @@ async function deleteGrade(id) {
 
 const DEFAULT_DAYLY_PREFERENCES = {
   profile: "multi",
-  modules: { devoirs: true, notes: true, "bloc-notes": true, agenda: true, volley: true, budget: false }
+  modules: { devoirs: true, notes: true, "bloc-notes": true, agenda: true, volley: true, projects: true, budget: false }
 };
 let daylyPreferences = structuredClone(DEFAULT_DAYLY_PREFERENCES);
 
@@ -2324,12 +2512,15 @@ async function handleSession(session) {
     budgetGoalContributions = [];
     agendaEvents = [];
     volleyMatches = [];
+    projects = [];
+    projectTasks = [];
+    renderProjects();
     renderVolley();
     renderAssignments();
     renderAgenda();
     return;
   }
-  const workspaceLoads = [loadAssignments(), loadGrades(), loadAgendaEvents(), loadVolleyMatches(), loadPersonalNotes()];
+  const workspaceLoads = [loadAssignments(), loadGrades(), loadAgendaEvents(), loadVolleyMatches(), loadPersonalNotes(), loadProjects()];
   await Promise.all(workspaceLoads);
   renderGradeSubjects();
   renderGrades();
