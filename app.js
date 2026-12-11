@@ -1306,25 +1306,30 @@ function setMainSection(section) {
 }
 
 async function loadProjects() {
-  const { data: projectRows, error: projectError } = await supabaseClient.from("projects")
-    .select("id,title,description,status,due_date,color,created_at,updated_at")
-    .eq("user_id", activeDataOwnerId).order("created_at", { ascending: false });
-  if (projectError) {
-    showStorageError("Impossible de charger les projets. Vérifie que tu as exécuté le SQL de la rubrique Projets.");
-    console.error("Dayly projects:", projectError);
-    return;
+  try {
+    const { data: projectRows, error: projectError } = await supabaseClient.from("projects")
+      .select("id,title,description,status,due_date,color,created_at,updated_at")
+      .eq("user_id", activeDataOwnerId).order("created_at", { ascending: false });
+    if (projectError) {
+      showStorageError("Impossible de charger les projets. Vérifie que tu as exécuté le SQL de la rubrique Projets.");
+      console.error("Dayly projects:", projectError);
+      return;
+    }
+    const { data: taskRows, error: taskError } = await supabaseClient.from("project_tasks")
+      .select("id,project_id,user_id,title,due_date,is_completed,position,created_at,completed_at")
+      .eq("user_id", activeDataOwnerId).order("position", { ascending: true }).order("created_at", { ascending: true });
+    if (taskError) {
+      showStorageError("Les projets sont chargés, mais leurs étapes n'ont pas pu être récupérées. Vérifie le SQL de Projets.");
+      console.error("Dayly project tasks:", taskError);
+      return;
+    }
+    projects = projectRows ?? [];
+    projectTasks = taskRows ?? [];
+    renderProjects();
+  } catch (error) {
+    showStorageError("Une erreur réseau a empêché le chargement des projets. Vérifie ta connexion puis réessaie.");
+    console.error("Dayly load projects:", error);
   }
-  const { data: taskRows, error: taskError } = await supabaseClient.from("project_tasks")
-    .select("id,project_id,user_id,title,due_date,is_completed,position,created_at,completed_at")
-    .eq("user_id", activeDataOwnerId).order("position", { ascending: true }).order("created_at", { ascending: true });
-  if (taskError) {
-    showStorageError("Les projets sont chargés, mais leurs étapes n'ont pas pu être récupérées. Vérifie le SQL de Projets.");
-    console.error("Dayly project tasks:", taskError);
-    return;
-  }
-  projects = projectRows ?? [];
-  projectTasks = taskRows ?? [];
-  renderProjects();
 }
 
 function renderProjects() {
@@ -1352,7 +1357,7 @@ function renderProjects() {
     const actions = document.createElement("div"); actions.className = "project-card-actions";
     if (currentUser && !viewOnlyOwnerId) {
       const edit = document.createElement("button"); edit.type = "button"; edit.className = "edit-item"; edit.textContent = "✎"; edit.title = "Modifier le projet"; edit.setAttribute("aria-label", "Modifier " + project.title); edit.addEventListener("click", () => openProjectForm(project));
-      const remove = document.createElement("button"); remove.type = "button"; remove.className = "delete-item"; remove.setAttribute("aria-label", "Supprimer " + project.title); remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>'; remove.addEventListener("click", () => deleteProject(project.id));
+      const remove = document.createElement("button"); remove.type = "button"; remove.className = "delete-item"; remove.title = "Supprimer le projet"; remove.setAttribute("aria-label", "Supprimer " + project.title); remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>'; remove.addEventListener("click", () => deleteProject(project.id));
       actions.append(edit, remove);
     }
     head.append(actions); card.append(head);
@@ -1392,7 +1397,7 @@ function renderProjects() {
       const taskDate = document.createElement("input"); taskDate.type = "date"; taskDate.setAttribute("aria-label", "Date de l'étape");
       dateField.append(dateLabel, taskDate);
       const add = document.createElement("button"); add.type = "submit"; add.className = "secondary-button"; add.textContent = "Ajouter";
-      taskForm.append(taskInput, dateField, add); taskForm.addEventListener("submit", event => { event.preventDefault(); void addProjectTask(project.id, taskInput.value, taskDate.value); }); card.append(taskForm);
+      taskForm.append(taskInput, dateField, add); taskForm.addEventListener("submit", event => { event.preventDefault(); add.disabled = true; void addProjectTask(project.id, taskInput.value, taskDate.value).finally(() => { if (add.isConnected) add.disabled = false; }); }); card.append(taskForm);
     }
     elements.projectsList.append(card);
   }
@@ -1467,36 +1472,70 @@ async function saveProject(event) {
 }
 async function updateProject(id, changes) {
   if (!currentUser || viewOnlyOwnerId) return;
-  const { data, error } = await supabaseClient.from("projects").update({ ...changes, updated_at: new Date().toISOString() }).eq("id", id).eq("user_id", currentUser.id).select("id,title,description,status,due_date,color,created_at,updated_at").single();
-  if (error) { showStorageError("Impossible de modifier le projet : " + error.message); await loadProjects(); return; }
-  projects = projects.map(item => item.id === id ? data : item); renderProjects();
+  try {
+    const { data, error } = await supabaseClient.from("projects").update({ ...changes, updated_at: new Date().toISOString() }).eq("id", id).eq("user_id", currentUser.id).select("id,title,description,status,due_date,color,created_at,updated_at").single();
+    if (error) { showStorageError("Impossible de modifier le projet : " + error.message); await loadProjects(); return; }
+    projects = projects.map(item => item.id === id ? data : item);
+    renderProjects();
+  } catch (error) {
+    showStorageError("Une erreur réseau a empêché la modification du projet. Réessaie.");
+    console.error("Dayly update project:", error);
+    await loadProjects();
+  }
 }
 async function deleteProject(id) {
   const project = projects.find(item => item.id === id);
   if (!project || !currentUser || viewOnlyOwnerId || !window.confirm("Supprimer le projet « " + project.title + " » et toutes ses étapes ?")) return;
-  const { error } = await supabaseClient.from("projects").delete().eq("id", id).eq("user_id", currentUser.id);
-  if (error) { showStorageError("Impossible de supprimer le projet : " + error.message); return; }
-  projects = projects.filter(item => item.id !== id); projectTasks = projectTasks.filter(task => task.project_id !== id); renderProjects();
+  try {
+    const { error } = await supabaseClient.from("projects").delete().eq("id", id).eq("user_id", currentUser.id);
+    if (error) { showStorageError("Impossible de supprimer le projet : " + error.message); return; }
+    projects = projects.filter(item => item.id !== id);
+    projectTasks = projectTasks.filter(task => task.project_id !== id);
+    renderProjects();
+  } catch (error) {
+    showStorageError("Une erreur réseau a empêché la suppression du projet. Réessaie.");
+    console.error("Dayly delete project:", error);
+  }
 }
 async function addProjectTask(projectId, rawTitle, dueDate) {
   if (!currentUser || viewOnlyOwnerId) return;
-  const title = rawTitle.trim(); if (!title) return;
-  const siblings = projectTasks.filter(task => task.project_id === projectId);
-  const { data, error } = await supabaseClient.from("project_tasks").insert({ project_id: projectId, user_id: currentUser.id, title, due_date: dueDate || null, position: siblings.length }).select("id,project_id,user_id,title,due_date,is_completed,position,created_at,completed_at").single();
-  if (error) { showStorageError("Impossible d'ajouter cette étape : " + error.message); return; }
-  projectTasks = [...projectTasks, data]; renderProjects();
+  const title = rawTitle.trim();
+  if (!title) return;
+  try {
+    const siblings = projectTasks.filter(task => task.project_id === projectId);
+    const { data, error } = await supabaseClient.from("project_tasks").insert({ project_id: projectId, user_id: currentUser.id, title, due_date: dueDate || null, position: siblings.length }).select("id,project_id,user_id,title,due_date,is_completed,position,created_at,completed_at").single();
+    if (error) { showStorageError("Impossible d'ajouter cette étape : " + error.message); return; }
+    projectTasks = [...projectTasks, data];
+    renderProjects();
+  } catch (error) {
+    showStorageError("Une erreur réseau a empêché l'ajout de l'étape. Réessaie.");
+    console.error("Dayly add project task:", error);
+  }
 }
 async function toggleProjectTask(id, completed) {
   if (!currentUser || viewOnlyOwnerId) return;
-  const { data, error } = await supabaseClient.from("project_tasks").update({ is_completed: completed, completed_at: completed ? new Date().toISOString() : null }).eq("id", id).eq("user_id", currentUser.id).select("id,project_id,user_id,title,due_date,is_completed,position,created_at,completed_at").single();
-  if (error) { showStorageError("Impossible de mettre à jour cette étape : " + error.message); await loadProjects(); return; }
-  projectTasks = projectTasks.map(item => item.id === id ? data : item); renderProjects();
+  try {
+    const { data, error } = await supabaseClient.from("project_tasks").update({ is_completed: completed, completed_at: completed ? new Date().toISOString() : null }).eq("id", id).eq("user_id", currentUser.id).select("id,project_id,user_id,title,due_date,is_completed,position,created_at,completed_at").single();
+    if (error) { showStorageError("Impossible de mettre à jour cette étape : " + error.message); await loadProjects(); return; }
+    projectTasks = projectTasks.map(item => item.id === id ? data : item);
+    renderProjects();
+  } catch (error) {
+    showStorageError("Une erreur réseau a empêché la mise à jour de l'étape. Réessaie.");
+    console.error("Dayly toggle project task:", error);
+    await loadProjects();
+  }
 }
 async function deleteProjectTask(id) {
   if (!currentUser || viewOnlyOwnerId) return;
-  const { error } = await supabaseClient.from("project_tasks").delete().eq("id", id).eq("user_id", currentUser.id);
-  if (error) { showStorageError("Impossible de supprimer cette étape : " + error.message); return; }
-  projectTasks = projectTasks.filter(item => item.id !== id); renderProjects();
+  try {
+    const { error } = await supabaseClient.from("project_tasks").delete().eq("id", id).eq("user_id", currentUser.id);
+    if (error) { showStorageError("Impossible de supprimer cette étape : " + error.message); return; }
+    projectTasks = projectTasks.filter(item => item.id !== id);
+    renderProjects();
+  } catch (error) {
+    showStorageError("Une erreur réseau a empêché la suppression de l'étape. Réessaie.");
+    console.error("Dayly delete project task:", error);
+  }
 }
 
 async function loadAgendaEvents() {
