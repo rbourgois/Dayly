@@ -224,6 +224,7 @@ const elements = {
   mainTabs: [...document.querySelectorAll("[data-main-tab]")],
   settingsSection: document.querySelector("#settings-section"),
   openSettings: document.querySelector("#open-settings"),
+  themeToggle: document.querySelector("#theme-toggle"),
   closeSettings: document.querySelector("#close-settings"),
   preferencesForm: document.querySelector("#preferences-form"),
   profileType: document.querySelector("#profile-type"),
@@ -347,14 +348,50 @@ let editingAssignmentId = null;
 let editingAgendaEventId = null;
 let weekOffset = 0;
 let selectedAssignmentId = null;
+
+const DAYLY_THEME_KEY = "dayly_theme";
+
+function applyDaylyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  if (elements.themeToggle) {
+    elements.themeToggle.setAttribute("aria-pressed", String(isDark));
+    elements.themeToggle.setAttribute("aria-label", isDark ? "Activer le mode clair" : "Activer le mode sombre");
+    elements.themeToggle.innerHTML = isDark
+      ? '<span aria-hidden="true">☀</span><span>Mode clair</span>'
+      : '<span aria-hidden="true">☾</span><span>Mode sombre</span>';
+  }
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.setAttribute("content", isDark ? "#171e1b" : "#f5f4ef");
+}
+
+function initializeDaylyTheme() {
+  let savedTheme = "light";
+  try {
+    savedTheme = localStorage.getItem(DAYLY_THEME_KEY) === "dark" ? "dark" : "light";
+  } catch (error) {
+    console.warn("Dayly theme preference unavailable:", error);
+  }
+  applyDaylyTheme(savedTheme);
+}
 const subjects = DEFAULT_SUBJECTS;
 renderSubjects();
 renderGradeSubjects();
 renderAssignments();
+initializeDaylyTheme();
 initializeAuthentication();
 
 elements.authForm.addEventListener("submit", handleAuthentication);
 elements.openSettings.addEventListener("click", () => setMainSection("parametres"));
+elements.themeToggle?.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyDaylyTheme(nextTheme);
+  try {
+    localStorage.setItem(DAYLY_THEME_KEY, nextTheme);
+  } catch (error) {
+    console.warn("Dayly theme preference could not be saved:", error);
+  }
+});
 elements.closeSettings.addEventListener("click", (event) => {
   event.preventDefault();
   setMainSection("accueil");
