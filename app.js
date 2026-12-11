@@ -1387,9 +1387,12 @@ function renderProjects() {
     if (currentUser && !viewOnlyOwnerId) {
       const taskForm = document.createElement("form"); taskForm.className = "project-task-form";
       const taskInput = document.createElement("input"); taskInput.type = "text"; taskInput.maxLength = 140; taskInput.placeholder = "Ajouter une étape…"; taskInput.setAttribute("aria-label", "Nouvelle étape pour " + project.title); taskInput.required = true;
+      const dateField = document.createElement("label"); dateField.className = "project-task-date-field";
+      const dateLabel = document.createElement("span"); dateLabel.textContent = "Date de l’étape (facultatif)";
       const taskDate = document.createElement("input"); taskDate.type = "date"; taskDate.setAttribute("aria-label", "Date de l'étape");
+      dateField.append(dateLabel, taskDate);
       const add = document.createElement("button"); add.type = "submit"; add.className = "secondary-button"; add.textContent = "Ajouter";
-      taskForm.append(taskInput, taskDate, add); taskForm.addEventListener("submit", event => { event.preventDefault(); void addProjectTask(project.id, taskInput.value, taskDate.value); }); card.append(taskForm);
+      taskForm.append(taskInput, dateField, add); taskForm.addEventListener("submit", event => { event.preventDefault(); void addProjectTask(project.id, taskInput.value, taskDate.value); }); card.append(taskForm);
     }
     elements.projectsList.append(card);
   }
