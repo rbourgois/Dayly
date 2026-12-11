@@ -1393,7 +1393,14 @@ function renderProjects() {
 }
 
 function openProjectForm(project = null) {
-  if (!currentUser || viewOnlyOwnerId) return;
+  if (!currentUser || viewOnlyOwnerId) {
+    showStorageError(viewOnlyOwnerId ? "La consultation partagée est en lecture seule." : "Connecte-toi pour créer un projet.");
+    return;
+  }
+  if (!elements.projectDialog || !elements.projectForm) {
+    showStorageError("Le formulaire de projet n'a pas pu être chargé. Actualise Dayly.");
+    return;
+  }
   editingProjectId = project?.id ?? null;
   elements.projectForm.reset();
   elements.projectFormTitle.textContent = project ? "Modifier le projet" : "Nouveau projet";
@@ -1402,25 +1409,52 @@ function openProjectForm(project = null) {
   elements.projectDueDate.value = project?.due_date ?? "";
   elements.projectColor.value = project?.color ?? "#668b75";
   elements.projectError.hidden = true;
-  elements.projectDialog.showModal();
+  if (typeof elements.projectDialog.showModal === "function") {
+    if (!elements.projectDialog.open) elements.projectDialog.showModal();
+  } else {
+    elements.projectDialog.setAttribute("open", "");
+  }
   elements.projectName.focus();
 }
-function closeProjectForm() { elements.projectDialog.close(); editingProjectId = null; }
+function closeProjectForm() {
+  if (elements.projectDialog?.open) elements.projectDialog.close();
+  else elements.projectDialog?.removeAttribute("open");
+  editingProjectId = null;
+}
 async function saveProject(event) {
   event.preventDefault();
-  if (!currentUser || viewOnlyOwnerId) return;
+  if (!currentUser || viewOnlyOwnerId) {
+    elements.projectError.textContent = "Connecte-toi avec ton compte pour enregistrer un projet.";
+    elements.projectError.hidden = false;
+    return;
+  }
   const title = elements.projectName.value.trim();
   if (!title) { elements.projectError.textContent = "Donne un nom à ton projet."; elements.projectError.hidden = false; return; }
   const payload = { title, description: elements.projectDescription.value.trim(), due_date: elements.projectDueDate.value || null, color: elements.projectColor.value, updated_at: new Date().toISOString() };
-  const submit = elements.projectForm.querySelector('[type="submit"]'); submit.disabled = true;
-  const result = editingProjectId
-    ? await supabaseClient.from("projects").update(payload).eq("id", editingProjectId).eq("user_id", currentUser.id).select("id,title,description,status,due_date,color,created_at,updated_at").single()
-    : await supabaseClient.from("projects").insert({ ...payload, user_id: currentUser.id }).select("id,title,description,status,due_date,color,created_at,updated_at").single();
-  submit.disabled = false;
-  if (result.error) { elements.projectError.textContent = "Impossible d'enregistrer le projet : " + result.error.message; elements.projectError.hidden = false; return; }
-  if (editingProjectId) projects = projects.map(item => item.id === editingProjectId ? result.data : item);
-  else projects = [result.data, ...projects];
-  closeProjectForm(); renderProjects();
+  const submit = elements.projectForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  try {
+    const result = editingProjectId
+      ? await supabaseClient.from("projects").update(payload).eq("id", editingProjectId).eq("user_id", currentUser.id).select("id,title,description,status,due_date,color,created_at,updated_at").single()
+      : await supabaseClient.from("projects").insert({ ...payload, user_id: currentUser.id }).select("id,title,description,status,due_date,color,created_at,updated_at").single();
+    if (result.error) {
+      elements.projectError.textContent = result.error.code === "42P01" || result.error.code === "PGRST205"
+        ? "Les tables Projets ne sont pas encore installées dans Supabase. Exécute le SQL projects.sql."
+        : "Impossible d'enregistrer le projet : " + result.error.message;
+      elements.projectError.hidden = false;
+      return;
+    }
+    if (editingProjectId) projects = projects.map(item => item.id === editingProjectId ? result.data : item);
+    else projects = [result.data, ...projects];
+    closeProjectForm();
+    renderProjects();
+  } catch (error) {
+    elements.projectError.textContent = "Une erreur réseau a empêché l'enregistrement. Vérifie ta connexion et réessaie.";
+    elements.projectError.hidden = false;
+    console.error("Dayly save project:", error);
+  } finally {
+    submit.disabled = false;
+  }
 }
 async function updateProject(id, changes) {
   if (!currentUser || viewOnlyOwnerId) return;
