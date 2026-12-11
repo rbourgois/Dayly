@@ -5786,3 +5786,116 @@ nav.tabs[hidden] {
 :root[data-theme="dark"] dialog::backdrop {
   background: rgb(0 0 0 / 72%) !important;
 }
+
+
+/* =========================================================
+   DAYLY — VRAI THÈME NOIR
+   Dernière couche volontairement simple : noir + anthracite.
+   ========================================================= */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --dark-bg: #000000;
+  --dark-surface: #111111;
+  --dark-card: #171717;
+  --dark-field: #0a0a0a;
+  --dark-border: #303030;
+  --dark-text: #f2f2f2;
+  --dark-muted: #a6a6a6;
+}
+
+:root[data-theme="dark"] body {
+  background: #000000 !important;
+  color: #f2f2f2 !important;
+}
+
+:root[data-theme="dark"] body * {
+  border-color: #303030;
+}
+
+:root[data-theme="dark"] body :is(
+  .site-header, .tabs, main, .content, .settings-content,
+  .dashboard-content, .dashboard-stats, .dashboard-panels,
+  .dashboard-panel, .dashboard-stat-card, .dashboard-item,
+  .dashboard-item-list, .settings-grid, .settings-card,
+  .module-preferences, .module-preference, .homework-tools,
+  .task-card, .assignment-card, .assignment-pool-card,
+  .grade-card, .grade-average-card, .subject-average,
+  .memo-card, .personal-note-card, .note-card,
+  .agenda-calendar-panel, .agenda-week-grid, .agenda-day-column,
+  .agenda-day-heading, .agenda-grid-corner, .agenda-time-gutter,
+  .agenda-all-day-cell, .agenda-day-all-day, .agenda-day-section,
+  .agenda-day-event-card, .agenda-event-card, .agenda-positioned-event,
+  .agenda-all-day-chip, .volley-content, .volley-dashboard,
+  .volley-panel, .volley-section, .volley-match-card,
+  .volley-stat-card, .volley-stat-group,
+  .volley-competition-stat-group, .project-card,
+  .project-task-row, .projects-toolbar, .project-task-form,
+  .empty-state, .empty-card, .stat-card, .form-dialog,
+  dialog, .auth-card, .page-heading, .settings-page-heading,
+  .dashboard-heading
+) {
+  background-color: #111111 !important;
+  background-image: none !important;
+  color: #f2f2f2 !important;
+}
+
+:root[data-theme="dark"] body :is(
+  .task-card, .assignment-card, .grade-card, .memo-card,
+  .personal-note-card, .agenda-day-event-card, .agenda-event-card,
+  .agenda-positioned-event, .agenda-all-day-chip, .project-card,
+  .project-task-row, .dashboard-item, .volley-match-card,
+  .volley-stat-card, .dashboard-stat-card, .stat-card
+) {
+  background-color: #171717 !important;
+}
+
+:root[data-theme="dark"] body :is(
+  input, textarea, select, option,
+  .auth-card input, .sharing-dialog input,
+  #event-form input:not([type="checkbox"]),
+  #volley-form input:not([type="checkbox"]), #volley-form select,
+  .homework-tools input, .homework-tools select,
+  .project-task-form input, .projects-toolbar input,
+  .projects-toolbar select
+) {
+  background: #0a0a0a !important;
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+  border: 1px solid #383838 !important;
+}
+
+:root[data-theme="dark"] body :is(input, textarea, select)::placeholder {
+  color: #999999 !important;
+  -webkit-text-fill-color: #999999 !important;
+}
+
+:root[data-theme="dark"] body [style*="background"],
+:root[data-theme="dark"] body [style*="background-color"] {
+  background-color: #171717 !important;
+  background-image: none !important;
+  color: #f2f2f2 !important;
+}
+
+:root[data-theme="dark"] body [style*="background"] *,
+:root[data-theme="dark"] body [style*="background-color"] * {
+  color: #f2f2f2 !important;
+}
+
+:root[data-theme="dark"] body :is(p, span, label, strong, b, h1, h2, h3, h4, h5, h6, li, small) {
+  color: #f2f2f2;
+}
+
+:root[data-theme="dark"] body :is(.muted, .intro, .header-note, .site-footer, small) {
+  color: #a6a6a6 !important;
+}
+
+:root[data-theme="dark"] .primary-button,
+:root[data-theme="dark"] button.primary-button {
+  background: #f0f0f0 !important;
+  color: #080808 !important;
+  -webkit-text-fill-color: #080808 !important;
+}
+
+:root[data-theme="dark"] dialog::backdrop {
+  background: rgb(0 0 0 / 82%) !important;
+}
