@@ -4767,3 +4767,107 @@ nav.tabs[hidden] {
   width: 100%;
   min-height: 38px;
 }
+
+
+/* Projets : palette douce et repères visuels colorés */
+#projects-section .page-heading {
+  padding: 23px 25px;
+  border: 1px solid #dce8d5;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #edf4e9 0%, #f8fbf6 68%, #e8f0e3 100%);
+}
+#projects-section .page-heading .eyebrow { color: #66805a; }
+#projects-section .page-heading .heading-dot { color: #8da77b; }
+#projects-section .page-heading .primary-button {
+  background: #66805a;
+  box-shadow: 0 5px 13px rgb(102 128 90 / 17%);
+}
+#projects-section .page-heading .primary-button:hover { background: #526e49; }
+
+#projects-section .projects-toolbar {
+  padding: 12px 14px;
+  border: 1px solid #e3e9df;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #f1f6ee, #fafbf8);
+}
+#projects-section .projects-toolbar select {
+  border-color: #d7e2d3;
+  background: #fff;
+}
+#projects-section .project-card {
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--project-accent, #668b75) 24%, #e6e5dd);
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--project-accent, #668b75) 7%, #fffefa),
+    #fffefa 58%);
+  box-shadow: 0 7px 22px rgb(32 42 39 / 5%);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+#projects-section .project-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 11px 26px rgb(32 42 39 / 8%);
+}
+#projects-section .project-status {
+  background: #edf3ee;
+  color: #466b54;
+}
+#projects-section .project-status-completed {
+  background: #e5f3e8;
+  color: #347448;
+}
+#projects-section .project-status-archived {
+  background: #efefed;
+  color: #727873;
+}
+#projects-section .project-meta {
+  color: #68766d;
+}
+#projects-section .project-progress-track {
+  height: 9px;
+  background: #e9eee7;
+}
+#projects-section .project-progress-track span {
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--project-accent, #668b75) 30%, transparent);
+}
+#projects-section .project-task-heading {
+  border-bottom-color: color-mix(in srgb, var(--project-accent, #668b75) 24%, #e6e5dd);
+}
+#projects-section .project-task-heading h3 {
+  color: var(--project-accent, #527b60);
+}
+#projects-section .project-task-row {
+  border-bottom-color: #edf0e9;
+}
+#projects-section .project-task-row.is-completed {
+  background: #f7faf6;
+}
+#projects-section .project-task-form input[type="text"],
+#projects-section .project-task-form .project-task-date-field input[type="date"] {
+  border-color: #dfe7dc;
+  background: #fff;
+}
+#projects-section .project-task-form input:focus {
+  border-color: var(--project-accent, #668b75);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--project-accent, #668b75) 15%, transparent);
+}
+#projects-section .project-task-form button {
+  background: #edf4e9;
+  color: #466b54;
+}
+#projects-section .project-task-form button:hover {
+  background: #dfeadd;
+}
+#projects-section .project-card-actions .delete-item {
+  background: #fff4f1;
+}
+#projects-section .project-card-actions .delete-item:hover {
+  background: #fbe6e1;
+}
+@media (max-width: 720px) {
+  #projects-section .page-heading { padding: 19px; }
+  #projects-section .projects-toolbar {
+    background: #f4f7f1;
+    flex-wrap: wrap;
+  }
+}
