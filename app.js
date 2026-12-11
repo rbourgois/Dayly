@@ -211,7 +211,7 @@ const elements = {
   closeSettings: document.querySelector("#close-settings"),
   preferencesForm: document.querySelector("#preferences-form"),
   profileType: document.querySelector("#profile-type"),
-  preferenceModules: Object.fromEntries(["devoirs","notes","bloc-notes","agenda","volley","budget"].map(name => [name, document.querySelector("#module-" + name)])),
+  preferenceModules: Object.fromEntries(["devoirs","notes","bloc-notes","agenda","volley"].map(name => [name, document.querySelector("#module-" + name)])),
   preferencesFeedback: document.querySelector("#preferences-feedback"),
   savePreferences: document.querySelector("#save-preferences"),
   openGradeForm: document.querySelector("#open-grade-form"),
@@ -569,7 +569,6 @@ async function showGuestWorkspace(data) {
   budgetCategories = data.budget_categories ?? [];
   budgetGoals = data.budget_goals ?? [];
   budgetGoalContributions = data.budget_goal_contributions ?? [];
-  renderBudget();
   elements.authPanel.hidden = true;
   elements.appMain.hidden = false;
   elements.signOut.hidden = false;
@@ -1243,7 +1242,6 @@ function setMainSection(section) {
   const blocNotes = section === "bloc-notes";
   const agenda = section === "agenda";
   const volley = section === "volley";
-  const budget = section === "budget";
   elements.settingsSection.hidden = !settings;
   elements.dashboardSection.hidden = !dashboard;
   document.querySelector("#devoirs").hidden = !devoirs;
@@ -1251,7 +1249,7 @@ function setMainSection(section) {
   elements.personalNotesSection.hidden = !blocNotes;
   elements.agendaSection.hidden = !agenda;
   elements.volleySection.hidden = !volley;
-  elements.budgetSection.hidden = !budget;
+  elements.budgetSection.hidden = true;
   const mainNavigation = document.querySelector(".tabs");
   if (mainNavigation) {
     mainNavigation.hidden = settings;
@@ -1267,7 +1265,6 @@ function setMainSection(section) {
   if (blocNotes) renderPersonalNotes();
   if (agenda) renderAgenda();
   if (volley) renderVolley();
-  if (budget) renderBudget();
 }
 
 async function loadAgendaEvents() {
@@ -2255,8 +2252,6 @@ async function saveUserPreferences(event) {
   currentUser = data.user ?? currentUser;
   daylyPreferences = next;
   applyModulePreferences();
-  if (next.modules.budget) await loadBudgetData();
-  else { budgetEntries = []; renderBudget(); }
   elements.preferencesFeedback.textContent = "Préférences enregistrées sur ton compte.";
 }
 
@@ -2327,7 +2322,6 @@ async function handleSession(session) {
     budgetCategories = [];
     budgetGoals = [];
     budgetGoalContributions = [];
-    renderBudget();
     agendaEvents = [];
     volleyMatches = [];
     renderVolley();
@@ -2336,7 +2330,6 @@ async function handleSession(session) {
     return;
   }
   const workspaceLoads = [loadAssignments(), loadGrades(), loadAgendaEvents(), loadVolleyMatches(), loadPersonalNotes()];
-  if (daylyPreferences.modules.budget) workspaceLoads.push(loadBudgetData());
   await Promise.all(workspaceLoads);
   renderGradeSubjects();
   renderGrades();
