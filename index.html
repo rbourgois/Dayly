@@ -62,7 +62,6 @@
           <button class="tab" type="button" data-module="bloc-notes" data-main-tab="bloc-notes" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="mobile-tab-label">Mémos</span></button>
           <button class="tab" type="button" data-module="agenda" data-main-tab="agenda" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h2M14 13h2M8 17h2"/></svg><span class="mobile-tab-label">Agenda</span></button>
           <button class="tab" type="button" data-module="volley" data-main-tab="volley" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 5.3c3.5 1.2 6.2 4.2 7 8M18.8 7.5c-3.1 1.5-5.1 4.7-5.3 8.2M5.2 17.5c3.2-1.7 7-1.8 10.1-.1"/></svg><span class="mobile-tab-label">Volley</span></button>
-          <button class="tab" type="button" data-module="budget" data-main-tab="budget" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M8 6V4m8 2V4m-9 9h3m-3 3h7"/></svg><span class="mobile-tab-label">Budget</span></button>
         </nav>
 
         <section class="content settings-content" id="settings-section" aria-labelledby="settings-title" hidden>
@@ -98,7 +97,6 @@
                 <label class="module-preference"><span><strong>Mémos</strong><small>Notes personnelles et idées</small></span><input type="checkbox" id="module-bloc-notes" checked></label>
                 <label class="module-preference"><span><strong>Agenda</strong><small>Événements et calendrier</small></span><input type="checkbox" id="module-agenda" checked></label>
                 <label class="module-preference"><span><strong>Sport</strong><small>Matchs et statistiques sportives</small></span><input type="checkbox" id="module-volley" checked></label>
-                <label class="module-preference"><span><strong>Budget</strong><small>Revenus, dépenses et suivi de ton solde</small></span><input type="checkbox" id="module-budget"></label>
               </div>
             </section>
             <div class="settings-actions">
@@ -366,7 +364,7 @@
           </section>
         </section>
 
-        <section class="content budget-content" id="budget-section" data-module="budget" aria-labelledby="budget-title" hidden>
+        <section class="content budget-content" id="budget-section" aria-labelledby="budget-title" hidden>
           <div class="page-heading budget-heading" style="padding:23px 25px;border:1px solid #dce8d5;border-radius:16px;background:linear-gradient(110deg,#edf4e9,#f8fbf6 70%,#e8f0e3);">
             <div><p class="eyebrow">Mon organisation financière</p><div class="page-title-with-help"><h1 id="budget-title">Budget<span class="heading-dot">.</span></h1></div><p class="intro">Suis tes revenus, tes dépenses et tes projets.</p></div>
             <button class="primary-button" id="budget-toggle-form" type="button">＋ Ajouter une opération</button>
