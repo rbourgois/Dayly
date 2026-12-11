@@ -81,6 +81,7 @@ const elements = {
   projectsSection: document.querySelector("#projects-section"),
   projectsList: document.querySelector("#projects-list"),
   projectsEmpty: document.querySelector("#projects-empty"),
+  projectsEmptyAdd: document.querySelector("#projects-empty-add"),
   projectsCount: document.querySelector("#projects-count"),
   projectFilter: document.querySelector("#project-filter"),
   openProjectForm: document.querySelector("#open-project-form"),
@@ -1387,8 +1388,8 @@ function renderProjects() {
     elements.projectsList.append(card);
   }
   elements.projectsEmpty.hidden = projects.length > 0;
-  if (viewOnlyOwnerId) elements.openProjectForm.hidden = true;
-  else elements.openProjectForm.hidden = false;
+  elements.openProjectForm.hidden = Boolean(viewOnlyOwnerId);
+  if (elements.projectsEmptyAdd) elements.projectsEmptyAdd.hidden = Boolean(viewOnlyOwnerId);
 }
 
 function openProjectForm(project = null) {
