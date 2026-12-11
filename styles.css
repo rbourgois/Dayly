@@ -4669,6 +4669,21 @@ nav.tabs[hidden] {
 .project-status-completed{background:#e8f3eb;color:#39734b}
 .project-status-archived{background:#efefed;color:#727873}
 .project-card-actions{display:flex;gap:6px;flex-shrink:0}
+.project-card-actions .delete-item{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;min-width:32px;height:32px;padding:0;
+  border:1px solid #eadbd8;border-radius:8px;
+  background:#fff8f6;color:#a84e3d;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+.project-card-actions .delete-item:hover{
+  border-color:#d9aaa1;background:#fbece8;color:#8f382b;
+}
+.project-card-actions .delete-item svg{
+  display:block;width:16px;height:16px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+}
+#app-main.is-view-only .project-card-actions .delete-item{display:none!important}
 .project-description{margin:13px 0;color:var(--muted);font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .project-meta{display:flex;justify-content:space-between;gap:12px;margin:16px 0 9px;color:var(--muted);font-size:11px}
 .project-progress-track{height:7px;overflow:hidden;border-radius:20px;background:#eeefe9}
