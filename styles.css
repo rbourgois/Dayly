@@ -5685,3 +5685,104 @@ nav.tabs[hidden] {
   color: #e8eee9 !important;
   border-color: #4a5b4e !important;
 }
+
+
+/* =========================================================
+   DAYLY — DARK THEME FINAL CONTRAST PASS
+   Harmonise les surfaces héritées et garantit le contraste
+   des textes, y compris dans les éléments générés en JS.
+   ========================================================= */
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] body * {
+  color: #e8eee9 !important;
+  border-color: #3d4d42;
+}
+:root[data-theme="dark"] body {
+  background: #171e1b !important;
+}
+:root[data-theme="dark"] body :is(
+  .site-header, .tabs, .content, .settings-content, .dashboard-content,
+  .dashboard-stats, .dashboard-panels, .dashboard-panel, .dashboard-stat-card,
+  .dashboard-item, .dashboard-item-list, .settings-grid, .settings-card,
+  .module-preferences, .module-preference, .homework-tools, .task-card,
+  .assignment-card, .assignment-pool-card, .grade-card, .grade-average-card,
+  .subject-average, .memo-card, .personal-note-card, .note-card,
+  .agenda-calendar-panel, .agenda-week-grid, .agenda-day-column,
+  .agenda-day-heading, .agenda-grid-corner, .agenda-time-gutter,
+  .agenda-all-day-cell, .agenda-day-all-day, .agenda-day-section,
+  .agenda-day-event-card, .agenda-event-card, .agenda-positioned-event,
+  .agenda-all-day-chip, .volley-content, .volley-dashboard, .volley-panel,
+  .volley-section, .volley-match-card, .volley-stat-card,
+  .volley-stat-group, .volley-competition-stat-group, .volley-content .empty-state,
+  .project-card, .project-task-row, .projects-toolbar, .project-task-form,
+  .empty-state, .empty-card, .stat-card, .form-dialog, dialog, .auth-card,
+  .page-heading, .settings-page-heading, .dashboard-heading
+) {
+  background-color: #222c27 !important;
+  background-image: none;
+  color: #e8eee9 !important;
+}
+:root[data-theme="dark"] body :is(
+  input, textarea, select, option,
+  .auth-card input, .sharing-dialog input,
+  #event-form input:not([type="checkbox"]),
+  #volley-form input:not([type="checkbox"]), #volley-form select,
+  .homework-tools input, .homework-tools select,
+  .project-task-form input, .projects-toolbar input, .projects-toolbar select
+) {
+  background: #19221d !important;
+  color: #f0f4f1 !important;
+  -webkit-text-fill-color: #f0f4f1 !important;
+  border-color: #46564b !important;
+}
+:root[data-theme="dark"] body :is(input, textarea, select)::placeholder {
+  color: #aab8ae !important;
+  -webkit-text-fill-color: #aab8ae !important;
+}
+:root[data-theme="dark"] body [style*="background"],
+:root[data-theme="dark"] body [style*="background-color"] {
+  background-color: #26332c !important;
+  background-image: none !important;
+  color: #e8eee9 !important;
+}
+:root[data-theme="dark"] body [style*="background"] *,
+:root[data-theme="dark"] body [style*="background-color"] * {
+  color: #e8eee9 !important;
+}
+:root[data-theme="dark"] .primary-button,
+:root[data-theme="dark"] button.primary-button {
+  background: #527d60 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+:root[data-theme="dark"] .theme-toggle,
+:root[data-theme="dark"] .secondary-button,
+:root[data-theme="dark"] .text-button,
+:root[data-theme="dark"] .icon-button,
+:root[data-theme="dark"] .edit-item,
+:root[data-theme="dark"] .agenda-event-action {
+  background-color: #303e35 !important;
+  color: #e8eee9 !important;
+}
+:root[data-theme="dark"] .form-error,
+:root[data-theme="dark"] .notice {
+  background-color: #4a302c !important;
+  color: #ffd1c7 !important;
+}
+:root[data-theme="dark"] .evaluation-tag,
+:root[data-theme="dark"] .volley-category-label,
+:root[data-theme="dark"] .project-status,
+:root[data-theme="dark"] .grade-value {
+  background-color: #34483a !important;
+  color: #d6eadb !important;
+}
+:root[data-theme="dark"] .site-footer,
+:root[data-theme="dark"] .header-note,
+:root[data-theme="dark"] .intro,
+:root[data-theme="dark"] small,
+:root[data-theme="dark"] .muted {
+  color: #aebbb2 !important;
+}
+:root[data-theme="dark"] dialog::backdrop {
+  background: rgb(0 0 0 / 72%) !important;
+}
