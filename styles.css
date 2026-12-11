@@ -5049,3 +5049,639 @@ nav.tabs[hidden] {
 @media (max-width: 700px) {
   .theme-toggle { padding-inline: 9px; font-size: 11px; }
 }
+
+
+/* DAYLY — correctifs de contraste du thème sombre (surfaces claires héritées) */
+:root[data-theme="dark"] .evaluation-tag {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .evaluation-tag * { color: inherit; }
+:root[data-theme="dark"] .assignment-pool-card {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .assignment-pool-card * { color: inherit; }
+:root[data-theme="dark"] .assignment-pool-card.is-selected {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .assignment-pool-card.is-selected * { color: inherit; }
+:root[data-theme="dark"] .week-day-heading {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .week-day-heading * { color: inherit; }
+:root[data-theme="dark"] .planned-session {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .planned-session * { color: inherit; }
+:root[data-theme="dark"] .new-subject-row input {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .new-subject-row input * { color: inherit; }
+:root[data-theme="dark"] .checkmark {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .checkmark * { color: inherit; }
+:root[data-theme="dark"] .form-error {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .form-error * { color: inherit; }
+:root[data-theme="dark"] .notice {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .notice * { color: inherit; }
+:root[data-theme="dark"] .auth-card input {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .auth-card input * { color: inherit; }
+:root[data-theme="dark"] #event-form input:not([type="checkbox"]) {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #event-form input:not([type="checkbox"]) * { color: inherit; }
+:root[data-theme="dark"] .volley-outcome.is-loss {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-outcome.is-loss * { color: inherit; }
+:root[data-theme="dark"] #volley-form input:not([type="checkbox"]) {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #volley-form input:not([type="checkbox"]) * { color: inherit; }
+:root[data-theme="dark"] #volley-form select {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #volley-form select * { color: inherit; }
+:root[data-theme="dark"] .sharing-code {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .sharing-code * { color: inherit; }
+:root[data-theme="dark"] .volley-content > .view-tabs {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-content > .view-tabs * { color: inherit; }
+:root[data-theme="dark"] .volley-content > .view-tabs .view-tab.is-active {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-content > .view-tabs .view-tab.is-active * { color: inherit; }
+:root[data-theme="dark"] .volley-panel {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-panel * { color: inherit; }
+:root[data-theme="dark"] .volley-panel .task-count {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-panel .task-count * { color: inherit; }
+:root[data-theme="dark"] .volley-match-card {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-match-card * { color: inherit; }
+:root[data-theme="dark"] .volley-category-label {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-category-label * { color: inherit; }
+:root[data-theme="dark"] .volley-stat-group {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-stat-group * { color: inherit; }
+:root[data-theme="dark"] .volley-stat-group .stat-card {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-stat-group .stat-card * { color: inherit; }
+:root[data-theme="dark"] .volley-content .empty-state {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-content .empty-state * { color: inherit; }
+:root[data-theme="dark"] .agenda-day-column {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-day-column * { color: inherit; }
+:root[data-theme="dark"] .agenda-day-column.is-today {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-day-column.is-today * { color: inherit; }
+:root[data-theme="dark"] .agenda-event-card {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-event-card * { color: inherit; }
+:root[data-theme="dark"] .agenda-event-card.is-all-day {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-event-card.is-all-day * { color: inherit; }
+:root[data-theme="dark"] .agenda-grid-corner {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-grid-corner * { color: inherit; }
+:root[data-theme="dark"] .agenda-week-grid > .agenda-day-heading.is-today {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-week-grid > .agenda-day-heading.is-today * { color: inherit; }
+:root[data-theme="dark"] .agenda-time-gutter {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-time-gutter * { color: inherit; }
+:root[data-theme="dark"] .agenda-all-day-cell {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-all-day-cell * { color: inherit; }
+:root[data-theme="dark"] .agenda-all-day-chip.is-volley {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-all-day-chip.is-volley * { color: inherit; }
+:root[data-theme="dark"] .agenda-day-column.is-today .agenda-day-timeline {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-day-column.is-today .agenda-day-timeline * { color: inherit; }
+:root[data-theme="dark"] .agenda-positioned-event.is-volley {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-positioned-event.is-volley * { color: inherit; }
+:root[data-theme="dark"] .volley-competition-badge.competition-coupe-de-france {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-competition-badge.competition-coupe-de-france * { color: inherit; }
+:root[data-theme="dark"] .volley-competition-badge.competition-coupe-du-nord {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-competition-badge.competition-coupe-du-nord * { color: inherit; }
+:root[data-theme="dark"] .agenda-positioned-event.competition-coupe-de-france {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-positioned-event.competition-coupe-de-france * { color: inherit; }
+:root[data-theme="dark"] .agenda-positioned-event.competition-coupe-du-nord {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-positioned-event.competition-coupe-du-nord * { color: inherit; }
+:root[data-theme="dark"] .agenda-positioned-event .agenda-event-action.edit-item {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-positioned-event .agenda-event-action.edit-item * { color: inherit; }
+:root[data-theme="dark"] .agenda-positioned-event .agenda-event-action {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-positioned-event .agenda-event-action * { color: inherit; }
+:root[data-theme="dark"] .agenda-all-day-chip.is-volley.competition-coupe-de-france {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-all-day-chip.is-volley.competition-coupe-de-france * { color: inherit; }
+:root[data-theme="dark"] .agenda-all-day-chip.is-volley.competition-coupe-du-nord {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-all-day-chip.is-volley.competition-coupe-du-nord * { color: inherit; }
+:root[data-theme="dark"] .agenda-day-all-day {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-day-all-day * { color: inherit; }
+:root[data-theme="dark"] .agenda-day-event-card {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-day-event-card * { color: inherit; }
+:root[data-theme="dark"] .agenda-day-event-card .agenda-event-action {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-day-event-card .agenda-event-action * { color: inherit; }
+:root[data-theme="dark"] .agenda-day-event-card.competition-championnat {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-day-event-card.competition-championnat * { color: inherit; }
+:root[data-theme="dark"] .agenda-day-event-card.competition-coupe-de-france {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-day-event-card.competition-coupe-de-france * { color: inherit; }
+:root[data-theme="dark"] .agenda-day-event-card.competition-coupe-du-nord {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-day-event-card.competition-coupe-du-nord * { color: inherit; }
+:root[data-theme="dark"] .agenda-day-empty-hint {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-day-empty-hint * { color: inherit; }
+:root[data-theme="dark"] .agenda-week-list-view .agenda-day-section {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-week-list-view .agenda-day-section * { color: inherit; }
+:root[data-theme="dark"] .homework-tools input {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .homework-tools input * { color: inherit; }
+:root[data-theme="dark"] .homework-tools select {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .homework-tools select * { color: inherit; }
+:root[data-theme="dark"] .task-card {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .task-card * { color: inherit; }
+:root[data-theme="dark"] .task-card.is-overdue {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .task-card.is-overdue * { color: inherit; }
+:root[data-theme="dark"] .task-card.is-completed {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .task-card.is-completed * { color: inherit; }
+:root[data-theme="dark"] .task-card .task-date {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .task-card .task-date * { color: inherit; }
+:root[data-theme="dark"] .task-card.is-overdue .task-date {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .task-card.is-overdue .task-date * { color: inherit; }
+:root[data-theme="dark"] .task-card.is-due-soon .task-date {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .task-card.is-due-soon .task-date * { color: inherit; }
+:root[data-theme="dark"] .stat-card-overdue {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .stat-card-overdue * { color: inherit; }
+:root[data-theme="dark"] .subject-average {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .subject-average * { color: inherit; }
+:root[data-theme="dark"] .subject-average-name small {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .subject-average-name small * { color: inherit; }
+:root[data-theme="dark"] .grade-card {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .grade-card * { color: inherit; }
+:root[data-theme="dark"] .grade-card-meta span {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .grade-card-meta span * { color: inherit; }
+:root[data-theme="dark"] .grade-value {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .grade-value * { color: inherit; }
+:root[data-theme="dark"] .volley-competition-stat-group {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .volley-competition-stat-group * { color: inherit; }
+:root[data-theme="dark"] .dashboard-stat-card {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .dashboard-stat-card * { color: inherit; }
+:root[data-theme="dark"] .dashboard-panel {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .dashboard-panel * { color: inherit; }
+:root[data-theme="dark"] .dashboard-item {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .dashboard-item * { color: inherit; }
+:root[data-theme="dark"] .dashboard-item.is-overdue {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .dashboard-item.is-overdue * { color: inherit; }
+:root[data-theme="dark"] .dashboard-item.is-today {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .dashboard-item.is-today * { color: inherit; }
+:root[data-theme="dark"] .dashboard-content .dashboard-item {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .dashboard-content .dashboard-item * { color: inherit; }
+:root[data-theme="dark"] #devoirs .homework-tools {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #devoirs .homework-tools * { color: inherit; }
+:root[data-theme="dark"] #devoirs .task-card .subject-tag {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #devoirs .task-card .subject-tag * { color: inherit; }
+:root[data-theme="dark"] #agenda-section .agenda-calendar-panel {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #agenda-section .agenda-calendar-panel * { color: inherit; }
+:root[data-theme="dark"] #agenda-section .agenda-day-all-day {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #agenda-section .agenda-day-all-day * { color: inherit; }
+:root[data-theme="dark"] .personal-note-card {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .personal-note-card * { color: inherit; }
+:root[data-theme="dark"] .personal-note-card.note-yellow {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .personal-note-card.note-yellow * { color: inherit; }
+:root[data-theme="dark"] .personal-note-card.note-green {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .personal-note-card.note-green * { color: inherit; }
+:root[data-theme="dark"] .personal-note-card.note-pink {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .personal-note-card.note-pink * { color: inherit; }
+:root[data-theme="dark"] .personal-note-card.note-purple {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .personal-note-card.note-purple * { color: inherit; }
+:root[data-theme="dark"] .personal-note-card.note-blue {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .personal-note-card.note-blue * { color: inherit; }
+:root[data-theme="dark"] .tabs:has([data-main-tab="devoirs"].is-active) .tab.is-active {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .tabs:has([data-main-tab="devoirs"].is-active) .tab.is-active * { color: inherit; }
+:root[data-theme="dark"] .tabs:has([data-main-tab="bloc-notes"].is-active) .tab.is-active {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .tabs:has([data-main-tab="bloc-notes"].is-active) .tab.is-active * { color: inherit; }
+:root[data-theme="dark"] .settings-card select {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .settings-card select * { color: inherit; }
+:root[data-theme="dark"] .budget-balance-card {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .budget-balance-card * { color: inherit; }
+:root[data-theme="dark"] .budget-entry-marker {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .budget-entry-marker * { color: inherit; }
+:root[data-theme="dark"] .budget-goal-status.late {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .budget-goal-status.late * { color: inherit; }
+:root[data-theme="dark"] .project-card-actions .delete-item {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .project-card-actions .delete-item * { color: inherit; }
+:root[data-theme="dark"] .project-task-form input[type=text] {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .project-task-form input[type=text] * { color: inherit; }
+:root[data-theme="dark"] .project-task-form input[type=date] {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .project-task-form input[type=date] * { color: inherit; }
+:root[data-theme="dark"] #projects-section .projects-toolbar select {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #projects-section .projects-toolbar select * { color: inherit; }
+:root[data-theme="dark"] #projects-section .project-task-row.is-completed {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #projects-section .project-task-row.is-completed * { color: inherit; }
+:root[data-theme="dark"] #projects-section .project-task-form input[type="text"] {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #projects-section .project-task-form input[type="text"] * { color: inherit; }
+:root[data-theme="dark"] #projects-section .project-task-form .project-task-date-field input[type="date"] {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #projects-section .project-task-form .project-task-date-field input[type="date"] * { color: inherit; }
+:root[data-theme="dark"] #projects-section .project-card-actions .delete-item {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #projects-section .project-card-actions .delete-item * { color: inherit; }
+:root[data-theme="dark"] #projects-section .projects-toolbar {
+  background-color: #26332c !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] #projects-section .projects-toolbar * { color: inherit; }
+
+:root[data-theme="dark"] .agenda-event-card,
+:root[data-theme="dark"] .agenda-positioned-event,
+:root[data-theme="dark"] .agenda-day-event-card,
+:root[data-theme="dark"] .agenda-all-day-chip,
+:root[data-theme="dark"] .personal-note-card,
+:root[data-theme="dark"] .task-card,
+:root[data-theme="dark"] .dashboard-item,
+:root[data-theme="dark"] .project-task-row,
+:root[data-theme="dark"] .grade-value,
+:root[data-theme="dark"] .evaluation-tag,
+:root[data-theme="dark"] .volley-outcome,
+:root[data-theme="dark"] .volley-category-label {
+  background-color: #2b3931 !important;
+  color: #e8eee9 !important;
+  border-color: #46594b !important;
+}
+:root[data-theme="dark"] .agenda-event-card *,
+:root[data-theme="dark"] .agenda-positioned-event *,
+:root[data-theme="dark"] .agenda-day-event-card *,
+:root[data-theme="dark"] .agenda-all-day-chip *,
+:root[data-theme="dark"] .personal-note-card *,
+:root[data-theme="dark"] .task-card *,
+:root[data-theme="dark"] .dashboard-item *,
+:root[data-theme="dark"] .project-task-row *,
+:root[data-theme="dark"] .grade-value *,
+:root[data-theme="dark"] .evaluation-tag *,
+:root[data-theme="dark"] .volley-outcome *,
+:root[data-theme="dark"] .volley-category-label * { color: inherit; }
+
+:root[data-theme="dark"] .agenda-day-heading,
+:root[data-theme="dark"] .week-day-heading,
+:root[data-theme="dark"] .agenda-grid-corner,
+:root[data-theme="dark"] .agenda-time-gutter,
+:root[data-theme="dark"] .agenda-all-day-cell,
+:root[data-theme="dark"] .agenda-day-all-day,
+:root[data-theme="dark"] .agenda-week-list-view .agenda-day-section,
+:root[data-theme="dark"] .homework-tools,
+:root[data-theme="dark"] .project-task-form input {
+  background-color: #202a25 !important;
+  color: #e8eee9 !important;
+  border-color: #3d4d42 !important;
+}
+:root[data-theme="dark"] .agenda-event-action,
+:root[data-theme="dark"] .edit-item,
+:root[data-theme="dark"] .icon-button,
+:root[data-theme="dark"] .remove-session {
+  background-color: #303e35 !important;
+  color: #e8eee9 !important;
+  border-color: #4a5b4e !important;
+}
