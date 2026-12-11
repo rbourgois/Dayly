@@ -62,6 +62,7 @@
           <button class="tab" type="button" data-module="bloc-notes" data-main-tab="bloc-notes" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="mobile-tab-label">Mémos</span></button>
           <button class="tab" type="button" data-module="agenda" data-main-tab="agenda" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h2M14 13h2M8 17h2"/></svg><span class="mobile-tab-label">Agenda</span></button>
           <button class="tab" type="button" data-module="volley" data-main-tab="volley" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 5.3c3.5 1.2 6.2 4.2 7 8M18.8 7.5c-3.1 1.5-5.1 4.7-5.3 8.2M5.2 17.5c3.2-1.7 7-1.8 10.1-.1"/></svg><span class="mobile-tab-label">Volley</span></button>
+          <button class="tab" type="button" data-module="projects" data-main-tab="projects" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h6l2 2h8v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 7.5V6a2 2 0 0 1 2-2h4l2 2h4"/></svg><span class="mobile-tab-label">Projets</span></button>
         </nav>
 
         <section class="content settings-content" id="settings-section" aria-labelledby="settings-title" hidden>
@@ -97,6 +98,7 @@
                 <label class="module-preference"><span><strong>Mémos</strong><small>Notes personnelles et idées</small></span><input type="checkbox" id="module-bloc-notes" checked></label>
                 <label class="module-preference"><span><strong>Agenda</strong><small>Événements et calendrier</small></span><input type="checkbox" id="module-agenda" checked></label>
                 <label class="module-preference"><span><strong>Sport</strong><small>Matchs et statistiques sportives</small></span><input type="checkbox" id="module-volley" checked></label>
+                <label class="module-preference"><span><strong>Projets</strong><small>Projets, étapes et progression</small></span><input type="checkbox" id="module-projects" checked></label>
               </div>
             </section>
             <div class="settings-actions">
@@ -467,6 +469,35 @@
           </section>
         </section>
 
+        <section class="content projects-content" id="projects-section" data-module="projects" aria-labelledby="projects-title" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Mon organisation</p>
+              <div class="page-title-with-help"><h1 id="projects-title">Mes projets<span class="heading-dot">.</span></h1></div>
+              <p class="intro">Transforme tes idées en étapes concrètes et suis leur avancement.</p>
+            </div>
+            <button class="primary-button" id="open-project-form" type="button">＋ Nouveau projet</button>
+          </div>
+          <div class="projects-toolbar">
+            <span class="task-count" id="projects-count">0 projet</span>
+            <label>Afficher
+              <select id="project-filter">
+                <option value="all">Tous les projets</option>
+                <option value="active">En cours</option>
+                <option value="completed">Terminés</option>
+                <option value="archived">Archivés</option>
+              </select>
+            </label>
+          </div>
+          <div class="projects-grid" id="projects-list" aria-live="polite"></div>
+          <div class="empty-state" id="projects-empty">
+            <span class="empty-icon" aria-hidden="true">◇</span>
+            <h3>Aucun projet pour le moment</h3>
+            <p>Crée un projet pour organiser une idée, un objectif ou quelque chose que tu souhaites réaliser.</p>
+            <button class="text-button" id="projects-empty-add" type="button">＋ Créer mon premier projet</button>
+          </div>
+        </section>
+
         <section class="content notes-content" id="notes-section" data-module="notes" aria-labelledby="notes-title" hidden>
           <div class="page-heading">
             <div>
@@ -510,6 +541,27 @@
 
     </div>
 
+    <dialog class="form-dialog project-dialog" id="project-dialog" aria-labelledby="project-form-title">
+      <form id="project-form">
+        <div class="dialog-heading">
+          <div><p class="eyebrow">Organisation</p><h2 id="project-form-title">Nouveau projet</h2></div>
+          <button class="icon-button" id="project-cancel" type="button" aria-label="Fermer">×</button>
+        </div>
+        <label class="field-label" for="project-name">Nom du projet</label>
+        <input id="project-name" type="text" maxlength="90" placeholder="Ex. Préparer un voyage" required>
+        <label class="field-label" for="project-description">Description</label>
+        <textarea id="project-description" rows="3" maxlength="500" placeholder="Décris ce que tu souhaites réaliser…"></textarea>
+        <div class="field-row">
+          <div class="field"><label class="field-label" for="project-due-date">Date cible</label><input id="project-due-date" type="date"></div>
+          <div class="field"><label class="field-label" for="project-color">Couleur</label><input id="project-color" type="color" value="#668b75"></div>
+        </div>
+        <p class="form-error" id="project-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" type="button" id="project-cancel-secondary">Annuler</button>
+          <button class="primary-button" type="submit">Enregistrer le projet</button>
+        </div>
+      </form>
+    </dialog>
     <dialog class="form-dialog" id="assignment-dialog" aria-labelledby="form-title">
       <form id="assignment-form">
         <div class="dialog-heading">
