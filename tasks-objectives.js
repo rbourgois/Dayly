@@ -22,7 +22,7 @@
     const d = new Date(value+"T12:00:00");
     if (frequency === "daily") d.setDate(d.getDate()+1);
     if (frequency === "weekly") d.setDate(d.getDate()+7);
-    if (frequency === "monthly") d.setMonth(d.getMonth()+1);
+    if (frequency === "monthly") { const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+1); const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); d.setDate(Math.min(day,last)); }
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
   };
   const ownerId = () => (typeof activeDataOwnerId !== "undefined" && activeDataOwnerId) || (typeof currentUser !== "undefined" && currentUser?.id) || null;
