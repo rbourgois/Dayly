@@ -159,6 +159,14 @@
               </div>
               <div class="dashboard-item-list" id="dashboard-events"></div>
             </section>
+            <section class="dashboard-panel" aria-labelledby="dashboard-dayly-tasks-title" data-module="tasks">
+              <div class="dashboard-panel-heading"><div><p class="eyebrow">Organisation</p><h2 id="dashboard-dayly-tasks-title">Mes tâches du jour</h2></div><button class="text-button dashboard-link" type="button" data-dashboard-open="tasks">Voir les tâches →</button></div>
+              <div class="dashboard-item-list" id="dashboard-dayly-tasks"></div>
+            </section>
+            <section class="dashboard-panel" aria-labelledby="dashboard-objectives-title" data-module="objectives">
+              <div class="dashboard-panel-heading"><div><p class="eyebrow">Progression</p><h2 id="dashboard-objectives-title">Objectifs en cours</h2></div><button class="text-button dashboard-link" type="button" data-dashboard-open="objectives">Voir les objectifs →</button></div>
+              <div class="dashboard-item-list" id="dashboard-objectives"></div>
+            </section>
             <section class="dashboard-panel dashboard-results-panel" aria-labelledby="dashboard-results-title" data-module="volley">
               <div class="dashboard-panel-heading">
                 <div><p class="eyebrow">Sport</p><h2 id="dashboard-results-title">Derniers résultats</h2></div>
@@ -371,6 +379,10 @@
               <p>Ajoute un rendez-vous ou un événement pour commencer à remplir ton agenda.</p>
               <button class="text-button" id="empty-event-add" type="button">＋ Ajouter un événement</button>
             </div>
+          </section>
+          <section class="agenda-calendar-panel dayly-agenda-tasks-panel" data-module="tasks" aria-labelledby="agenda-task-due-title">
+            <div class="dashboard-panel-heading"><div><p class="eyebrow">Tâches</p><h2 id="agenda-task-due-title">Échéances des tâches</h2></div><button class="text-button dashboard-link" type="button" data-dashboard-open="tasks">Ouvrir les tâches →</button></div>
+            <div class="dashboard-item-list" id="agenda-task-due-list"></div>
           </section>
         </section>
 
