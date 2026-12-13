@@ -2606,6 +2606,7 @@ async function initializeAuthentication() {
 
 async function handleSession(session) {
   currentUser = session?.user ?? null;
+  if (window.clearDaylyTasksObjectives) window.clearDaylyTasksObjectives();
   loadPreferencesFromUser();
   elements.authPanel.hidden = Boolean(currentUser);
   elements.appMain.hidden = !currentUser;
