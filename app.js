@@ -1401,7 +1401,7 @@ function renderProjects() {
     if (project.description) { const description = document.createElement("p"); description.className = "project-description"; description.textContent = project.description; card.append(description); }
     const meta = document.createElement("div"); meta.className = "project-meta";
     const due = document.createElement("span"); due.textContent = project.due_date ? "Échéance · " + formatDate(project.due_date) : "Sans date limite";
-    const count = document.createElement("span"); count.textContent = done + " / " + tasks.length + " étape" + (tasks.length > 1 ? "s" : "") + " terminée" + (done > 1 ? "s" : "");
+    const count = document.createElement("span"); count.textContent = done + " / " + tasks.length + " étape" + (tasks.length > 1 ? "s" : "") + " terminée" + (tasks.length > 1 ? "s" : "");
     meta.append(due, count); card.append(meta);
     const progressTrack = document.createElement("div"); progressTrack.className = "project-progress-track"; progressTrack.setAttribute("role", "progressbar"); progressTrack.setAttribute("aria-valuenow", String(progress)); progressTrack.setAttribute("aria-valuemin", "0"); progressTrack.setAttribute("aria-valuemax", "100"); progressTrack.setAttribute("aria-label", "Avancement de " + project.title);
     const progressFill = document.createElement("span"); progressFill.style.width = progress + "%"; progressTrack.append(progressFill); card.append(progressTrack);
@@ -1540,7 +1540,8 @@ async function addProjectTask(projectId, rawTitle, dueDate) {
   if (!title) return;
   try {
     const siblings = projectTasks.filter(task => task.project_id === projectId);
-    const { data, error } = await supabaseClient.from("project_tasks").insert({ project_id: projectId, user_id: currentUser.id, title, due_date: dueDate || null, position: siblings.length }).select("id,project_id,user_id,title,due_date,is_completed,position,created_at,completed_at").single();
+    const nextPosition = siblings.reduce((max, task) => Math.max(max, Number(task.position) || 0), -1) + 1;
+    const { data, error } = await supabaseClient.from("project_tasks").insert({ project_id: projectId, user_id: currentUser.id, title, due_date: dueDate || null, position: nextPosition }).select("id,project_id,user_id,title,due_date,is_completed,position,created_at,completed_at").single();
     if (error) { showStorageError("Impossible d'ajouter cette étape : " + error.message); return; }
     projectTasks = [...projectTasks, data];
     renderProjects();
