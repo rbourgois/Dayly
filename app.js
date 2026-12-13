@@ -362,7 +362,7 @@ function applyDaylyTheme(theme) {
       : '<span aria-hidden="true">☾</span><span>Mode sombre</span>';
   }
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.setAttribute("content", isDark ? "#171e1b" : "#f5f4ef");
+  if (themeColor) themeColor.setAttribute("content", isDark ? "#090a0c" : "#f5f4ef");
 }
 
 function initializeDaylyTheme() {
