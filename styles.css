@@ -5517,3 +5517,67 @@ nav.tabs[hidden] {
   color: #e8c18a !important;
   border-color: #51402a !important;
 }
+
+
+/* DARK MODE — contraste des libellés et pastilles (Notes + éléments verts) */
+:root[data-theme="dark"] #notes-section .grade-average-main strong,
+:root[data-theme="dark"] #notes-section .grade-average-main .average-value {
+  color: #d7e8dc !important;
+}
+
+:root[data-theme="dark"] #notes-section .subject-average-name,
+:root[data-theme="dark"] #notes-section .subject-average-name > span,
+:root[data-theme="dark"] #notes-section .grade-card h3,
+:root[data-theme="dark"] #notes-section .stats-section h3 {
+  color: var(--dayly-text) !important;
+}
+
+:root[data-theme="dark"] #notes-section .subject-average-name small,
+:root[data-theme="dark"] #notes-section .grade-card-meta span {
+  background: #222a25 !important;
+  color: #c7d8cc !important;
+  border: 1px solid #35443a !important;
+}
+
+:root[data-theme="dark"] #notes-section .subject-average-value {
+  color: #c4dfcd !important;
+}
+
+:root[data-theme="dark"] #notes-section .subject-average-count,
+:root[data-theme="dark"] #notes-section .grade-card-meta,
+:root[data-theme="dark"] #notes-section .stats-section p,
+:root[data-theme="dark"] #notes-section .stats-section small {
+  color: var(--dayly-muted) !important;
+}
+
+:root[data-theme="dark"] #notes-section .subject-average-track {
+  background: #292f34 !important;
+}
+
+:root[data-theme="dark"] #notes-section .subject-average-fill {
+  background: #82a991 !important;
+}
+
+:root[data-theme="dark"] #notes-section .grade-value {
+  background: #242a35 !important;
+  color: #cbd5f0 !important;
+  border: 1px solid #384256 !important;
+}
+
+/* Les textes sur une surface verte doivent conserver un contraste élevé. */
+:root[data-theme="dark"] :is(
+  .project-status, .project-status-completed, .project-status-archived,
+  .subject-tag, .pool-subject, .volley-category-label,
+  .volley-outcome, .grade-status, .status-badge
+) {
+  background-color: #222a25 !important;
+  color: #c7d8cc !important;
+  border-color: #35443a !important;
+}
+
+:root[data-theme="dark"] :is(
+  .grade-average-main strong, .grade-average-main .average-value,
+  .subject-average-value
+) {
+  color: #c4dfcd !important;
+}
