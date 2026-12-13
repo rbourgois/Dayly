@@ -228,7 +228,7 @@ const elements = {
   closeSettings: document.querySelector("#close-settings"),
   preferencesForm: document.querySelector("#preferences-form"),
   profileType: document.querySelector("#profile-type"),
-  preferenceModules: Object.fromEntries(["devoirs","notes","bloc-notes","agenda","volley","projects"].map(name => [name, document.querySelector("#module-" + name)])),
+  preferenceModules: Object.fromEntries(["devoirs","notes","bloc-notes","agenda","volley","projects","tasks","objectives"].map(name => [name, document.querySelector("#module-" + name)])),
   preferencesFeedback: document.querySelector("#preferences-feedback"),
   savePreferences: document.querySelector("#save-preferences"),
   openGradeForm: document.querySelector("#open-grade-form"),
@@ -656,6 +656,7 @@ async function showGuestWorkspace(data) {
   renderAgenda();
   renderVolley();
   renderProjects();
+  if (window.setGuestTasksObjectives) window.setGuestTasksObjectives(data);
 }
 async function refreshGuestWorkspace() {
   const { data, error } = await supabaseClient.rpc("get_dayly_guest_data", { invite_code: guestAccessCode });
@@ -1323,6 +1324,10 @@ function setMainSection(section) {
   elements.volleySection.hidden = !volley;
   const projectsPage = section === "projects";
   elements.projectsSection.hidden = !projectsPage;
+  const tasksPage = section === "tasks";
+  const objectivesPage = section === "objectives";
+  document.querySelector("#tasks-section").hidden = !tasksPage;
+  document.querySelector("#objectives-section").hidden = !objectivesPage;
   elements.budgetSection.hidden = true;
   const mainNavigation = document.querySelector(".tabs");
   if (mainNavigation) {
@@ -1340,6 +1345,7 @@ function setMainSection(section) {
   if (agenda) renderAgenda();
 
   if (projectsPage) renderProjects();
+  if ((tasksPage || objectivesPage) && window.renderDaylyTasksObjectives) window.renderDaylyTasksObjectives();
 }
 
 async function loadProjects() {
@@ -2513,7 +2519,7 @@ async function deleteGrade(id) {
 
 const DEFAULT_DAYLY_PREFERENCES = {
   profile: "multi",
-  modules: { devoirs: true, notes: true, "bloc-notes": true, agenda: true, volley: true, projects: true, budget: false }
+  modules: { devoirs: true, notes: true, "bloc-notes": true, agenda: true, volley: true, projects: true, tasks: true, objectives: true, budget: false }
 };
 let daylyPreferences = structuredClone(DEFAULT_DAYLY_PREFERENCES);
 
@@ -2643,6 +2649,7 @@ async function handleSession(session) {
   }
   const workspaceLoads = [loadAssignments(), loadGrades(), loadAgendaEvents(), loadVolleyMatches(), loadPersonalNotes(), loadProjects()];
   await Promise.all(workspaceLoads);
+  if (window.loadDaylyTasksObjectives) await window.loadDaylyTasksObjectives();
   renderGradeSubjects();
   renderGrades();
 }
