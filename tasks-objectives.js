@@ -452,6 +452,7 @@
     $("manage-objective-domains")?.addEventListener("click",manageObjectiveDomains);
     $("remove-objective-domain")?.addEventListener("click",removeObjectiveDomain);
   }
+  window.clearDaylyTasksObjectives=()=>{tasks=[];taskCategories=[];objectives=[];objectiveDomains=[];objectiveSteps=[];renderTasks();renderObjectives();renderDashboardWidgets();};
   window.loadDaylyTasksObjectives=loadDaylyTasksObjectives;
   window.setGuestTasksObjectives=setGuestTasksObjectives;
   window.renderDaylyTasksObjectives=()=>{renderTasks();renderObjectives();renderDashboardWidgets();};
