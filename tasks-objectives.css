@@ -1,0 +1,52 @@
+/* Dayly — styles dédiés aux rubriques Tâches et Objectifs */
+.dayly-module-toolbar,.dayly-filters,.dayly-view-tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}
+.dayly-module-toolbar .task-count{margin-right:auto}
+.dayly-view-tabs{padding:5px;background:var(--surface,#171a1e);border:1px solid var(--border,#292e34);border-radius:14px;width:max-content;max-width:100%;overflow-x:auto}
+.dayly-view-tabs button{border:0;background:transparent;color:var(--muted,#9299a2);padding:9px 13px;border-radius:10px;font:inherit;white-space:nowrap;cursor:pointer}
+.dayly-view-tabs button.is-active{background:var(--raised,#20242a);color:var(--text,#e8eaed)}
+.dayly-filters input,.dayly-filters select{min-width:170px;flex:1}
+.dayly-task-list,.dayly-objectives-list{display:grid;gap:12px;margin-top:16px}
+.dayly-task-card,.dayly-objective-card{display:flex;align-items:flex-start;gap:14px;padding:18px;background:var(--surface,#171a1e);border:1px solid var(--border,#292e34);border-radius:16px;min-width:0}
+.dayly-task-check{flex:0 0 23px;width:23px;height:23px;border:1.5px solid var(--muted,#9299a2);border-radius:8px;background:transparent;color:#fff;cursor:pointer;font-size:15px;line-height:1}
+.dayly-task-check.is-checked{background:var(--accent,#91ad9c);border-color:var(--accent,#91ad9c)}
+.dayly-task-check:disabled{opacity:.55;cursor:default}
+.dayly-task-body{flex:1;min-width:0}
+.dayly-task-body>strong{display:block;color:var(--text,#e8eaed);font-size:15px;overflow-wrap:anywhere}
+.dayly-task-body>strong.is-done{text-decoration:line-through;color:var(--muted,#9299a2)}
+.dayly-task-body>p,.dayly-objective-card>p{color:var(--muted,#9299a2);font-size:13px;margin:8px 0 0;white-space:pre-wrap}
+.dayly-task-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;color:var(--muted,#9299a2);font-size:12px}
+.dayly-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:99px;background:color-mix(in srgb,var(--tag-color,#8da99a) 18%,transparent);color:var(--text,#e8eaed)}
+.dayly-tag:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--tag-color,#8da99a)}
+.dayly-priority{padding:3px 7px;border-radius:6px;background:var(--raised,#20242a)}
+.priority-high{color:#e18b83}.priority-low{color:var(--muted,#9299a2)}
+.dayly-task-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.danger-text{color:#e18b83!important}
+.dayly-objective-card{display:block}
+.dayly-objective-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.dayly-objective-top h2{margin:0 0 9px;color:var(--text,#e8eaed);font-size:17px}
+.dayly-progress-track{height:9px;border-radius:99px;background:var(--raised,#20242a);overflow:hidden;margin-top:18px}
+.dayly-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--accent,#91ad9c);transition:width .2s ease}
+.dayly-objective-progress{display:flex;justify-content:space-between;gap:12px;margin-top:8px;color:var(--muted,#9299a2);font-size:12px}
+.dayly-objective-progress strong{color:var(--text,#e8eaed);font-size:14px}
+.dayly-objective-date{font-size:12px!important;margin-top:12px!important}
+.dayly-objective-steps{display:grid;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border,#292e34)}
+.dayly-objective-step{display:flex;align-items:center;gap:9px;color:var(--text,#e8eaed);font-size:13px}
+.dayly-objective-step input{accent-color:var(--accent,#91ad9c)}
+.dayly-objective-steps li{color:var(--muted,#9299a2);font-size:13px}
+.dayly-notice{margin:16px 0;padding:12px 14px;border:1px solid #a65c55;border-radius:12px;color:#e18b83;background:color-mix(in srgb,#a65c55 12%,transparent)}
+.dayly-form-dialog{max-width:560px;width:min(560px,calc(100vw - 28px))}
+.dayly-form-dialog form{display:grid;gap:13px}
+.dayly-form-dialog textarea{width:100%;resize:vertical}
+.form-hint{font-size:12px;color:var(--muted,#9299a2);margin:0}
+.dayly-form-dialog input[type="range"]{width:100%;accent-color:var(--accent,#91ad9c)}
+@media(max-width:640px){
+ .dayly-module-toolbar{align-items:flex-start}
+ .dayly-module-toolbar .task-count{width:100%}
+ .dayly-module-toolbar button{flex:1;font-size:12px;padding:9px 10px}
+ .dayly-view-tabs{width:100%;justify-content:flex-start}
+ .dayly-filters{display:grid;grid-template-columns:1fr}
+ .dayly-task-card{padding:14px;gap:10px}
+ .dayly-task-actions{flex-direction:column;align-items:flex-end}
+ .dayly-objective-top{flex-direction:column}
+ .dayly-objective-top .dayly-task-actions{flex-direction:row;align-items:center}
+}
