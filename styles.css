@@ -5317,3 +5317,177 @@ nav.tabs[hidden] {
     padding: 0 10px;
   }
 }
+
+
+/* =========================================================
+   DARK MODE — corrections ciblées : surfaces et débords
+   ========================================================= */
+
+/* Surfaces oubliées qui conservaient un fond blanc */
+:root[data-theme="dark"] :is(
+  .assignment-pool-card,
+  .grade-average-main,
+  .volley-content > .view-tabs .view-tab.is-active,
+  .volley-stat-group,
+  .volley-competition-stat-group,
+  .agenda-grid-corner,
+  .agenda-positioned-event,
+  .agenda-day-event-card,
+  .agenda-week-list-view .agenda-day-section,
+  .agenda-day-column.is-today,
+  .dashboard-item.is-today,
+  .checkmark
+) {
+  background: var(--dayly-surface) !important;
+  color: var(--dayly-text) !important;
+  border-color: var(--dayly-border) !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="dark"] .grade-average-main {
+  background: linear-gradient(135deg, #18211b, #151a17) !important;
+}
+
+:root[data-theme="dark"] .grade-average-main strong,
+:root[data-theme="dark"] .grade-average-main .average-value {
+  color: #b7d0bf !important;
+}
+
+:root[data-theme="dark"] .volley-content > .view-tabs .view-tab.is-active {
+  background: #1c2922 !important;
+  color: var(--dayly-accent) !important;
+}
+
+:root[data-theme="dark"] .agenda-positioned-event,
+:root[data-theme="dark"] .agenda-day-event-card {
+  background: #1a211d !important;
+  border-color: #303b33 !important;
+}
+
+:root[data-theme="dark"] .assignment-pool-card,
+:root[data-theme="dark"] .volley-stat-group,
+:root[data-theme="dark"] .volley-competition-stat-group {
+  background: var(--dayly-surface) !important;
+}
+
+/* Éviter les grands cadres très visibles autour des rubriques.
+   Les cartes internes gardent leur propre séparation. */
+:root[data-theme="dark"] .dashboard-content,
+:root[data-theme="dark"] #notes-section,
+:root[data-theme="dark"] #volley-section,
+:root[data-theme="dark"] .personal-notes-content {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="dark"] .dashboard-content {
+  padding: 8px 0 20px !important;
+  border-radius: 0 !important;
+}
+
+:root[data-theme="dark"] #notes-section,
+:root[data-theme="dark"] #volley-section,
+:root[data-theme="dark"] .personal-notes-content {
+  padding: 8px 0 20px !important;
+  border-radius: 0 !important;
+}
+
+:root[data-theme="dark"] #notes-section .page-heading,
+:root[data-theme="dark"] #volley-section .page-heading,
+:root[data-theme="dark"] .personal-notes-content .page-heading {
+  margin: 0 0 20px !important;
+  padding: 8px 0 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+/* Bordures internes plus douces : elles structurent sans couper l'écran */
+:root[data-theme="dark"] :is(
+  .dashboard-stat-card, .dashboard-panel, .task-card,
+  .assignment-pool-card, .grade-average-main, .grade-average-card,
+  .subject-average, .stats-section, .homework-tools,
+  .agenda-calendar-panel, .volley-panel, .volley-match-card,
+  .volley-stat-group, .volley-competition-stat-group,
+  .project-card, .projects-toolbar, .settings-card,
+  .module-preference, .auth-card
+) {
+  border-color: #252a2f !important;
+}
+
+:root[data-theme="dark"] .agenda-calendar-panel {
+  padding: 12px !important;
+  border-radius: 13px !important;
+}
+
+:root[data-theme="dark"] .agenda-week-grid > *,
+:root[data-theme="dark"] .agenda-day-column,
+:root[data-theme="dark"] .agenda-time-gutter {
+  border-color: #24292e !important;
+}
+
+/* Prévenir les débordements horizontaux et garder une marge régulière */
+:root[data-theme="dark"] .page-shell,
+:root[data-theme="dark"] #app-main,
+:root[data-theme="dark"] .content,
+:root[data-theme="dark"] .dashboard-content,
+:root[data-theme="dark"] #devoirs,
+:root[data-theme="dark"] #notes-section,
+:root[data-theme="dark"] #agenda-section,
+:root[data-theme="dark"] #volley-section,
+:root[data-theme="dark"] #projects-section,
+:root[data-theme="dark"] .personal-notes-content,
+:root[data-theme="dark"] #settings-section {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+:root[data-theme="dark"] .page-shell {
+  width: min(100% - 32px, 1040px);
+}
+
+:root[data-theme="dark"] .content {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+:root[data-theme="dark"] .agenda-calendar-panel,
+:root[data-theme="dark"] .agenda-day-view,
+:root[data-theme="dark"] .projects-toolbar,
+:root[data-theme="dark"] .project-card,
+:root[data-theme="dark"] .dashboard-panel,
+:root[data-theme="dark"] .dashboard-stat-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:root[data-theme="dark"] .project-card,
+:root[data-theme="dark"] .dashboard-panel,
+:root[data-theme="dark"] .dashboard-stat-card,
+:root[data-theme="dark"] .task-card,
+:root[data-theme="dark"] .volley-match-card {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  :root[data-theme="dark"] .page-shell {
+    width: calc(100% - 28px);
+    max-width: 560px;
+  }
+
+  :root[data-theme="dark"] .dashboard-content,
+  :root[data-theme="dark"] #notes-section,
+  :root[data-theme="dark"] #volley-section,
+  :root[data-theme="dark"] .personal-notes-content {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  :root[data-theme="dark"] .agenda-calendar-panel {
+    margin-right: 0;
+    margin-left: 0;
+    padding: 9px !important;
+  }
+}
