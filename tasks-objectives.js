@@ -57,13 +57,23 @@
       if (failed) throw failed.error;
       [taskCategories,tasks,objectiveDomains,objectives,objectiveSteps] = results.map(result => result.data ?? []);
       if (!readOnly()) {
-        if (!taskCategories.length) {
-          const {error}=await supabaseClient.from("task_categories").insert(TASK_DEFAULTS.map(([name,color])=>({user_id:ownerId(),name,color})));
-          if (error) throw error;
+        const metadata = typeof currentUser !== "undefined" ? (currentUser?.user_metadata || {}) : {};
+        if (!metadata.dayly_task_categories_seeded) {
+          if (!taskCategories.length) {
+            const {error}=await supabaseClient.from("task_categories").insert(TASK_DEFAULTS.map(([name,color])=>({user_id:ownerId(),name,color})));
+            if (error) throw error;
+          }
+          const {data:userData,error:metaError}=await supabaseClient.auth.updateUser({data:{dayly_task_categories_seeded:true}});
+          if (!metaError && typeof currentUser !== "undefined") currentUser=userData.user;
         }
-        if (!objectiveDomains.length) {
-          const {error}=await supabaseClient.from("objective_domains").insert(DOMAIN_DEFAULTS.map(([name,color])=>({user_id:ownerId(),name,color})));
-          if (error) throw error;
+        const updatedMetadata = typeof currentUser !== "undefined" ? (currentUser?.user_metadata || {}) : {};
+        if (!updatedMetadata.dayly_objective_domains_seeded) {
+          if (!objectiveDomains.length) {
+            const {error}=await supabaseClient.from("objective_domains").insert(DOMAIN_DEFAULTS.map(([name,color])=>({user_id:ownerId(),name,color})));
+            if (error) throw error;
+          }
+          const {data:userData,error:metaError}=await supabaseClient.auth.updateUser({data:{dayly_objective_domains_seeded:true}});
+          if (!metaError && typeof currentUser !== "undefined") currentUser=userData.user;
         }
         const cutoff = new Date(Date.now()-30*86400000).toISOString();
         await supabaseClient.from("tasks").update({archived_at:new Date().toISOString()}).eq("user_id",ownerId()).eq("is_completed",true).is("archived_at",null).lt("completed_at",cutoff);
@@ -309,12 +319,16 @@
   async function saveObjective(event) {
     event.preventDefault();if(readOnly())return;
     const mode=$("objective-mode").value;
-    const progress=Math.max(0,Math.min(100,Number($("objective-progress").value)||0));
+    const manualProgress=Math.max(0,Math.min(100,Number($("objective-progress").value)||0));
     const title=$("objective-title").value.trim();
+    const existingGoal=objectives.find(item=>item.id===editingObjectiveId);
+    const existingSteps=objectiveSteps.filter(step=>step.objective_id===editingObjectiveId);
+    const automaticProgress=existingSteps.length?existingSteps.filter(step=>step.is_completed).length/existingSteps.length*100:0;
+    const progress=mode==="manual"?manualProgress:automaticProgress;
+    const nextStatus=existingGoal?.status==="archived"?"archived":progress>=100?"achieved":"active";
     const values={title,description:$("objective-description").value.trim(),domain_id:$("objective-domain").value||null,
       start_date:$("objective-start-date").value||null,target_date:$("objective-target-date").value||null,
-      progress_mode:mode,progress:mode==="manual"?progress:0,
-      ...(mode==="manual"?{status:progress>=100?"achieved":"active",achieved_at:progress>=100?new Date().toISOString():null}:{}),
+      progress_mode:mode,progress,status:nextStatus,achieved_at:nextStatus==="achieved"?(existingGoal?.achieved_at||new Date().toISOString()):null,
       updated_at:new Date().toISOString()};
     let objectiveId=editingObjectiveId;
     let result;
