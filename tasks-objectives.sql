@@ -40,7 +40,11 @@ ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Users manage their task categories" ON public.task_categories;
 CREATE POLICY "Users manage their task categories" ON public.task_categories FOR ALL TO authenticated USING(auth.uid()=user_id) WITH CHECK(auth.uid()=user_id);
 DROP POLICY IF EXISTS "Users manage their tasks" ON public.tasks;
-CREATE POLICY "Users manage their tasks" ON public.tasks FOR ALL TO authenticated USING(auth.uid()=user_id) WITH CHECK(auth.uid()=user_id);
+CREATE POLICY "Users manage their tasks" ON public.tasks FOR ALL TO authenticated
+  USING(auth.uid()=user_id)
+  WITH CHECK(auth.uid()=user_id AND (
+    category_id IS NULL OR EXISTS (SELECT 1 FROM public.task_categories c WHERE c.id=category_id AND c.user_id=auth.uid())
+  ));
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.task_categories, public.tasks TO authenticated;
 
 CREATE TABLE IF NOT EXISTS public.objective_domains (
@@ -88,7 +92,11 @@ ALTER TABLE public.objective_steps ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Users manage their objective domains" ON public.objective_domains;
 CREATE POLICY "Users manage their objective domains" ON public.objective_domains FOR ALL TO authenticated USING(auth.uid()=user_id) WITH CHECK(auth.uid()=user_id);
 DROP POLICY IF EXISTS "Users manage their objectives" ON public.objectives;
-CREATE POLICY "Users manage their objectives" ON public.objectives FOR ALL TO authenticated USING(auth.uid()=user_id) WITH CHECK(auth.uid()=user_id);
+CREATE POLICY "Users manage their objectives" ON public.objectives FOR ALL TO authenticated
+  USING(auth.uid()=user_id)
+  WITH CHECK(auth.uid()=user_id AND (
+    domain_id IS NULL OR EXISTS (SELECT 1 FROM public.objective_domains d WHERE d.id=domain_id AND d.user_id=auth.uid())
+  ));
 DROP POLICY IF EXISTS "Users manage their objective steps" ON public.objective_steps;
 CREATE POLICY "Users manage their objective steps" ON public.objective_steps FOR ALL TO authenticated USING(
   auth.uid()=user_id AND EXISTS (SELECT 1 FROM public.objectives o WHERE o.id=objective_id AND o.user_id=auth.uid())
