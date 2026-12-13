@@ -146,6 +146,9 @@
       const withinDate=!task.recurrence_end_date || (nextDate && nextDate<=task.recurrence_end_date);
       const withinCount=!task.recurrence_count || nextNumber<=task.recurrence_count;
       if(withinDate && withinCount){
+        const {data:existingNext,error:lookupError}=await supabaseClient.from("tasks").select("id").eq("user_id",ownerId()).eq("series_id",task.series_id||task.id).eq("occurrence_number",nextNumber).limit(1);
+        if(lookupError) notice("Impossible de vérifier la prochaine occurrence.");
+        if(!existingNext?.length){
         const {error:insertError}=await supabaseClient.from("tasks").insert({
           user_id:ownerId(),category_id:task.category_id,title:task.title,description:task.description,
           due_date:nextDate,priority:task.priority,series_id:task.series_id||task.id,
@@ -153,6 +156,7 @@
           recurrence_count:task.recurrence_count,occurrence_number:nextNumber
         });
         if(insertError) notice("La tâche est terminée, mais la prochaine occurrence n'a pas pu être créée.");
+        }
       }
     }
     await loadDaylyTasksObjectives();
@@ -169,7 +173,7 @@
     $("task-recurrence-end").value=task?.recurrence_end_date??"";
     $("task-recurrence-count").value=task?.recurrence_count??"";
     $("task-recurrence-fields").hidden=!$("task-recurrence").value;
-    $("task-recurrence").disabled=Boolean(task?.series_id);
+    $("task-recurrence").disabled=false;
     $("task-form-error").hidden=true;
     openDialog("task-dialog");
   }
@@ -185,12 +189,15 @@
     const values={
       title,description:$("task-description").value.trim(),due_date:$("task-due-date").value||null,
       priority:$("task-priority").value,category_id:$("task-category").value||null,
-      recurrence_frequency:editingTaskId?undefined:frequency,recurrence_end_date:editingTaskId?undefined:endDate,
-      recurrence_count:editingTaskId?undefined:count,updated_at:new Date().toISOString()
+      recurrence_frequency:frequency,recurrence_end_date:frequency?endDate:null,
+      recurrence_count:frequency?count:null,updated_at:new Date().toISOString()
     };
     let result;
-    if(editingTaskId) result=await supabaseClient.from("tasks").update(values).eq("id",editingTaskId).eq("user_id",ownerId());
-    else {
+    if(editingTaskId) {
+      const existing=tasks.find(task=>task.id===editingTaskId);
+      values.series_id=frequency?(existing?.series_id||crypto.randomUUID()):null;
+      result=await supabaseClient.from("tasks").update(values).eq("id",editingTaskId).eq("user_id",ownerId());
+    } else {
       const series=frequency?crypto.randomUUID():null;
       result=await supabaseClient.from("tasks").insert({...values,user_id:ownerId(),series_id:series,occurrence_number:1});
     }
@@ -306,7 +313,9 @@
     const title=$("objective-title").value.trim();
     const values={title,description:$("objective-description").value.trim(),domain_id:$("objective-domain").value||null,
       start_date:$("objective-start-date").value||null,target_date:$("objective-target-date").value||null,
-      progress_mode:mode,progress:mode==="manual"?progress:0,updated_at:new Date().toISOString()};
+      progress_mode:mode,progress:mode==="manual"?progress:0,
+      ...(mode==="manual"?{status:progress>=100?"achieved":"active",achieved_at:progress>=100?new Date().toISOString():null}:{}),
+      updated_at:new Date().toISOString()};
     let objectiveId=editingObjectiveId;
     let result;
     if(objectiveId) result=await supabaseClient.from("objectives").update(values).eq("id",objectiveId).eq("user_id",ownerId()).select("id").single();
@@ -382,9 +391,6 @@
   }
 
   function bind() {
-    document.querySelectorAll("[data-main-tab]").forEach(tab=>{
-      if(["tasks","objectives"].includes(tab.dataset.mainTab)) tab.addEventListener("click",()=>setMainSection(tab.dataset.mainTab));
-    });
     $("open-task-form")?.addEventListener("click",()=>editTask());
     $("tasks-empty-add")?.addEventListener("click",()=>editTask());
     $("task-form")?.addEventListener("submit",saveTask);
