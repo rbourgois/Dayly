@@ -5491,3 +5491,29 @@ nav.tabs[hidden] {
     padding: 9px !important;
   }
 }
+
+
+/* Devoirs — corriger les pastilles de date qui restaient claires en mode sombre */
+:root[data-theme="dark"] .task-card .task-date {
+  background: #20252a !important;
+  color: #d7ddd9 !important;
+  border: 1px solid #30373e !important;
+}
+
+:root[data-theme="dark"] .task-card.is-completed .task-date {
+  background: #202722 !important;
+  color: #b8cdbf !important;
+  border-color: #34443a !important;
+}
+
+:root[data-theme="dark"] .task-card.is-overdue .task-date {
+  background: #30201e !important;
+  color: #e6a49a !important;
+  border-color: #51332f !important;
+}
+
+:root[data-theme="dark"] .task-card.is-due-soon .task-date {
+  background: #302819 !important;
+  color: #e8c18a !important;
+  border-color: #51402a !important;
+}
