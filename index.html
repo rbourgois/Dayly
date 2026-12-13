@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="./styles.css?v=20261213-guest-fix">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js" defer></script>
+    <script src="tasks-objectives.js" defer></script>
+    <link rel="stylesheet" href="./tasks-objectives.css">
   </head>
   <body>
     <div class="page-shell">
@@ -65,6 +67,8 @@
           <button class="tab" type="button" data-module="agenda" data-main-tab="agenda" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h2M14 13h2M8 17h2"/></svg><span class="mobile-tab-label">Agenda</span></button>
           <button class="tab" type="button" data-module="volley" data-main-tab="volley" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 5.3c3.5 1.2 6.2 4.2 7 8M18.8 7.5c-3.1 1.5-5.1 4.7-5.3 8.2M5.2 17.5c3.2-1.7 7-1.8 10.1-.1"/></svg><span class="mobile-tab-label">Volley</span></button>
           <button class="tab" type="button" data-module="projects" data-main-tab="projects" aria-current="false"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h6l2 2h8v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 7.5V6a2 2 0 0 1 2-2h4l2 2h4"/></svg><span class="mobile-tab-label">Projets</span></button>
+          <button class="tab" type="button" data-module="tasks" data-main-tab="tasks"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16M4 12h16M4 18.5h16"/><path d="m6 5.5 1 1 2-2M6 12l1 1 2-2M6 18.5l1 1 2-2"/></svg><span class="mobile-tab-label">Tâches</span></button>
+          <button class="tab" type="button" data-module="objectives" data-main-tab="objectives"><svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span class="mobile-tab-label">Objectifs</span></button>
         </nav>
 
         <section class="content settings-content" id="settings-section" aria-labelledby="settings-title" hidden>
@@ -101,6 +105,8 @@
                 <label class="module-preference"><span><strong>Agenda</strong><small>Événements et calendrier</small></span><input type="checkbox" id="module-agenda" checked></label>
                 <label class="module-preference"><span><strong>Sport</strong><small>Matchs et statistiques sportives</small></span><input type="checkbox" id="module-volley" checked></label>
                 <label class="module-preference"><span><strong>Projets</strong><small>Projets, étapes et progression</small></span><input type="checkbox" id="module-projects" checked></label>
+                <label class="module-preference"><span><strong>Tâches</strong><small>Actions, priorités et échéances</small></span><input type="checkbox" id="module-tasks" checked></label>
+                <label class="module-preference"><span><strong>Objectifs</strong><small>Progression personnelle et étapes</small></span><input type="checkbox" id="module-objectives" checked></label>
               </div>
             </section>
             <div class="settings-actions">
@@ -500,6 +506,42 @@
           </div>
         </section>
 
+        <section class="content dayly-tasks-content" id="tasks-section" data-module="tasks" aria-labelledby="tasks-title" hidden>
+          <div class="page-heading">
+            <div><p class="eyebrow">Mon organisation</p><h1 id="tasks-title">Mes tâches<span class="heading-dot">.</span></h1><p class="intro">Toutes les petites actions qui font avancer ton quotidien.</p></div>
+            <button class="primary-button" id="open-task-form" type="button">＋ Nouvelle tâche</button>
+          </div>
+          <div class="dayly-module-toolbar">
+            <span class="task-count" id="tasks-count">0 tâche</span>
+            <button class="secondary-button" id="manage-task-categories" type="button">Gérer les catégories</button>
+            <button class="secondary-button" id="remove-task-category" type="button">Supprimer une catégorie</button>
+          </div>
+          <div class="dayly-view-tabs">
+            <button type="button" class="is-active" data-task-view="today">Aujourd’hui</button><button type="button" data-task-view="upcoming">À venir</button><button type="button" data-task-view="all">Toutes</button><button type="button" data-task-view="completed">Terminées</button><button type="button" data-task-view="archived">Archives</button>
+          </div>
+          <div class="dayly-filters">
+            <input id="tasks-search" type="search" placeholder="Rechercher une tâche…" aria-label="Rechercher une tâche">
+            <select id="tasks-category-filter" aria-label="Filtrer par catégorie"><option value="all">Toutes les catégories</option></select>
+            <select id="tasks-priority-filter" aria-label="Filtrer par priorité"><option value="all">Toutes les priorités</option><option value="high">Prioritaire</option><option value="normal">Normale</option><option value="low">Faible</option></select>
+          </div>
+          <div class="dayly-task-list" id="tasks-list" aria-live="polite"></div>
+          <div class="empty-state" id="tasks-empty" hidden><span class="empty-icon">✓</span><h3>Rien à afficher ici</h3><p>Ajoute une tâche pour organiser tes prochaines actions.</p><button class="text-button" id="tasks-empty-add" type="button">＋ Ajouter une tâche</button></div>
+        </section>
+
+        <section class="content dayly-objectives-content" id="objectives-section" data-module="objectives" aria-labelledby="objectives-title" hidden>
+          <div class="page-heading">
+            <div><p class="eyebrow">Mon évolution</p><h1 id="objectives-title">Mes objectifs<span class="heading-dot">.</span></h1><p class="intro">Définis ce que tu veux accomplir et mesure tes progrès.</p></div>
+            <button class="primary-button" id="open-objective-form" type="button">＋ Nouvel objectif</button>
+          </div>
+          <div class="dayly-module-toolbar"><span class="task-count" id="objectives-count">0 objectif</span><button class="secondary-button" id="manage-objective-domains" type="button">Gérer les domaines</button><button class="secondary-button" id="remove-objective-domain" type="button">Supprimer un domaine</button></div>
+          <div class="dayly-view-tabs">
+            <button type="button" class="is-active" data-objective-view="active">En cours</button><button type="button" data-objective-view="achieved">Atteints</button><button type="button" data-objective-view="archived">Archivés</button>
+          </div>
+          <div class="dayly-objectives-list" id="objectives-list" aria-live="polite"></div>
+          <div class="empty-state" id="objectives-empty" hidden><span class="empty-icon">◎</span><h3>Aucun objectif dans cette vue</h3><p>Crée un objectif pour commencer à suivre ta progression.</p><button class="text-button" id="objectives-empty-add" type="button">＋ Créer un objectif</button></div>
+        </section>
+        <p class="dayly-notice" id="tasks-objectives-notice" role="alert" hidden></p>
+
         <section class="content notes-content" id="notes-section" data-module="notes" aria-labelledby="notes-title" hidden>
           <div class="page-heading">
             <div>
@@ -721,6 +763,34 @@
           <button class="secondary-button" id="cancel-volley-form" type="button">Annuler</button>
           <button class="primary-button" type="submit">Enregistrer le résultat</button>
         </div>
+      </form>
+    </dialog>
+
+
+    <dialog class="form-dialog dayly-form-dialog" id="task-dialog">
+      <form id="task-form">
+        <div class="dialog-heading"><div><p class="eyebrow">Organisation quotidienne</p><h2 id="task-form-title">Nouvelle tâche</h2></div><button class="icon-button" id="task-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="field"><label class="field-label" for="task-title">Nom de la tâche</label><input id="task-title" maxlength="140" required placeholder="Ex. Préparer mon sac de sport"></div>
+        <div class="field"><label class="field-label" for="task-description">Description (facultatif)</label><textarea id="task-description" rows="3" placeholder="Quelques précisions…"></textarea></div>
+        <div class="field-row"><div class="field"><label class="field-label" for="task-due-date">Échéance</label><input id="task-due-date" type="date"></div><div class="field"><label class="field-label" for="task-priority">Priorité</label><select id="task-priority"><option value="normal">Normale</option><option value="high">Prioritaire</option><option value="low">Faible</option></select></div></div>
+        <div class="field"><label class="field-label" for="task-category">Catégorie</label><select id="task-category"><option value="">Sans catégorie</option></select></div>
+        <div class="field"><label class="field-label" for="task-recurrence">Répétition</label><select id="task-recurrence"><option value="">Aucune</option><option value="daily">Chaque jour</option><option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option></select></div>
+        <div id="task-recurrence-fields" hidden><div class="field-row"><div class="field"><label class="field-label" for="task-recurrence-end">Jusqu’au (facultatif)</label><input id="task-recurrence-end" type="date"></div><div class="field"><label class="field-label" for="task-recurrence-count">Nombre d’occurrences (facultatif)</label><input id="task-recurrence-count" type="number" min="1" max="999" placeholder="Ex. 10"></div></div><p class="form-hint">La série s’arrête dès que l’une des limites définies est atteinte.</p></div>
+        <p class="form-error" id="task-form-error" role="alert" hidden></p><div class="dialog-actions"><button class="secondary-button" id="task-cancel" type="button">Annuler</button><button class="primary-button" type="submit">Enregistrer</button></div>
+      </form>
+    </dialog>
+    <dialog class="form-dialog dayly-form-dialog" id="objective-dialog">
+      <form id="objective-form">
+        <div class="dialog-heading"><div><p class="eyebrow">Progression personnelle</p><h2 id="objective-form-title">Nouvel objectif</h2></div><button class="icon-button" id="objective-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="field"><label class="field-label" for="objective-title">Nom de l’objectif</label><input id="objective-title" maxlength="120" required placeholder="Ex. Lire davantage"></div>
+        <div class="field"><label class="field-label" for="objective-description">Description (facultatif)</label><textarea id="objective-description" rows="3"></textarea></div>
+        <div class="field"><label class="field-label" for="objective-domain">Domaine</label><select id="objective-domain" required><option value="">Choisir un domaine</option></select></div>
+        <div class="field-row"><div class="field"><label class="field-label" for="objective-start-date">Date de début</label><input id="objective-start-date" type="date"></div><div class="field"><label class="field-label" for="objective-target-date">Échéance</label><input id="objective-target-date" type="date"></div></div>
+        <div class="field"><label class="field-label" for="objective-mode">Calcul de la progression</label><select id="objective-mode"><option value="manual">Manuelle</option><option value="automatic">Automatique par étapes</option></select></div>
+        <div class="field" id="objective-progress-wrap"><label class="field-label" for="objective-progress">Progression : <strong id="objective-progress-value">0%</strong></label><input id="objective-progress" type="range" min="0" max="100" value="0"></div>
+        <div class="field" id="objective-steps-input" hidden><label class="field-label" for="objective-steps">Étapes (une par ligne)</label><textarea id="objective-steps" rows="4" placeholder="Définir les étapes à accomplir…"></textarea></div>
+        <p class="form-hint">L’objectif passe automatiquement dans « Atteints » lorsque sa progression atteint 100 %. Son archivage reste manuel.</p>
+        <p class="form-error" id="objective-form-error" role="alert" hidden></p><div class="dialog-actions"><button class="secondary-button" id="objective-cancel" type="button">Annuler</button><button class="primary-button" type="submit">Enregistrer</button></div>
       </form>
     </dialog>
 
