@@ -76,7 +76,7 @@
         ]);
         [taskCategories,tasks,objectiveDomains,objectives,objectiveSteps] = refreshed.map(result=>result.data??[]);
       }
-      renderTasks(); renderObjectives();
+      renderTasks(); renderObjectives(); renderDashboardWidgets();
     } catch (error) {
       console.error("Dayly tâches et objectifs:",error);
       notice("Impossible de charger Tâches et Objectifs. Vérifie que tu as exécuté le fichier tasks-objectives.sql dans Supabase.");
