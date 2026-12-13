@@ -87,7 +87,7 @@
     tasks=data.tasks??[]; taskCategories=data.task_categories??[];
     objectives=data.objectives??[]; objectiveDomains=data.objective_domains??[];
     objectiveSteps=data.objective_steps??[];
-    renderTasks(); renderObjectives();
+    renderTasks(); renderObjectives(); renderDashboardWidgets();
   }
 
   function renderTasks() {
@@ -390,6 +390,32 @@
     await loadDaylyTasksObjectives();
   }
 
+
+  function renderDashboardWidgets() {
+    const today=isoToday();
+    const dashboardTasks=$("dashboard-dayly-tasks");
+    if(dashboardTasks){
+      dashboardTasks.replaceChildren();
+      const due=tasks.filter(t=>!t.is_completed&&!t.archived_at&&t.due_date&&t.due_date<=today).sort((a,b)=>a.due_date.localeCompare(b.due_date)).slice(0,5);
+      if(!due.length){const p=document.createElement("p");p.className="dashboard-empty";p.textContent="Aucune tâche en retard ou prévue aujourd’hui.";dashboardTasks.append(p);}
+      due.forEach(task=>{const row=document.createElement("article");row.className="dashboard-item";const content=document.createElement("div");content.className="dashboard-item-content";const label=document.createElement("span");label.className="dashboard-item-label";label.textContent=task.due_date<today?"En retard":"À faire aujourd’hui";const title=document.createElement("strong");title.className="dashboard-item-title";title.textContent=task.title;const detail=document.createElement("span");detail.className="dashboard-item-detail";detail.textContent=task.priority==="high"?"Prioritaire":dateLabel(task.due_date);content.append(label,title,detail);row.append(content);dashboardTasks.append(row);});
+    }
+    const dashboardGoals=$("dashboard-objectives");
+    if(dashboardGoals){
+      dashboardGoals.replaceChildren();
+      const active=objectives.filter(o=>o.status==="active").slice(0,4);
+      if(!active.length){const p=document.createElement("p");p.className="dashboard-empty";p.textContent="Aucun objectif en cours.";dashboardGoals.append(p);}
+      active.forEach(goal=>{const row=document.createElement("article");row.className="dashboard-item";const content=document.createElement("div");content.className="dashboard-item-content";const label=document.createElement("span");label.className="dashboard-item-label";label.textContent="Objectif";const title=document.createElement("strong");title.className="dashboard-item-title";title.textContent=goal.title;const detail=document.createElement("span");detail.className="dashboard-item-detail";const steps=objectiveSteps.filter(s=>s.objective_id===goal.id);const progress=goal.progress_mode==="automatic"?(steps.length?Math.round(steps.filter(s=>s.is_completed).length/steps.length*100):0):Math.round(Number(goal.progress)||0);detail.textContent=progress+" %";content.append(label,title,detail);row.append(content);dashboardGoals.append(row);});
+    }
+    const agendaList=$("agenda-task-due-list");
+    if(agendaList){
+      agendaList.replaceChildren();
+      const upcoming=tasks.filter(t=>!t.is_completed&&!t.archived_at&&t.due_date).sort((a,b)=>a.due_date.localeCompare(b.due_date)).slice(0,8);
+      if(!upcoming.length){const p=document.createElement("p");p.className="dashboard-empty";p.textContent="Aucune échéance de tâche à afficher.";agendaList.append(p);}
+      upcoming.forEach(task=>{const row=document.createElement("article");row.className="dashboard-item";const content=document.createElement("div");content.className="dashboard-item-content";const label=document.createElement("span");label.className="dashboard-item-label";label.textContent=task.due_date<today?"En retard":"Échéance";const title=document.createElement("strong");title.className="dashboard-item-title";title.textContent=task.title;const detail=document.createElement("span");detail.className="dashboard-item-detail";detail.textContent=dateLabel(task.due_date);content.append(label,title,detail);row.append(content);agendaList.append(row);});
+    }
+  }
+
   function bind() {
     $("open-task-form")?.addEventListener("click",()=>editTask());
     $("tasks-empty-add")?.addEventListener("click",()=>editTask());
@@ -414,6 +440,6 @@
   }
   window.loadDaylyTasksObjectives=loadDaylyTasksObjectives;
   window.setGuestTasksObjectives=setGuestTasksObjectives;
-  window.renderDaylyTasksObjectives=()=>{renderTasks();renderObjectives();};
+  window.renderDaylyTasksObjectives=()=>{renderTasks();renderObjectives();renderDashboardWidgets();};
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",bind,{once:true}); else bind();
 })();
