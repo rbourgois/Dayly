@@ -25,8 +25,8 @@
     if (frequency === "monthly") d.setMonth(d.getMonth()+1);
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
   };
-  const ownerId = () => window.activeDataOwnerId || window.currentUser?.id || null;
-  const readOnly = () => Boolean(window.viewOnlyOwnerId);
+  const ownerId = () => (typeof activeDataOwnerId !== "undefined" && activeDataOwnerId) || (typeof currentUser !== "undefined" && currentUser?.id) || null;
+  const readOnly = () => Boolean(typeof viewOnlyOwnerId !== "undefined" && viewOnlyOwnerId);
   const notice = message => {
     const node = $("tasks-objectives-notice");
     if (node) { node.textContent = message; node.hidden = false; }
