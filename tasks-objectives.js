@@ -138,7 +138,16 @@
       if(task.recurrence_frequency){const rec=document.createElement("span");rec.textContent="↻ "+({daily:"Quotidienne",weekly:"Hebdomadaire",monthly:"Mensuelle"}[task.recurrence_frequency]);meta.append(rec);}
       body.append(title,meta); if(task.description){const desc=document.createElement("p");desc.textContent=task.description;body.append(desc);}
       const actions=document.createElement("div");actions.className="dayly-task-actions";
-      if(!readOnly()){const edit=document.createElement("button");edit.type="button";edit.className="text-button";edit.textContent="Modifier";edit.addEventListener("click",()=>editTask(task));const del=document.createElement("button");del.type="button";del.className="text-button danger-text";del.textContent="Supprimer";del.addEventListener("click",()=>deleteTask(task));actions.append(edit,del);}
+      if(!readOnly()){
+        if(task.archived_at){
+          const restore=document.createElement("button");restore.type="button";restore.className="text-button";restore.textContent="Restaurer";restore.addEventListener("click",()=>archiveTask(task,false));actions.append(restore);
+        }else{
+          const edit=document.createElement("button");edit.type="button";edit.className="text-button";edit.textContent="Modifier";edit.addEventListener("click",()=>editTask(task));
+          const archive=document.createElement("button");archive.type="button";archive.className="text-button";archive.textContent="Archiver";archive.addEventListener("click",()=>archiveTask(task,true));
+          actions.append(edit,archive);
+        }
+        const del=document.createElement("button");del.type="button";del.className="text-button danger-text";del.textContent="Supprimer";del.addEventListener("click",()=>deleteTask(task));actions.append(del);
+      }
       article.append(check,body,actions);list.append(article);
     });
     $("tasks-empty").hidden=visible.length>0;
@@ -220,6 +229,20 @@
     }
     if(result.error){$("task-form-error").textContent="Enregistrement impossible : "+result.error.message; $("task-form-error").hidden=false;return;}
     closeDialog("task-dialog"); await loadDaylyTasksObjectives();
+  }
+
+  async function archiveTask(task, shouldArchive=true) {
+    if(readOnly()) return;
+    const message=shouldArchive
+      ? "Archiver « "+task.title+" » ? Tu pourras la retrouver dans Archives et la restaurer."
+      : "Restaurer « "+task.title+" » dans tes tâches actives ?";
+    if(!confirm(message)) return;
+    const {error}=await supabaseClient.from("tasks").update({
+      archived_at:shouldArchive?new Date().toISOString():null,
+      updated_at:new Date().toISOString()
+    }).eq("id",task.id).eq("user_id",ownerId());
+    if(error){notice("Impossible de "+(shouldArchive?"archiver":"restaurer")+" cette tâche : "+error.message);return;}
+    await loadDaylyTasksObjectives();
   }
 
   async function deleteTask(task) {
