@@ -9,7 +9,7 @@
     ["Travail", "#9b8bb8"], ["Développement personnel", "#b58b83"], ["Loisirs", "#8e9ba8"]
   ];
   let tasks = [], taskCategories = [], objectives = [], objectiveDomains = [], objectiveSteps = [];
-  let taskView = "today", objectiveView = "active", editingTaskId = null, editingObjectiveId = null;
+  let taskView = "all", objectiveView = "active", editingTaskId = null, editingObjectiveId = null;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
   const isoToday = () => {
