@@ -34,10 +34,10 @@
   const hideNotice = () => { const node=$("tasks-objectives-notice"); if(node) node.hidden=true; };
   const openDialog = id => { const d=$(id); if(d && !readOnly()) d.showModal(); };
   const closeDialog = id => { const d=$(id); if(d?.open) d.close(); };
-  const setOptions = (select, rows, selected, emptyLabel) => {
+  const setOptions = (select, rows, selected, emptyLabel, emptyValue = "") => {
     if (!select) return;
     select.replaceChildren();
-    if (emptyLabel) { const opt=document.createElement("option"); opt.value=""; opt.textContent=emptyLabel; select.append(opt); }
+    if (emptyLabel) { const opt=document.createElement("option"); opt.value=emptyValue; opt.textContent=emptyLabel; select.append(opt); }
     rows.forEach(row => { const opt=document.createElement("option"); opt.value=row.id; opt.textContent=row.name; select.append(opt); });
     if (selected) select.value=selected;
   };
@@ -143,7 +143,7 @@
     });
     $("tasks-empty").hidden=visible.length>0;
     const categorySelect=$("tasks-category-filter"); const selected=categorySelect.value;
-    setOptions(categorySelect,taskCategories,selected,"Toutes les catégories");
+    setOptions(categorySelect,taskCategories,selected,"Toutes les catégories","all");
     const formCategory=$("task-category"); setOptions(formCategory,taskCategories,formCategory.value,"Sans catégorie");
   }
 
