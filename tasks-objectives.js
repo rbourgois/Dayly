@@ -17,14 +17,6 @@
     return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
   };
   const dateLabel = value => value ? new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short",year:"numeric"}).format(new Date(value+"T12:00:00")) : "Sans échéance";
-  const addDate = (value, frequency) => {
-    if (!value) return null;
-    const d = new Date(value+"T12:00:00");
-    if (frequency === "daily") d.setDate(d.getDate()+1);
-    if (frequency === "weekly") d.setDate(d.getDate()+7);
-    if (frequency === "monthly") { const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+1); const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); d.setDate(Math.min(day,last)); }
-    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-  };
   const ownerId = () => (typeof activeDataOwnerId !== "undefined" && activeDataOwnerId) || (typeof currentUser !== "undefined" && currentUser?.id) || null;
   const readOnly = () => Boolean(typeof viewOnlyOwnerId !== "undefined" && viewOnlyOwnerId);
   const notice = message => {
@@ -161,25 +153,6 @@
     const nextCompleted=!task.is_completed;
     const {error}=await supabaseClient.from("tasks").update({is_completed:nextCompleted,completed_at:nextCompleted?new Date().toISOString():null,archived_at:null,updated_at:new Date().toISOString()}).eq("id",task.id).eq("user_id",ownerId());
     if(error){notice("Impossible de mettre à jour cette tâche.");return;}
-    if(nextCompleted && task.recurrence_frequency){
-      const nextDate=addDate(task.due_date,task.recurrence_frequency);
-      const nextNumber=(task.occurrence_number||1)+1;
-      const withinDate=!task.recurrence_end_date || (nextDate && nextDate<=task.recurrence_end_date);
-      const withinCount=!task.recurrence_count || nextNumber<=task.recurrence_count;
-      if(withinDate && withinCount){
-        const {data:existingNext,error:lookupError}=await supabaseClient.from("tasks").select("id").eq("user_id",ownerId()).eq("series_id",task.series_id||task.id).eq("occurrence_number",nextNumber).limit(1);
-        if(lookupError) notice("Impossible de vérifier la prochaine occurrence.");
-        if(!existingNext?.length){
-        const {error:insertError}=await supabaseClient.from("tasks").insert({
-          user_id:ownerId(),category_id:task.category_id,title:task.title,description:task.description,
-          due_date:nextDate,priority:task.priority,series_id:task.series_id||task.id,
-          recurrence_frequency:task.recurrence_frequency,recurrence_end_date:task.recurrence_end_date,
-          recurrence_count:task.recurrence_count,occurrence_number:nextNumber
-        });
-        if(insertError) notice("La tâche est terminée, mais la prochaine occurrence n'a pas pu être créée.");
-        }
-      }
-    }
     await loadDaylyTasksObjectives();
   }
 
@@ -190,11 +163,6 @@
     $("task-title").value=task?.title??""; $("task-description").value=task?.description??"";
     $("task-due-date").value=task?.due_date??""; $("task-priority").value=task?.priority??"normal";
     $("task-category").value=task?.category_id??"";
-    $("task-recurrence").value=task?.recurrence_frequency??"";
-    $("task-recurrence-end").value=task?.recurrence_end_date??"";
-    $("task-recurrence-count").value=task?.recurrence_count??"";
-    $("task-recurrence-fields").hidden=!$("task-recurrence").value;
-    $("task-recurrence").disabled=false;
     $("task-form-error").hidden=true;
     openDialog("task-dialog");
   }
@@ -203,29 +171,17 @@
     event.preventDefault(); if(readOnly()) return;
     const title=$("task-title").value.trim();
     if(!title) return;
-    const frequency=$("task-recurrence").value||null;
-    const endDate=$("task-recurrence-end").value||null;
-    const count=$("task-recurrence-count").value?Number($("task-recurrence-count").value):null;
-    if(frequency && endDate && !$("task-due-date").value){$("task-form-error").textContent="Ajoute une première échéance pour utiliser une date de fin."; $("task-form-error").hidden=false;return;}
     const values={
       title,description:$("task-description").value.trim(),due_date:$("task-due-date").value||null,
       priority:$("task-priority").value,category_id:$("task-category").value||null,
-      recurrence_frequency:frequency,recurrence_end_date:frequency?endDate:null,
-      recurrence_count:frequency?count:null,updated_at:new Date().toISOString()
+      updated_at:new Date().toISOString()
     };
     let result;
     if(editingTaskId) {
-      const existing=tasks.find(task=>task.id===editingTaskId);
-      values.series_id=frequency?(existing?.series_id||crypto.randomUUID()):null;
+      Object.assign(values,{recurrence_frequency:null,recurrence_end_date:null,recurrence_count:null,series_id:null});
       result=await supabaseClient.from("tasks").update(values).eq("id",editingTaskId).eq("user_id",ownerId());
-      if(!result.error && existing?.series_id){
-        const recurrenceUpdate={recurrence_frequency:frequency,recurrence_end_date:frequency?endDate:null,recurrence_count:frequency?count:null,series_id:frequency?existing.series_id:null};
-        const {error:futureError}=await supabaseClient.from("tasks").update(recurrenceUpdate).eq("user_id",ownerId()).eq("series_id",existing.series_id).eq("is_completed",false);
-        if(futureError) notice("La tâche est modifiée, mais la série future n'a pas pu être mise à jour.");
-      }
     } else {
-      const series=frequency?crypto.randomUUID():null;
-      result=await supabaseClient.from("tasks").insert({...values,user_id:ownerId(),series_id:series,occurrence_number:1});
+      result=await supabaseClient.from("tasks").insert({...values,user_id:ownerId(),series_id:null,occurrence_number:1});
     }
     if(result.error){$("task-form-error").textContent="Enregistrement impossible : "+result.error.message; $("task-form-error").hidden=false;return;}
     closeDialog("task-dialog"); await loadDaylyTasksObjectives();
@@ -247,14 +203,8 @@
 
   async function deleteTask(task) {
     if(readOnly()) return;
-    const series=task.series_id||task.id;
-    const recurring=Boolean(task.recurrence_frequency);
-    const all=recurring && confirm("Supprimer toute cette série récurrente ?\n\nChoisis Annuler pour ne supprimer que cette occurrence.");
-    if(recurring && !all && !confirm("Supprimer uniquement cette occurrence ?")) return;
-    if(!recurring && !confirm("Supprimer la tâche « "+task.title+" » ?")) return;
-    let query=supabaseClient.from("tasks").delete().eq("user_id",ownerId());
-    query=all?query.or("series_id.eq."+series+",id.eq."+series):query.eq("id",task.id);
-    const {error}=await query;
+    if(!confirm("Supprimer la tâche « "+task.title+" » ?")) return;
+    const {error}=await supabaseClient.from("tasks").delete().eq("id",task.id).eq("user_id",ownerId());
     if(error){notice("La suppression a échoué.");return;}
     await loadDaylyTasksObjectives();
   }
@@ -466,7 +416,6 @@
     $("task-form")?.addEventListener("submit",saveTask);
     $("task-cancel")?.addEventListener("click",()=>closeDialog("task-dialog"));
     $("task-close")?.addEventListener("click",()=>closeDialog("task-dialog"));
-    $("task-recurrence")?.addEventListener("change",()=>{$("task-recurrence-fields").hidden=!$("task-recurrence").value;});
     ["tasks-search","tasks-category-filter","tasks-priority-filter","tasks-sort"].forEach(id=>$(id)?.addEventListener("input",renderTasks));
     document.querySelectorAll("[data-task-view]").forEach(tab=>tab.addEventListener("click",()=>{taskView=tab.dataset.taskView;document.querySelectorAll("[data-task-view]").forEach(x=>x.classList.toggle("is-active",x===tab));renderTasks();}));
     $("manage-task-categories")?.addEventListener("click",manageTaskCategories);
